@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SentinelFlow Pro — Predictive Operations Command</title>
+  <title>SentinelFlow Pro — Predictive Operations Intelligence</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230A84FF'/%3E%3Cstop offset='100%25' stop-color='%235E5CE6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' fill='white' font-family='-apple-system,sans-serif' font-weight='700' font-size='26'%3ESF%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #000000;
-      --bg-elevated: #08080b;
-      --surface: #0e0e13;
-      --surface-2: #15151d;
-      --surface-3: #1d1d27;
-      --border: rgba(255, 255, 255, 0.10);
-      --border-strong: rgba(255, 255, 255, 0.20);
-      --border-subtle: rgba(255, 255, 255, 0.06);
+      --bg-panel: #07070a;
+      --surface: #0d0d12;
+      --surface-2: #14141c;
+      --surface-3: #1b1b25;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.19);
+      --border-subtle: rgba(255, 255, 255, 0.055);
       --text: #f5f5f7;
       --text-secondary: #a1a1aa;
       --text-muted: #71717a;
@@ -34,7 +34,7 @@
       --green-soft: rgba(48, 209, 88, 0.14);
       --green-border: rgba(48, 209, 88, 0.42);
       --cyan: #64d2ff;
-      --shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 16px 36px rgba(0, 0, 0, 0.7);
+      --shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 16px 36px rgba(0, 0, 0, 0.72);
       --radius-xl: 18px;
       --radius-lg: 14px;
       --radius-md: 10px;
@@ -50,8 +50,8 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", sans-serif;
       background:
-        radial-gradient(1100px 460px at 14% -8%, rgba(10, 132, 255, 0.10), transparent 60%),
-        radial-gradient(960px 440px at 86% -6%, rgba(94, 92, 230, 0.09), transparent 60%),
+        radial-gradient(900px 420px at 22% -8%, rgba(10, 132, 255, 0.10), transparent 60%),
+        radial-gradient(800px 400px at 88% -8%, rgba(94, 92, 230, 0.09), transparent 60%),
         var(--bg);
       color: var(--text);
       line-height: 1.48;
@@ -60,123 +60,149 @@
       min-height: 100vh;
     }
 
-    /* Sticky Frosted Pitch-Black Header */
-    .topbar {
+    /* App Shell Layout: Fixed Left Sidebar + Main Canvas */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 256px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
       position: sticky;
       top: 0;
-      z-index: 40;
-      background: rgba(4, 4, 7, 0.82);
-      backdrop-filter: saturate(180%) blur(24px);
-      -webkit-backdrop-filter: saturate(180%) blur(24px);
-      border-bottom: 1px solid var(--border);
-      padding: 11px 28px;
-    }
-
-    .topbar-row {
-      max-width: 1440px;
-      margin: 0 auto;
+      height: 100vh;
+      background: rgba(7, 7, 11, 0.94);
+      border-right: 1px solid var(--border);
+      padding: 18px 14px;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      gap: 16px;
+      z-index: 45;
     }
 
-    .brand { display: flex; align-items: center; gap: 12px; }
-
+    .brand { display: flex; align-items: center; gap: 11px; padding: 4px 6px; }
     .brand-icon {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
       background: linear-gradient(155deg, #0a84ff, #5e5ce6);
       color: #fff;
       display: grid;
       place-items: center;
       font-weight: 700;
-      font-size: 15px;
+      font-size: 14px;
       border: 1px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 0 22px rgba(10, 132, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      box-shadow: 0 0 22px rgba(10, 132, 255, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
     }
+    .brand h1 { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; color: #ffffff; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; display: flex; align-items: center; gap: 6px; }
+    .pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 
-    .brand h1 { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
-
-    .live-pill {
+    .nav-group-label {
       font-size: 10.5px;
       font-weight: 600;
-      color: var(--green);
-      background: var(--green-soft);
-      border: 1px solid var(--green-border);
-      padding: 2px 8px;
-      border-radius: 980px;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 8px 10px 6px;
     }
 
-    .pulse-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--green);
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.8); }
-    }
-
-    .brand p { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
-
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-
-    /* Sub-nav Smooth Jump Bar */
-    .subnav {
-      max-width: 1440px;
-      margin: 9px auto 0;
-      padding-top: 9px;
-      border-top: 1px solid var(--border-subtle);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .nav-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-    .nav-pill {
-      height: 27px;
-      padding: 0 11px;
-      border-radius: 980px;
-      background: transparent;
+    .side-nav { display: grid; gap: 4px; }
+    .nav-btn {
+      width: 100%;
+      height: 38px;
+      border-radius: 10px;
       border: 1px solid transparent;
+      background: transparent;
       color: var(--text-secondary);
+      padding: 0 11px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+    }
+    .nav-btn-left { display: flex; align-items: center; gap: 9px; }
+    .nav-btn svg { width: 15px; height: 15px; opacity: 0.85; }
+    .nav-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.05); }
+    .nav-btn.active {
+      color: #ffffff;
+      font-weight: 600;
+      background: linear-gradient(180deg, rgba(10, 132, 255, 0.18), rgba(10, 132, 255, 0.09));
+      border-color: var(--blue-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    }
+    .nav-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 980px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+    }
+    .nav-btn.active .nav-badge { background: var(--blue); color: #ffffff; }
+
+    /* Sidebar Simulator Box */
+    .sim-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      display: grid;
+      gap: 9px;
+    }
+    .sim-title { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); display: flex; justify-content: space-between; align-items: center; }
+
+    select.dark-select {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      height: 34px;
       font-family: inherit;
       font-size: 12px;
       font-weight: 500;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .nav-pill:hover { color: #ffffff; background: rgba(255, 255, 255, 0.06); }
-    .nav-pill.active {
-      color: #ffffff;
-      background: var(--blue-soft);
-      border-color: var(--blue-border);
-    }
-
-    .kbd-hint { font-size: 11.5px; color: var(--text-muted); }
-    .kbd {
-      display: inline-block;
-      padding: 1px 6px;
-      font-size: 10.5px;
+      color: var(--text);
       background: var(--surface-2);
       border: 1px solid var(--border-strong);
-      border-radius: 5px;
-      color: var(--text-secondary);
-      margin: 0 2px;
+      border-radius: 9px;
+      padding: 0 26px 0 10px;
+      outline: none;
+      cursor: pointer;
+    }
+    select.dark-select option { background: #121218; color: #f5f5f7; }
+    .select-wrap { position: relative; display: flex; align-items: center; }
+    .select-chevron { position: absolute; right: 9px; pointer-events: none; color: var(--text-muted); }
+
+    /* Main Column & Sticky Frosted Header */
+    .main-col { min-width: 0; display: flex; flex-direction: column; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      background: rgba(4, 4, 7, 0.80);
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
     }
 
-    /* Dark Segmented Control */
+    .view-heading h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.015em; color: #ffffff; }
+    .view-heading p { font-size: 12px; color: var(--text-muted); }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
     .segmented {
       display: inline-flex;
       background: var(--surface);
@@ -185,13 +211,12 @@
       border: 1px solid var(--border);
       gap: 2px;
     }
-
     .seg-btn {
       height: 30px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--text-secondary);
-      padding: 0 13px;
+      padding: 0 12px;
       border-radius: 8px;
       font-family: inherit;
       font-size: 12.5px;
@@ -208,121 +233,70 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    /* Custom Dark Select */
-    .select-wrap { position: relative; display: inline-flex; align-items: center; }
-
-    select.dark-select {
-      appearance: none;
-      -webkit-appearance: none;
-      height: 36px;
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--text);
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 0 32px 0 12px;
-      min-width: 268px;
-      outline: none;
-      cursor: pointer;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    select.dark-select:hover { border-color: rgba(255, 255, 255, 0.34); }
-    select.dark-select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.25); }
-    select.dark-select option { background: #121218; color: #f5f5f7; }
-
-    .select-chevron { position: absolute; right: 10px; pointer-events: none; color: var(--text-muted); }
-
-    /* Tactile Precision Buttons */
+    /* Tactile Buttons */
     .btn {
-      height: 36px;
+      height: 34px;
       font-family: inherit;
       font-size: 12.5px;
       font-weight: 600;
-      border-radius: 10px;
-      padding: 0 14px;
+      border-radius: 9px;
+      padding: 0 13px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       white-space: nowrap;
-      transition: all 0.15s cubic-bezier(0.25, 0.1, 0.25, 1);
+      transition: all 0.15s ease;
       outline: none;
     }
     .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
-    .btn:active:not(:disabled) { transform: translateY(0.5px) scale(0.985); }
+    .btn:active:not(:disabled) { transform: scale(0.985); }
 
     .btn-primary {
-      height: 38px;
+      height: 36px;
       border-radius: 980px;
-      padding: 0 18px;
+      padding: 0 17px;
       color: #ffffff;
       background: linear-gradient(180deg, #1f8fff 0%, #0a84ff 100%);
       border: 1px solid #3c9dff;
-      box-shadow: 0 4px 18px rgba(10, 132, 255, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      box-shadow: 0 4px 16px rgba(10, 132, 255, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.32);
     }
-    .btn-primary:hover:not(:disabled) {
-      filter: brightness(1.08);
-      box-shadow: 0 6px 24px rgba(10, 132, 255, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.38);
-    }
-    .btn-primary:disabled {
-      background: var(--surface-2);
-      color: var(--text-muted);
-      border-color: var(--border);
-      box-shadow: none;
-      cursor: not-allowed;
-    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-primary:disabled { background: var(--surface-2); color: var(--text-muted); border-color: var(--border); box-shadow: none; cursor: not-allowed; }
 
     .btn-danger {
       color: #ff6961;
-      background: linear-gradient(180deg, rgba(255, 69, 58, 0.20) 0%, rgba(255, 69, 58, 0.10) 100%);
+      background: linear-gradient(180deg, rgba(255, 69, 58, 0.22), rgba(255, 69, 58, 0.10));
       border: 1px solid var(--red-border);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      width: 100%;
     }
-    .btn-danger:hover {
-      background: linear-gradient(180deg, rgba(255, 69, 58, 0.30) 0%, rgba(255, 69, 58, 0.18) 100%);
-      border-color: rgba(255, 69, 58, 0.65);
-    }
+    .btn-danger:hover { background: linear-gradient(180deg, rgba(255, 69, 58, 0.32), rgba(255, 69, 58, 0.18)); }
 
     .btn-secondary {
       color: var(--text);
-      background: linear-gradient(180deg, var(--surface-3) 0%, var(--surface-2) 100%);
+      background: linear-gradient(180deg, var(--surface-3), var(--surface-2));
       border: 1px solid var(--border-strong);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
     }
-    .btn-secondary:hover {
-      background: linear-gradient(180deg, #252531 0%, #1b1b24 100%);
-      border-color: rgba(255, 255, 255, 0.34);
-    }
-    .btn-sm { height: 30px; padding: 0 11px; font-size: 12px; border-radius: 8px; }
+    .btn-secondary:hover { border-color: rgba(255, 255, 255, 0.35); }
 
-    .container { max-width: 1440px; margin: 0 auto; padding: 20px 28px 54px; }
+    .content { padding: 20px 26px 48px; max-width: 1320px; width: 100%; margin: 0 auto; }
 
     /* KPI Strip */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(170px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(150px, 1fr)); gap: 13px; margin-bottom: 18px; }
     .kpi-card {
-      background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+      background: linear-gradient(180deg, var(--surface-2), var(--surface));
       border: 1px solid var(--border);
       border-radius: var(--radius-xl);
-      padding: 16px 18px;
+      padding: 15px 17px;
       box-shadow: var(--shadow);
-      position: relative;
-      transition: border-color 0.16s ease, transform 0.16s ease;
+      transition: border-color 0.15s ease, transform 0.15s ease;
     }
     .kpi-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
-
-    .kpi-label { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
-    .kpi-value { font-size: 27px; font-weight: 700; letter-spacing: -0.03em; margin-top: 5px; line-height: 1.15; }
-    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .kpi-label { font-size: 11.5px; font-weight: 500; color: var(--text-secondary); }
+    .kpi-value { font-size: 25px; font-weight: 700; letter-spacing: -0.03em; margin-top: 4px; }
+    .kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
 
     .c-red { color: var(--red); }
     .c-amber { color: var(--amber); }
@@ -330,152 +304,127 @@
     .c-green { color: var(--green); }
     .c-cyan { color: var(--cyan); }
 
+    /* View Visibility */
+    .view-pane { display: none; }
+    .view-pane.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
     .card {
-      background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elevated) 100%);
+      background: linear-gradient(180deg, var(--surface), var(--bg-panel));
       border: 1px solid var(--border);
       border-radius: var(--radius-xl);
-      padding: 20px 22px;
+      padding: 19px 21px;
       box-shadow: var(--shadow);
     }
 
-    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
-    .section-title { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; color: #ffffff; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 13px; gap: 10px; flex-wrap: wrap; }
+    .section-title { font-size: 15px; font-weight: 600; color: #ffffff; letter-spacing: -0.015em; }
     .section-hint { font-size: 12px; color: var(--text-muted); }
 
-    /* Workspace */
-    .workspace { display: grid; grid-template-columns: 385px 1fr; gap: 18px; align-items: start; margin-bottom: 18px; }
+    /* Command Center Split */
+    .workspace { display: grid; grid-template-columns: 350px 1fr; gap: 16px; align-items: start; margin-bottom: 18px; }
 
-    /* Filter Chips */
-    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .filter-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 11px; }
     .filter-chip {
-      height: 26px;
-      padding: 0 10px;
+      height: 25px;
+      padding: 0 9px;
       border-radius: 980px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text-secondary);
       font-family: inherit;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 500;
       cursor: pointer;
-      transition: all 0.14s ease;
     }
-    .filter-chip:hover { color: #ffffff; border-color: var(--border-strong); }
     .filter-chip.active { background: var(--blue-soft); color: var(--cyan); border-color: var(--blue-border); font-weight: 600; }
 
-    /* Queue Items */
     .line-item {
       border: 1px solid var(--border);
       background: var(--surface-2);
       border-radius: var(--radius-lg);
-      padding: 14px 15px;
-      margin-bottom: 10px;
+      padding: 13px 14px;
+      margin-bottom: 9px;
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: all 0.15s ease;
     }
     .line-item:last-child { margin-bottom: 0; }
-    .line-item:hover { background: var(--surface-3); border-color: rgba(255, 255, 255, 0.24); }
+    .line-item:hover { background: var(--surface-3); border-color: rgba(255, 255, 255, 0.22); }
     .line-item.selected {
-      background: linear-gradient(180deg, rgba(10, 132, 255, 0.15) 0%, var(--surface-2) 100%);
+      background: linear-gradient(180deg, rgba(10, 132, 255, 0.15), var(--surface-2));
       border: 1.5px solid var(--blue);
-      box-shadow: 0 0 0 1px rgba(10, 132, 255, 0.25), 0 8px 24px rgba(10, 132, 255, 0.18);
+      box-shadow: 0 6px 22px rgba(10, 132, 255, 0.16);
     }
 
     .line-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .line-title-wrap { display: flex; align-items: center; gap: 9px; }
+    .line-title-wrap { display: flex; align-items: center; gap: 8px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot-Critical { background: var(--red); box-shadow: 0 0 9px var(--red); }
+    .dot-Elevated { background: var(--amber); box-shadow: 0 0 9px var(--amber); }
+    .dot-Mitigating { background: var(--indigo); box-shadow: 0 0 9px var(--indigo); }
+    .dot-Nominal { background: var(--green); box-shadow: 0 0 9px var(--green); }
+    .line-name { font-size: 14.5px; font-weight: 600; color: #ffffff; }
 
-    .status-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-    .dot-Critical { background: var(--red); box-shadow: 0 0 10px var(--red); }
-    .dot-Elevated { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
-    .dot-Mitigating { background: var(--indigo); box-shadow: 0 0 10px var(--indigo); }
-    .dot-Nominal { background: var(--green); box-shadow: 0 0 10px var(--green); }
-
-    .line-name { font-size: 15px; font-weight: 600; color: #ffffff; }
-
-    .status-pill { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 980px; border: 1px solid transparent; }
+    .status-pill { font-size: 11px; font-weight: 600; padding: 2.5px 9px; border-radius: 980px; border: 1px solid transparent; }
     .pill-Critical { background: var(--red-soft); color: #ff6961; border-color: var(--red-border); }
     .pill-Elevated { background: var(--amber-soft); color: #ffb340; border-color: var(--amber-border); }
     .pill-Mitigating { background: var(--indigo-soft); color: #a5a3ff; border-color: var(--indigo-border); }
     .pill-Nominal { background: var(--green-soft); color: #4cd964; border-color: var(--green-border); }
 
-    .line-summary { font-size: 12.5px; color: var(--text-secondary); margin-top: 5px; }
-
-    .mini-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      margin-top: 11px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border-subtle);
-    }
-    .mini-stat { padding-right: 8px; }
-    .mini-stat + .mini-stat { padding-left: 10px; border-left: 1px solid var(--border-subtle); }
-    .mini-stat span { display: block; font-size: 11px; color: var(--text-muted); }
-    .mini-stat strong { font-size: 13.5px; font-weight: 600; color: #ffffff; }
-
-    .priority-note {
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border-subtle);
-      font-size: 11.5px;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-    }
+    .line-summary { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+    .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--border-subtle); }
+    .mini-stat { padding-right: 6px; }
+    .mini-stat + .mini-stat { padding-left: 8px; border-left: 1px solid var(--border-subtle); }
+    .mini-stat span { display: block; font-size: 10.5px; color: var(--text-muted); }
+    .mini-stat strong { font-size: 13px; font-weight: 600; color: #ffffff; }
+    .priority-note { margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--border-subtle); font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; }
     .impact-tag { color: var(--cyan); font-weight: 600; }
 
-    /* Detail Panel */
-    .detail-top {
+    /* Detail Brief + Risk Gauge */
+    .detail-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; padding-bottom: 15px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .detail-hero-row { display: grid; grid-template-columns: 185px 1fr; gap: 16px; margin-top: 14px; align-items: center; }
+    .gauge-box {
+      position: relative;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 12px 10px;
+      height: 150px;
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 14px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
-    .detail-top-info { flex: 1 1 340px; min-width: 0; }
-    .detail-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .detail-title h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.025em; color: #ffffff; }
-    .detail-meta { font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; }
-    .detail-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .gauge-center { position: absolute; bottom: 26px; text-align: center; pointer-events: none; }
+    .gauge-center strong { display: block; font-size: 22px; font-weight: 700; letter-spacing: -0.03em; color: #ffffff; }
+    .gauge-center span { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
 
-    /* Interactive What-If Studio Drawer */
+    .role-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .metric-tile { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 11px 13px; }
+    .metric-tile span { display: block; font-size: 11px; color: var(--text-secondary); }
+    .metric-tile strong { display: block; font-size: 17px; font-weight: 700; margin-top: 2px; }
+
+    /* Live Auto-Score What-If Bar */
     .whatif-panel {
       display: none;
       margin-top: 14px;
-      background: linear-gradient(180deg, rgba(10, 132, 255, 0.08) 0%, var(--surface-2) 100%);
+      background: linear-gradient(180deg, rgba(10, 132, 255, 0.09), var(--surface-2));
       border: 1px solid var(--blue-border);
       border-radius: var(--radius-lg);
-      padding: 16px;
+      padding: 14px 16px;
     }
     .whatif-panel.open { display: block; }
-    .slider-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin: 12px 0;
-    }
-    .slider-box label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11.5px;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-    }
+    .slider-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 10px 0; }
+    .slider-box label { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-secondary); margin-bottom: 5px; }
     .slider-box label strong { color: var(--cyan); }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--blue);
-      cursor: pointer;
-    }
-    .whatif-bottom { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+
     .dark-input {
-      flex: 1 1 260px;
-      height: 36px;
+      height: 34px;
       background: var(--surface);
       border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 0 12px;
+      border-radius: 9px;
+      padding: 0 11px;
       color: var(--text);
       font-family: inherit;
       font-size: 12.5px;
@@ -483,400 +432,388 @@
     }
     .dark-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.22); }
 
-    .role-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
-    .metric-tile {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-    }
-    .metric-tile span { display: block; font-size: 11.5px; color: var(--text-secondary); }
-    .metric-tile strong { display: block; font-size: 18px; font-weight: 700; margin-top: 3px; letter-spacing: -0.02em; }
-
     .callout-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 12px; margin-top: 14px; }
-    .callout {
-      border-radius: var(--radius-lg);
-      padding: 14px 16px;
-      border: 1px solid transparent;
-    }
+    .callout { border-radius: var(--radius-lg); padding: 13px 15px; border: 1px solid transparent; }
     .callout-blue { background: rgba(10, 132, 255, 0.09); border-color: var(--blue-border); }
     .callout-red { background: rgba(255, 69, 58, 0.09); border-color: var(--red-border); }
-    .callout-title {
-      font-size: 11px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
+    .callout-title { font-size: 11px; font-weight: 700; margin-bottom: 5px; letter-spacing: 0.05em; text-transform: uppercase; }
     .callout-blue .callout-title { color: var(--cyan); }
     .callout-red .callout-title { color: #ff6961; }
-    .callout p { font-size: 13.5px; color: var(--text); }
+    .callout p { font-size: 13px; color: var(--text); }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip { background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border); border-radius: 980px; padding: 2.5px 9px; font-size: 11px; color: var(--text-secondary); }
 
-    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .chip {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid var(--border);
-      border-radius: 980px;
-      padding: 3px 10px;
-      font-size: 11.5px;
-      font-weight: 500;
-      color: var(--text-secondary);
-    }
+    .two-col { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 12px; margin-top: 14px; }
+    .inner-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 15px; }
+    .inner-box h4 { font-size: 13px; font-weight: 600; color: #ffffff; margin-bottom: 3px; }
+    .inner-sub { font-size: 12px; color: var(--cyan); margin-bottom: 10px; }
 
-    .model-strip {
-      margin-top: 14px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 14px 16px;
-    }
-    .model-strip-title { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 10px; }
-    .model-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-    .m-bar-head { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 6px; }
-    .m-bar-track { height: 7px; background: rgba(255,255,255,0.08); border-radius: 980px; overflow: hidden; }
-    .m-bar-fill { height: 100%; border-radius: 980px; transition: width 0.4s ease; }
-
-    .two-col { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; margin-top: 14px; }
-    .inner-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 15px 16px;
-    }
-    .inner-box h4 { font-size: 13.5px; font-weight: 600; color: #ffffff; margin-bottom: 3px; }
-    .inner-sub { font-size: 12.5px; color: var(--cyan); font-weight: 500; margin-bottom: 11px; }
-
-    .step-list { list-style: none; display: grid; gap: 8px; }
-    .step-list li {
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
-      font-size: 13px;
-    }
-    .step-num {
-      width: 21px;
-      height: 21px;
-      border-radius: 50%;
-      background: var(--blue-soft);
-      border: 1px solid var(--blue-border);
-      color: var(--cyan);
-      font-size: 11.5px;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
+    .step-list { list-style: none; display: grid; gap: 7px; }
+    .step-list li { display: flex; gap: 9px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 9px 11px; font-size: 12.5px; }
+    .step-num { width: 20px; height: 20px; border-radius: 50%; background: var(--blue-soft); border: 1px solid var(--blue-border); color: var(--cyan); font-size: 11px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; }
 
     .log-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
-    .log-row { padding: 10px 12px; font-size: 13px; }
+    .log-row { padding: 9px 11px; font-size: 12.5px; }
     .log-row + .log-row { border-top: 1px solid var(--border-subtle); }
-    .log-meta { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 2px; }
+    .log-meta { font-size: 10.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 2px; }
 
-    /* 4-Chart Grid */
-    .charts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 18px; }
+    /* Charts Grids */
+    .charts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 18px; }
     .chart-card {
-      background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elevated) 100%);
+      background: linear-gradient(180deg, var(--surface), var(--bg-panel));
       border: 1px solid var(--border);
       border-radius: var(--radius-xl);
-      padding: 18px 20px;
+      padding: 17px 19px;
       box-shadow: var(--shadow);
       position: relative;
     }
-    .chart-box { position: relative; height: 260px; width: 100%; }
-    .doughnut-center {
-      position: absolute;
-      top: 50%;
-      left: 34%;
-      transform: translate(-50%, -50%);
-      text-align: center;
-      pointer-events: none;
-    }
-    .doughnut-center span { display: block; font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; }
-    .doughnut-center strong { font-size: 17px; color: #ffffff; letter-spacing: -0.02em; }
+    .chart-box { position: relative; height: 250px; width: 100%; }
+    .doughnut-center { position: absolute; top: 50%; left: 34%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
+    .doughnut-center span { display: block; font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+    .doughnut-center strong { font-size: 16px; color: #ffffff; }
 
-    /* Structured Dark Tables */
-    .matrix-card { margin-bottom: 18px; }
-    .table-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .table-wrap { border: 1px solid var(--border); border-radius: var(--radius-md); overflow-x: auto; background: var(--bg-elevated); }
-    table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
-    th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
-    th {
-      background: var(--surface-2);
-      font-size: 11.5px;
+    /* Interactive 4x6 Signal Severity Heatmap */
+    .heatmap-grid { display: grid; grid-template-columns: 165px repeat(6, 1fr); gap: 6px; align-items: center; }
+    .hm-head { font-size: 11px; font-weight: 600; color: var(--text-muted); text-align: center; text-transform: uppercase; letter-spacing: 0.04em; padding-bottom: 4px; }
+    .hm-row-label { font-size: 12.5px; font-weight: 600; color: #ffffff; cursor: pointer; padding: 6px 8px; border-radius: 8px; }
+    .hm-row-label:hover { background: rgba(255, 255, 255, 0.06); }
+    .hm-cell {
+      border-radius: 9px;
+      padding: 9px 6px;
+      text-align: center;
+      font-size: 12px;
       font-weight: 600;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.14s ease;
     }
+    .hm-cell:hover { transform: scale(1.03); }
+    .hm-ok { background: rgba(48, 209, 88, 0.13); border-color: rgba(48, 209, 88, 0.30); color: #4cd964; }
+    .hm-warn { background: rgba(255, 159, 10, 0.15); border-color: rgba(255, 159, 10, 0.36); color: #ffb340; }
+    .hm-crit { background: rgba(255, 69, 58, 0.17); border-color: rgba(255, 69, 58, 0.42); color: #ff6961; }
+
+    /* Tables */
+    .table-wrap { border: 1px solid var(--border); border-radius: var(--radius-md); overflow-x: auto; background: var(--bg-panel); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.6px; }
+    th, td { text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+    th { background: var(--surface-2); font-size: 11px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
     th.sortable { cursor: pointer; user-select: none; }
     th.sortable:hover { color: #ffffff; }
-    tbody tr { transition: background 0.14s ease; }
     tbody tr.clickable { cursor: pointer; }
     tbody tr:hover { background: rgba(255, 255, 255, 0.04); }
     tbody tr.row-selected { background: rgba(10, 132, 255, 0.11); }
     tr:last-child td { border-bottom: none; }
 
-    /* Dark Modal Sheet */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.76);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      z-index: 50;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-sheet {
-      background: #0c0c11;
-      border: 1px solid var(--border-strong);
-      border-radius: 22px;
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85);
-      max-width: 1080px;
-      width: 100%;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 24px 26px;
-    }
-    .dataset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0 18px; }
-    .dataset-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px 15px; }
+    /* Dataset Cards inside Models View */
+    .dataset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+    .dataset-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 15px 16px; }
     .dataset-card h5 { font-size: 13.5px; font-weight: 600; color: #ffffff; margin-bottom: 4px; }
-    .dataset-stat { font-size: 22px; font-weight: 700; color: var(--cyan); letter-spacing: -0.02em; }
+    .dataset-stat { font-size: 23px; font-weight: 700; color: var(--cyan); letter-spacing: -0.02em; }
     .dataset-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
 
     .toast {
-      position: fixed;
-      bottom: 22px;
-      right: 24px;
-      background: rgba(24, 24, 30, 0.96);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--blue-border);
-      color: #ffffff;
-      padding: 11px 18px;
-      border-radius: 980px;
-      font-size: 13px;
-      font-weight: 500;
-      display: none;
-      z-index: 60;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      position: fixed; bottom: 20px; right: 24px;
+      background: rgba(20, 20, 28, 0.96); backdrop-filter: blur(14px);
+      border: 1px solid var(--blue-border); color: #ffffff;
+      padding: 10px 17px; border-radius: 980px; font-size: 12.5px; font-weight: 500;
+      display: none; z-index: 60; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
     }
 
     @media (max-width: 1120px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .workspace, .charts-grid, .two-col, .dataset-grid, .model-bars, .callout-grid, .slider-grid { grid-template-columns: 1fr; }
-      select.dark-select { min-width: 210px; }
+      .workspace, .charts-grid, .two-col, .dataset-grid, .callout-grid, .slider-grid, .detail-hero-row { grid-template-columns: 1fr; }
       .doughnut-center { display: none; }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-row">
-      <div class="brand">
-        <div class="brand-icon">SF</div>
-        <div>
-          <h1>SentinelFlow <span class="live-pill"><span class="pulse-dot"></span>LIVE • 3 REAL DATASETS</span></h1>
-          <p>Predictive Plant Operations • Microsoft PdM, UCI AI4I 2020 &amp; MFG005</p>
+  <div class="app-shell">
+    <!-- Persistent Left Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-icon">SF</div>
+          <div>
+            <h1>SentinelFlow</h1>
+            <div class="brand-sub"><span class="pulse-dot"></span><span>3 Real Datasets Live</span></div>
+          </div>
         </div>
+
+        <div class="nav-group-label" style="margin-top:12px;">Workspaces</div>
+        <nav class="side-nav" id="sideNav">
+          <button class="nav-btn active" data-view="command">
+            <span class="nav-btn-left">
+              <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="2" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="9" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="9" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.4"/></svg>
+              Command Center
+            </span>
+            <span class="nav-badge" id="navRiskCount">3</span>
+          </button>
+          <button class="nav-btn" data-view="analytics">
+            <span class="nav-btn-left">
+              <svg viewBox="0 0 16 16" fill="none"><path d="M2.5 13.5V9.5M6.2 13.5V5.5M9.8 13.5V7.5M13.5 13.5V2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              Visual Analytics
+            </span>
+            <span class="nav-badge">8 Charts</span>
+          </button>
+          <button class="nav-btn" data-view="matrix">
+            <span class="nav-btn-left">
+              <svg viewBox="0 0 16 16" fill="none"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              Matrix &amp; Logs
+            </span>
+            <span class="nav-badge" id="navTicketCount">0</span>
+          </button>
+          <button class="nav-btn" data-view="models">
+            <span class="nav-btn-left">
+              <svg viewBox="0 0 16 16" fill="none"><path d="M2 5l6-3 6 3-6 3-6-3zM2 8l6 3 6-3M2 11l6 3 6-3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Models &amp; Data
+            </span>
+            <span class="nav-badge">98.8%</span>
+          </button>
+        </nav>
       </div>
 
-      <div class="controls">
-        <div class="segmented" id="roleTabs" role="tablist">
-          <button class="seg-btn active" data-role="plant_manager">Plant Manager</button>
-          <button class="seg-btn" data-role="shift_supervisor">Shift Supervisor</button>
-          <button class="seg-btn" data-role="maintenance_team">Maintenance Team</button>
+      <!-- Disruption Simulator Controls -->
+      <div class="sim-box">
+        <div class="sim-title">
+          <span>Disruption Simulator</span>
+          <span style="color:var(--text-muted);">Live ML</span>
         </div>
-
         <div class="select-wrap">
-          <select class="dark-select" id="presetSelect" aria-label="Disruption Scenario"></select>
+          <select class="dark-select" id="presetSelect" aria-label="Select disruption scenario"></select>
           <svg class="select-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none">
             <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
-
         <button class="btn btn-danger" id="injectBtn">
           <svg viewBox="0 0 16 16" fill="none"><path d="M8.8 1.5L3 9h4.5l-.8 5.5L13 7H8.5l.3-5.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
           Simulate Issue
         </button>
-
-        <button class="btn btn-secondary" id="pipelineBtn">
-          <svg viewBox="0 0 16 16" fill="none"><path d="M2 5l6-3 6 3-6 3-6-3zM2 8l6 3 6-3M2 11l6 3 6-3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Models &amp; Datasets
-        </button>
-
-        <button class="btn btn-secondary" id="resetBtn">
+        <button class="btn btn-secondary" id="resetBtn" style="width:100%;">
           <svg viewBox="0 0 16 16" fill="none"><path d="M13.5 8a5.5 5.5 0 11-1.6-3.9M13.5 2.5v2.8h-2.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Reset
+          Reset Demo
         </button>
       </div>
-    </div>
+    </aside>
 
-    <div class="subnav">
-      <div class="nav-pills" id="navPills">
-        <button class="nav-pill active" data-target="#overviewSection">Command Brief</button>
-        <button class="nav-pill" data-target="#analyticsSection">Analytics Deck (5 Charts)</button>
-        <button class="nav-pill" data-target="#matrixSection">Operations Matrix</button>
-        <button class="nav-pill" data-target="#auditSection">Audit Log</button>
-      </div>
-      <div class="kbd-hint">Shortcuts: <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span> Switch Role • <span class="kbd">W</span> What-If Studio • <span class="kbd">Esc</span> Close Modal</div>
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="kpi-grid" id="kpiGrid"></section>
-
-    <section class="workspace" id="overviewSection">
-      <div class="card">
-        <div class="section-head">
-          <span class="section-title">Priority Queue</span>
-          <span class="section-hint">Ranked by money at risk</span>
+    <!-- Main Content Column -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="view-heading">
+          <h2 id="viewTitle">Command Center</h2>
+          <p id="viewSubtitle">Impact-prioritized risk queue, live semi-circle gauge, auto-scoring What-If sliders &amp; core charts</p>
         </div>
-        <div class="filter-row" id="queueFilterRow"></div>
-        <div id="lineQueue"></div>
-      </div>
 
-      <div class="card" id="detailPanel"></div>
-    </section>
-
-    <!-- 4-Panel Analytics Deck -->
-    <section class="charts-grid" id="analyticsSection">
-      <div class="chart-card">
-        <div class="section-head">
-          <div>
-            <div class="section-title" id="telemetryChartTitle">Live Telemetry Trend</div>
-            <div class="section-hint" id="telemetryChartSub">Dual-axis Process Temp (°C) vs Vibration across timestamps</div>
-          </div>
-          <div class="segmented" id="telemetryModeTabs">
-            <button class="seg-btn active" data-mode="temp_vib" style="height:26px;padding:0 10px;font-size:11.5px;">Temp &amp; Vib</button>
-            <button class="seg-btn" data-mode="torque_press" style="height:26px;padding:0 10px;font-size:11.5px;">Torque &amp; Press</button>
+        <div class="topbar-right">
+          <div class="segmented" id="roleTabs" role="tablist" aria-label="Role View Switcher">
+            <button class="seg-btn active" data-role="plant_manager">1 · Plant Manager</button>
+            <button class="seg-btn" data-role="shift_supervisor">2 · Shift Supervisor</button>
+            <button class="seg-btn" data-role="maintenance_team">3 · Maintenance Team</button>
           </div>
         </div>
-        <div class="chart-box"><canvas id="telemetryChart"></canvas></div>
-      </div>
+      </header>
 
-      <div class="chart-card">
-        <div class="section-head">
-          <div>
-            <div class="section-title">Financial Impact Breakdown (Click Bar to Select Line)</div>
-            <div class="section-hint">Lost Output + SLA Delay Penalty + Scrap Cost (₹ Lakhs)</div>
+      <main class="content">
+        <section class="kpi-grid" id="kpiGrid"></section>
+
+        <!-- VIEW 1: COMMAND CENTER -->
+        <div class="view-pane active" id="view-command">
+          <section class="workspace">
+            <div class="card">
+              <div class="section-head">
+                <span class="section-title">Priority Queue</span>
+                <span class="section-hint">Ranked by ₹ at risk</span>
+              </div>
+              <div class="filter-row" id="queueFilterRow"></div>
+              <div id="lineQueue"></div>
+            </div>
+
+            <div class="card" id="detailPanel"></div>
+          </section>
+
+          <!-- 4 Hero Charts Directly on Command Center -->
+          <section class="charts-grid">
+            <div class="chart-card">
+              <div class="section-head">
+                <div>
+                  <div class="section-title" id="cmdQuadTitle">Risk vs Financial Impact Quadrant (Bubble)</div>
+                  <div class="section-hint">Bubble size = urgency • Click any bubble to inspect line</div>
+                </div>
+              </div>
+              <div class="chart-box"><canvas id="cmdBubbleChart"></canvas></div>
+            </div>
+
+            <div class="chart-card">
+              <div class="section-head">
+                <div>
+                  <div class="section-title" id="cmdTelTitle">Live Telemetry Trend (Area)</div>
+                  <div class="section-hint" id="cmdTelSub">Process Temp (°C) vs Vibration across recent intervals</div>
+                </div>
+                <div class="segmented" id="telemetryModeTabs">
+                  <button class="seg-btn active" data-mode="temp_vib" style="height:25px;padding:0 9px;font-size:11px;">Temp &amp; Vib</button>
+                  <button class="seg-btn" data-mode="torque_press" style="height:25px;padding:0 9px;font-size:11px;">Torque &amp; Press</button>
+                </div>
+              </div>
+              <div class="chart-box"><canvas id="cmdTelemetryChart"></canvas></div>
+            </div>
+
+            <div class="chart-card">
+              <div class="section-head">
+                <div>
+                  <div class="section-title">Stacked Financial Exposure (Bar)</div>
+                  <div class="section-hint">Lost Output + SLA Penalty + Scrap Cost (₹ Lakhs)</div>
+                </div>
+              </div>
+              <div class="chart-box"><canvas id="cmdImpactBarChart"></canvas></div>
+            </div>
+
+            <div class="chart-card">
+              <div class="section-head">
+                <div>
+                  <div class="section-title" id="cmdSignalTitle">Multi-Signal Risk Fingerprint (Polar Area)</div>
+                  <div class="section-hint">5-source signal intensity • Toggle Polar Area or Radar</div>
+                </div>
+                <div class="segmented" id="signalChartTabs">
+                  <button class="seg-btn active" data-stype="polarArea" style="height:25px;padding:0 9px;font-size:11px;">Polar</button>
+                  <button class="seg-btn" data-stype="radar" style="height:25px;padding:0 9px;font-size:11px;">Radar</button>
+                </div>
+              </div>
+              <div class="chart-box"><canvas id="cmdSignalChart"></canvas></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- VIEW 2: VISUAL ANALYTICS STUDIO (8 DISTINCT CHART TYPES + HEATMAP) -->
+        <div class="view-pane" id="view-analytics">
+          <div class="card" style="margin-bottom:16px;">
+            <div class="section-head">
+              <div>
+                <div class="section-title">Live Plant Multi-Signal Severity Heatmap</div>
+                <div class="section-hint">Instant green / amber / crimson threshold scan across all 4 lines &amp; 6 physical signals (click any cell)</div>
+              </div>
+            </div>
+            <div class="heatmap-grid" id="heatmapGrid"></div>
           </div>
-        </div>
-        <div class="chart-box"><canvas id="impactBarChart"></canvas></div>
-      </div>
 
-      <div class="chart-card">
-        <div class="section-head">
-          <div>
-            <div class="section-title" id="radarChartTitle">Multi-Signal Risk Fingerprint</div>
-            <div class="section-hint">Agreement across Microsoft PdM, AI4I, MFG005, NLP &amp; Supply</div>
-          </div>
-        </div>
-        <div class="chart-box"><canvas id="radarChart"></canvas></div>
-      </div>
+          <section class="charts-grid">
+            <div class="chart-card">
+              <div class="section-head">
+                <div>
+                  <div class="section-title">UCI AI4I Real Failure Boundary (Scatter)</div>
+                  <div class="section-hint">150 real AI4I machine points (RPM vs Torque) + live plant lines (★)</div>
+                </div>
+              </div>
+              <div class="chart-box"><canvas id="anaScatterChart"></canvas></div>
+            </div>
 
-      <div class="chart-card">
-        <div class="section-head">
-          <div>
-            <div class="section-title" id="mixChartTitle">Live Plant Exposure Share</div>
-            <div class="section-hint" id="mixChartSub">Active financial risk distribution across lines</div>
-          </div>
-          <div class="segmented" id="mixModeTabs">
-            <button class="seg-btn active" data-mix="doughnut" style="height:26px;padding:0 10px;font-size:11.5px;">Risk Share</button>
-            <button class="seg-btn" data-mix="pareto" style="height:26px;padding:0 10px;font-size:11.5px;">MFG005 Pareto</button>
-          </div>
-        </div>
-        <div class="chart-box">
-          <canvas id="mixChart"></canvas>
-          <div class="doughnut-center" id="doughnutCenter">
-            <span>Total Risk</span>
-            <strong id="doughnutTotalVal">₹0</strong>
-          </div>
-        </div>
-      </div>
-    </section>
+            <div class="chart-card">
+              <div class="section-head">
+                <div>
+                  <div class="section-title">MFG005 Engineering Pareto (Combo Bar + Line)</div>
+                  <div class="section-hint">Downtime minutes by root cause (bars) + cumulative % curve (line)</div>
+                </div>
+              </div>
+              <div class="chart-box"><canvas id="anaParetoChart"></canvas></div>
+            </div>
 
-    <!-- Sortable Operations Matrix Table -->
-    <section class="card matrix-card" id="matrixSection">
-      <div class="section-head">
-        <div>
-          <span class="section-title">Live Production Line Telemetry &amp; Operations Matrix</span>
-          <span class="section-hint" style="margin-left:10px;">Click headers to sort • Click any row to inspect</span>
-        </div>
-        <div class="table-tools">
-          <input type="text" class="dark-input" id="matrixSearch" placeholder="Search line or cause..." style="flex:none;width:210px;height:32px;" />
-          <button class="btn btn-secondary btn-sm" id="exportCsvBtn">
-            <svg viewBox="0 0 16 16" fill="none"><path d="M8 2.5v8M5 7.5L8 10.5l3-3M3 13h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Export CSV
-          </button>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Line</th>
-              <th>Status</th>
-              <th>Predicted Cause</th>
-              <th class="sortable" data-sort="risk">Risk % <span id="sort-risk"></span></th>
-              <th class="sortable" data-sort="ttd">Window <span id="sort-ttd"></span></th>
-              <th class="sortable" data-sort="temp">Temp <span id="sort-temp"></span></th>
-              <th class="sortable" data-sort="vib">Vibration <span id="sort-vib"></span></th>
-              <th class="sortable" data-sort="torque">Torque <span id="sort-torque"></span></th>
-              <th class="sortable" data-sort="oee">OEE Perf <span id="sort-oee"></span></th>
-              <th class="sortable" data-sort="buffer">Buffer <span id="sort-buffer"></span></th>
-              <th class="sortable" data-sort="scrap">Scrap <span id="sort-scrap"></span></th>
-              <th class="sortable" data-sort="impact">Money at Risk <span id="sort-impact">↓</span></th>
-            </tr>
-          </thead>
-          <tbody id="matrixTableBody"></tbody>
-        </table>
-      </div>
-    </section>
+            <div class="chart-card">
+              <div class="section-head">
+                <div>
+                  <div class="section-title">Live Plant Exposure Share (Doughnut)</div>
+                  <div class="section-hint">Proportion of active ₹ financial exposure per line</div>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="anaDoughnutChart"></canvas>
+                <div class="doughnut-center">
+                  <span>Total Risk</span>
+                  <strong id="anaDoughnutTotal">₹0</strong>
+                </div>
+              </div>
+            </div>
 
-    <!-- Audit Table -->
-    <section class="card" id="auditSection">
-      <div class="section-head">
-        <span class="section-title">Action &amp; Mitigation Audit Log</span>
-        <span class="section-hint" id="ticketCountLabel">No actions logged yet</span>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Ticket</th>
-              <th>Time</th>
-              <th>Production Line</th>
-              <th>Role</th>
-              <th>Action Taken</th>
-              <th>Note</th>
-              <th>Downtime Saved</th>
-              <th>Money Saved</th>
-            </tr>
-          </thead>
-          <tbody id="ticketTableBody"></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-
-  <div class="modal-backdrop" id="pipelineModal">
-    <div class="modal-sheet" data-lenis-prevent>
-      <div class="section-head" style="margin-bottom: 12px;">
-        <div>
-          <h2 style="font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color:#ffffff;">Real Datasets, Preprocessing &amp; Model Benchmark</h2>
-          <p style="font-size: 13px; color: var(--text-secondary);">Pure-NumPy Random Forest ensembles evaluated on 3 public manufacturing datasets</p>
+            <div class="chart-card">
+              <div class="section-head">
+                <div>
+                  <div class="section-title">Cross-Line Radar Overlay (All 4 Lines)</div>
+                  <div class="section-hint">Comparing selected line vs plant average across 5 signals</div>
+                </div>
+              </div>
+              <div class="chart-box"><canvas id="anaCompareRadarChart"></canvas></div>
+            </div>
+          </section>
         </div>
-        <button class="btn btn-secondary" id="closeModalBtn">Done</button>
-      </div>
-      <div id="pipelineModalBody"></div>
+
+        <!-- VIEW 3: OPERATIONS MATRIX & AUDIT LOG -->
+        <div class="view-pane" id="view-matrix">
+          <section class="card" style="margin-bottom:16px;">
+            <div class="section-head">
+              <div>
+                <span class="section-title">Live Production Line Telemetry &amp; Operations Matrix</span>
+                <span class="section-hint" style="margin-left:10px;">Click column headers to sort • Click row to inspect</span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <input type="text" class="dark-input" id="matrixSearch" aria-label="Search production lines or causes" placeholder="Search line or cause..." style="width:210px;height:32px;" />
+                <button class="btn btn-secondary" id="exportCsvBtn" style="height:32px;">
+                  <svg viewBox="0 0 16 16" fill="none"><path d="M8 2.5v8M5 7.5L8 10.5l3-3M3 13h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Export CSV
+                </button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Line</th>
+                    <th>Status</th>
+                    <th>Predicted Cause</th>
+                    <th class="sortable" data-sort="risk">Risk % <span id="sort-risk"></span></th>
+                    <th class="sortable" data-sort="ttd">Window <span id="sort-ttd"></span></th>
+                    <th class="sortable" data-sort="temp">Temp <span id="sort-temp"></span></th>
+                    <th class="sortable" data-sort="vib">Vibration <span id="sort-vib"></span></th>
+                    <th class="sortable" data-sort="torque">Torque <span id="sort-torque"></span></th>
+                    <th class="sortable" data-sort="oee">OEE Perf <span id="sort-oee"></span></th>
+                    <th class="sortable" data-sort="buffer">Buffer <span id="sort-buffer"></span></th>
+                    <th class="sortable" data-sort="scrap">Scrap <span id="sort-scrap"></span></th>
+                    <th class="sortable" data-sort="impact">Money at Risk <span id="sort-impact">↓</span></th>
+                  </tr>
+                </thead>
+                <tbody id="matrixTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card" id="auditSection">
+            <div class="section-head">
+              <span class="section-title">Action &amp; Mitigation Audit Log</span>
+              <span class="section-hint" id="ticketCountLabel">No actions logged yet</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ticket</th>
+                    <th>Time</th>
+                    <th>Production Line</th>
+                    <th>Role</th>
+                    <th>Action Taken</th>
+                    <th>Dispatch Note</th>
+                    <th>Downtime Saved</th>
+                    <th>Money Saved</th>
+                  </tr>
+                </thead>
+                <tbody id="ticketTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- VIEW 4: MODELS, DATASETS & PREPROCESSING -->
+        <div class="view-pane" id="view-models">
+          <div id="modelsPageBody"></div>
+        </div>
+      </main>
     </div>
   </div>
 
@@ -888,7 +825,7 @@
     let lenis = null;
     if (typeof Lenis !== "undefined") {
       lenis = new Lenis({
-        duration: 1.15,
+        duration: 1.1,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
         wheelMultiplier: 0.95
@@ -909,15 +846,24 @@
 
     let state = null;
     let selectedLineId = null;
+    let activeView = "command";
     let activeRole = "plant_manager";
     let severityFilter = "ALL";
     let telemetryMode = "temp_vib";
-    let mixMode = "doughnut";
+    let signalChartType = "polarArea";
     let whatIfOpen = false;
     let sortKey = "impact";
     let sortAsc = false;
     let searchQuery = "";
+    let whatIfTimer = null;
     const charts = {};
+
+    const VIEW_META = {
+      command: ["Command Center", "Impact-prioritized queue, live semi-circle risk gauge, auto-scoring What-If sliders & core charts"],
+      analytics: ["Visual Analytics Studio", "8 distinct interactive chart types: Heatmap, AI4I Scatter, Combo Pareto, Doughnut, Radar & more"],
+      matrix: ["Operations Matrix & Audit Log", "Sortable 12-column live plant telemetry matrix, CSV export & ticket history"],
+      models: ["Real Datasets, Preprocessing & ML Benchmark", "Microsoft Azure PdM (98.83%), UCI AI4I 2020 (98.25%) & HuggingFace MFG005 (88.69%)"],
+    };
 
     const fmtINR = (val) => {
       const n = Number(val || 0);
@@ -929,7 +875,7 @@
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.style.display = "block";
-      setTimeout(() => { el.style.display = "none"; }, 3400);
+      setTimeout(() => { el.style.display = "none"; }, 3200);
     }
 
     async function fetchDashboard() {
@@ -956,6 +902,9 @@
     function renderKPIs() {
       const k = state.kpis;
       const m = state.model_metrics;
+      document.getElementById("navRiskCount").textContent = k.active_high_risk_lines;
+      document.getElementById("navTicketCount").textContent = k.tickets_logged;
+
       document.getElementById("kpiGrid").innerHTML = `
         <div class="kpi-card">
           <div class="kpi-label">Lines Needing Attention</div>
@@ -965,12 +914,12 @@
         <div class="kpi-card">
           <div class="kpi-label">Money at Risk</div>
           <div class="kpi-value c-amber">${fmtINR(k.projected_revenue_at_risk_inr)}</div>
-          <div class="kpi-sub">Weighted by failure chance</div>
+          <div class="kpi-sub">Probability-weighted exposure</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Downtime Saved</div>
           <div class="kpi-value c-cyan">${k.projected_downtime_avoided_h} hrs</div>
-          <div class="kpi-sub">${k.tickets_logged} action${k.tickets_logged === 1 ? '' : 's'} taken</div>
+          <div class="kpi-sub">${k.tickets_logged} mitigation${k.tickets_logged === 1 ? '' : 's'}</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Money Saved</div>
@@ -978,9 +927,9 @@
           <div class="kpi-sub">Protected output &amp; SLA</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">AI Accuracy (Microsoft PdM)</div>
+          <div class="kpi-label">AI Accuracy (PdM)</div>
           <div class="kpi-value c-blue">${m.primary_accuracy_pct}%</div>
-          <div class="kpi-sub">+${m.accuracy_gain_pct}% vs single-sensor rule</div>
+          <div class="kpi-sub">+${m.accuracy_gain_pct}% over single-sensor</div>
         </div>
       `;
     }
@@ -1002,13 +951,10 @@
 
     function renderQueue() {
       renderFilterChips();
-      const filtered = severityFilter === "ALL"
-        ? state.lines
-        : state.lines.filter(l => l.impact.severity === severityFilter);
-
+      const filtered = severityFilter === "ALL" ? state.lines : state.lines.filter(l => l.impact.severity === severityFilter);
       const q = document.getElementById("lineQueue");
       if (filtered.length === 0) {
-        q.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px;">No lines match "${severityFilter}".</div>`;
+        q.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:12.5px;">No lines in this filter.</div>`;
         return;
       }
 
@@ -1018,7 +964,7 @@
         const isSel = item.line_id === selectedLineId;
         const statusLabel = imp.severity === "Elevated" ? "Watch" : (imp.severity === "Nominal" ? "Healthy" : imp.severity);
         const rankNote = item.ml_risk_rank !== item.impact_priority_rank
-          ? `<span class="impact-tag">#${item.impact_priority_rank} by Money at Risk (AI Risk #${item.ml_risk_rank})</span>`
+          ? `<span class="impact-tag">#${item.impact_priority_rank} by Money (ML #${item.ml_risk_rank})</span>`
           : `<span>Priority #${item.impact_priority_rank}</span>`;
 
         return `
@@ -1032,11 +978,11 @@
             </div>
             <div class="line-summary">${pred.predicted_cause}</div>
             <div class="mini-stats">
-              <div class="mini-stat"><span>Risk Chance</span><strong>${pred.disruption_probability_pct}%</strong></div>
-              <div class="mini-stat"><span>Time Left</span><strong>~${pred.estimated_ttd_hours}h</strong></div>
-              <div class="mini-stat"><span>Money at Risk</span><strong class="c-amber">${fmtINR(imp.priority_score_inr)}</strong></div>
+              <div class="mini-stat"><span>Risk</span><strong>${pred.disruption_probability_pct}%</strong></div>
+              <div class="mini-stat"><span>Window</span><strong>~${pred.estimated_ttd_hours}h</strong></div>
+              <div class="mini-stat"><span>Exposure</span><strong class="c-amber">${fmtINR(imp.priority_score_inr)}</strong></div>
             </div>
-            <div class="priority-note">${rankNote}<span>Due in ${imp.delivery_deadline_hours}h</span></div>
+            <div class="priority-note">${rankNote}<span>Due ${imp.delivery_deadline_hours}h</span></div>
           </div>
         `;
       }).join("");
@@ -1050,7 +996,6 @@
       const pred = item.prediction;
       const imp = item.impact;
       const reas = item.reasoning;
-      const mb = pred.model_breakdown;
       const roleView = reas.role_views[activeRole];
       const roleMeta = state.role_actions[activeRole];
       const isMitigating = imp.mitigation_status === "Mitigating";
@@ -1058,28 +1003,21 @@
 
       const roleMetrics = activeRole === "plant_manager"
         ? `
-          <div class="metric-tile"><span>Weighted Money at Risk</span><strong class="c-amber">${fmtINR(imp.priority_score_inr)}</strong></div>
-          <div class="metric-tile"><span>Late Delivery Penalty</span><strong>${fmtINR(imp.sla_penalty_per_hour_inr)}/hr</strong></div>
-          <div class="metric-tile"><span>Potential Savings</span><strong class="c-green">${fmtINR(imp.potential_savings_inr)}</strong></div>
+          <div class="metric-tile"><span>Money at Risk</span><strong class="c-amber">${fmtINR(imp.priority_score_inr)}</strong></div>
+          <div class="metric-tile"><span>SLA Penalty</span><strong>${fmtINR(imp.sla_penalty_per_hour_inr)}/hr</strong></div>
+          <div class="metric-tile"><span>Est. Savings</span><strong class="c-green">${fmtINR(imp.potential_savings_inr)}</strong></div>
         `
         : activeRole === "shift_supervisor"
         ? `
-          <div class="metric-tile"><span>Operators on Line</span><strong>${sig.assigned_crew} of ${sig.required_crew}</strong></div>
-          <div class="metric-tile"><span>Raw Material Left</span><strong class="${sig.raw_buffer_hours < 2.5 ? 'c-red' : ''}">${sig.raw_buffer_hours} hrs</strong></div>
-          <div class="metric-tile"><span>Cycle Slowdown</span><strong>+${sig.cycle_time_drift_pct}%</strong></div>
+          <div class="metric-tile"><span>Crew Active</span><strong>${sig.assigned_crew} / ${sig.required_crew}</strong></div>
+          <div class="metric-tile"><span>Raw Buffer</span><strong class="${sig.raw_buffer_hours < 2.5 ? 'c-red' : ''}">${sig.raw_buffer_hours} hrs</strong></div>
+          <div class="metric-tile"><span>Cycle Drift</span><strong>+${sig.cycle_time_drift_pct}%</strong></div>
         `
         : `
-          <div class="metric-tile"><span>Process Temp / Vibration</span><strong class="c-red">${sig.temp_c}°C / ${sig.vibration_mms}</strong></div>
-          <div class="metric-tile"><span>24h Error Alerts / Serviced</span><strong>${sig.error_total_24h} alerts • ${sig.days_since_maint}d ago</strong></div>
-          <div class="metric-tile"><span>Spare Parts (${sig.spare_part_name})</span><strong class="${sig.spare_part_stock === 0 ? 'c-red' : ''}">${sig.spare_part_stock} ${sig.spare_part_stock === 1 ? 'unit' : 'units'}</strong></div>
+          <div class="metric-tile"><span>Temp / Vib</span><strong class="c-red">${sig.temp_c}°C / ${sig.vibration_mms}</strong></div>
+          <div class="metric-tile"><span>24h Errors / Serviced</span><strong>${sig.error_total_24h} • ${sig.days_since_maint}d ago</strong></div>
+          <div class="metric-tile"><span>Spare Parts</span><strong class="${sig.spare_part_stock === 0 ? 'c-red' : ''}">${sig.spare_part_stock} ${sig.spare_part_stock === 1 ? 'unit' : 'units'}</strong></div>
         `;
-
-      const bar = (label, pct) => `
-        <div>
-          <div class="m-bar-head"><span style="color:var(--text-secondary);">${label}</span><strong>${pct}%</strong></div>
-          <div class="m-bar-track"><div class="m-bar-fill" style="width:${Math.min(100, pct)}%;background:${pct >= 65 ? 'var(--red)' : (pct >= 35 ? 'var(--amber)' : 'var(--blue)')};"></div></div>
-        </div>
-      `;
 
       const btnIcon = isMitigating
         ? `<svg viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`
@@ -1087,17 +1025,17 @@
 
       document.getElementById("detailPanel").innerHTML = `
         <div class="detail-top">
-          <div class="detail-top-info">
-            <div class="detail-title">
-              <h2>${imp.line_name}</h2>
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h2 style="font-size:21px;font-weight:700;color:#ffffff;letter-spacing:-0.025em;">${imp.line_name}</h2>
               <span class="status-pill pill-${imp.severity}">${statusLabel}</span>
             </div>
-            <div class="detail-meta">${imp.process_type} • ${imp.customer_order_id} • ${imp.formula_breakdown}</div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">${imp.process_type} • ${imp.customer_order_id} • ${imp.formula_breakdown}</div>
           </div>
-          <div class="detail-actions">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <button class="btn btn-secondary" onclick="toggleWhatIf()">
               <svg viewBox="0 0 16 16" fill="none"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="6" cy="4.5" r="1.4" fill="currentColor"/><circle cx="10.5" cy="8" r="1.4" fill="currentColor"/><circle cx="5" cy="11.5" r="1.4" fill="currentColor"/></svg>
-              What-If Studio
+              What-If Sliders
             </button>
             <button class="btn btn-primary" onclick="escalateLine('${item.line_id}')" ${isMitigating || imp.severity === 'Nominal' ? 'disabled' : ''}>
               ${btnIcon}
@@ -1106,37 +1044,46 @@
           </div>
         </div>
 
-        <!-- Interactive Live What-If ML Stress Simulator -->
         <div class="whatif-panel ${whatIfOpen ? 'open' : ''}" id="whatIfPanel">
-          <div class="section-head" style="margin-bottom:6px;">
-            <span class="section-title" style="font-size:13.5px;color:var(--cyan);">Live What-If Stress Simulator — Drag Sliders &amp; Re-Score Real Models</span>
-            <span class="section-hint">Runs Microsoft PdM + UCI AI4I + MFG005 + NLP live</span>
+          <div class="section-head" style="margin-bottom:4px;">
+            <span class="section-title" style="font-size:13px;color:var(--cyan);">Live Auto-Scoring What-If Simulator (Drag sliders — AI re-scores automatically)</span>
+            <span class="section-hint">Microsoft PdM + UCI AI4I + MFG005</span>
           </div>
           <div class="slider-grid">
             <div class="slider-box">
-              <label><span>Process Temp</span><strong id="valTemp">${sig.temp_c}°C</strong></label>
-              <input type="range" id="slTemp" min="32" max="48" step="0.2" value="${sig.temp_c}" oninput="document.getElementById('valTemp').textContent=this.value+'°C'" />
+              <label for="slTemp"><span>Process Temp</span><strong id="valTemp">${sig.temp_c}°C</strong></label>
+              <input type="range" id="slTemp" min="32" max="48" step="0.2" value="${sig.temp_c}" oninput="onSliderDrag('${item.line_id}')" />
             </div>
             <div class="slider-box">
-              <label><span>Vibration</span><strong id="valVib">${sig.vibration_mms}</strong></label>
-              <input type="range" id="slVib" min="34" max="62" step="0.5" value="${sig.vibration_mms}" oninput="document.getElementById('valVib').textContent=this.value" />
+              <label for="slVib"><span>Vibration</span><strong id="valVib">${sig.vibration_mms}</strong></label>
+              <input type="range" id="slVib" min="34" max="62" step="0.5" value="${sig.vibration_mms}" oninput="onSliderDrag('${item.line_id}')" />
             </div>
             <div class="slider-box">
-              <label><span>Material Buffer</span><strong id="valBuf">${sig.raw_buffer_hours}h</strong></label>
-              <input type="range" id="slBuf" min="0.2" max="12" step="0.2" value="${sig.raw_buffer_hours}" oninput="document.getElementById('valBuf').textContent=this.value+'h'" />
+              <label for="slBuf"><span>Material Buffer</span><strong id="valBuf">${sig.raw_buffer_hours}h</strong></label>
+              <input type="range" id="slBuf" min="0.2" max="12" step="0.2" value="${sig.raw_buffer_hours}" oninput="onSliderDrag('${item.line_id}')" />
             </div>
             <div class="slider-box">
-              <label><span>Supplier Delay</span><strong id="valDelay">${sig.supplier_delay_hours}h</strong></label>
-              <input type="range" id="slDelay" min="0" max="8" step="0.2" value="${sig.supplier_delay_hours}" oninput="document.getElementById('valDelay').textContent=this.value+'h'" />
+              <label for="slDelay"><span>Supplier Delay</span><strong id="valDelay">${sig.supplier_delay_hours}h</strong></label>
+              <input type="range" id="slDelay" min="0" max="8" step="0.2" value="${sig.supplier_delay_hours}" oninput="onSliderDrag('${item.line_id}')" />
             </div>
           </div>
-          <div class="whatif-bottom">
-            <input type="text" class="dark-input" id="whatIfNote" placeholder="Optional floor note (e.g., hearing loud grinding noise near bearing, urgent shortage)..." />
-            <button class="btn btn-primary btn-sm" style="height:36px;border-radius:10px;padding:0 16px;" onclick="runWhatIf('${item.line_id}')">Apply Live to AI</button>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:6px;">
+            <input type="text" class="dark-input" id="whatIfNote" aria-label="Optional What-If floor note" placeholder="Type floor note (e.g., loud grinding noise near bearing)..." style="flex:1;" />
+            <button class="btn btn-primary" style="height:34px;border-radius:9px;" onclick="runWhatIf('${item.line_id}')">Apply Note</button>
           </div>
         </div>
 
-        <div class="role-strip">${roleMetrics}</div>
+        <!-- Semi-Circle Risk Gauge + Role Metrics -->
+        <div class="detail-hero-row">
+          <div class="gauge-box">
+            <canvas id="riskGaugeChart" style="max-height:110px;"></canvas>
+            <div class="gauge-center">
+              <strong>${pred.disruption_probability_pct}%</strong>
+              <span>Risk Score</span>
+            </div>
+          </div>
+          <div class="role-strip">${roleMetrics}</div>
+        </div>
 
         <div class="callout-grid">
           <div class="callout callout-blue">
@@ -1144,93 +1091,133 @@
             <p>${reas.root_cause_synthesis}</p>
             <div class="tag-row">${reas.evidence_tags.map(t => `<span class="chip">${t}</span>`).join("")}</div>
           </div>
-
           <div class="callout callout-red">
             <div class="callout-title">Impact If Ignored (~${pred.estimated_ttd_hours}h)</div>
             <p>${reas.predicted_cascade}</p>
           </div>
         </div>
 
-        <div class="model-strip">
-          <div class="model-strip-title">Multi-Dataset Risk Agreement (Microsoft PdM + UCI AI4I + MFG005 + Operator Notes)</div>
-          <div class="model-bars">
-            ${bar("Microsoft PdM (24h)", mb.microsoft_pdm_pct)}
-            ${bar("UCI AI4I (Physics)", mb.uci_ai4i_pct)}
-            ${bar("MFG005 (Line OEE)", mb.mfg005_oee_pct)}
-            ${bar("Floor Notes (NLP)", mb.operator_nlp_pct)}
-          </div>
-        </div>
-
         <div class="two-col">
           <div class="inner-box">
-            <h4>Recommended Steps for ${roleMeta.label}</h4>
+            <h4>Recommended Steps · ${roleMeta.label}</h4>
             <div class="inner-sub">${roleView.headline}</div>
             <ul class="step-list">
               ${roleView.recommended_actions.map((a, i) => `
                 <li><span class="step-num">${i + 1}</span><span>${a}</span></li>
               `).join("")}
             </ul>
-            <div style="margin-top:10px;display:flex;gap:8px;align-items:center;">
-              <input type="text" class="dark-input" id="customEscNote" placeholder="Optional escalation dispatch note..." style="height:32px;font-size:12px;" ${isMitigating || imp.severity === 'Nominal' ? 'disabled' : ''} />
-            </div>
+            <input type="text" class="dark-input" id="customEscNote" aria-label="Optional escalation dispatch note" placeholder="Optional escalation dispatch note..." style="width:100%;margin-top:9px;height:32px;font-size:12px;" ${isMitigating || imp.severity === 'Nominal' ? 'disabled' : ''} />
           </div>
 
           <div class="inner-box">
-            <h4>Floor Logs &amp; Supply Context</h4>
-            <div class="inner-sub" style="color:var(--text-secondary);">Preprocessed signals from shop floor</div>
+            <h4>Preprocessed Floor Logs</h4>
+            <div class="inner-sub" style="color:var(--text-secondary);">Synced from shop floor &amp; ERP</div>
             <div class="log-list">
-              ${sig.recent_notes.map(n => `
+              ${sig.recent_notes.slice(-2).map(n => `
                 <div class="log-row">
                   <div class="log-meta">${n.author_role} • ${n.timestamp}</div>
                   <div>${n.note_text}</div>
                 </div>
               `).join("")}
               <div class="log-row">
-                <div class="log-meta">Standardized Quality Status</div>
-                <div><strong>${sig.downtime_category}</strong> • Scrap ${sig.scrap_rate_pct}% • OEE Perf ${Math.round(sig.oee_performance * 100)}%</div>
-              </div>
-              <div class="log-row">
-                <div class="log-meta">Parts &amp; Material Buffer</div>
-                <div>${sig.spare_part_name}: <strong>${sig.spare_part_stock} left</strong> • Supplier delay: <strong>${sig.supplier_delay_hours}h</strong></div>
+                <div class="log-meta">Quality &amp; Inventory</div>
+                <div><strong>${sig.downtime_category}</strong> • Scrap ${sig.scrap_rate_pct}% • ${sig.spare_part_name}: <strong>${sig.spare_part_stock} left</strong></div>
               </div>
             </div>
           </div>
         </div>
       `;
+
+      renderGaugeChart(item);
     }
 
     function upsertChart(key, canvasId, config) {
       if (typeof Chart === "undefined") return;
+      const el = document.getElementById(canvasId);
+      if (!el) return;
       if (charts[key]) charts[key].destroy();
-      const ctx = document.getElementById(canvasId).getContext("2d");
-      charts[key] = new Chart(ctx, config);
+      charts[key] = new Chart(el.getContext("2d"), config);
     }
 
-    function renderCharts() {
-      if (typeof Chart === "undefined") return;
-      const item = state.lines.find(l => l.line_id === selectedLineId) || state.lines[0];
-      if (!item) return;
-
-      // 1. Telemetry Area Chart with Dynamic Subtitle
-      const series = item.signals.telemetry_series;
-      const labels = series.map(s => {
-        const idx = s.timestamp.indexOf("T");
-        return idx !== -1 ? s.timestamp.slice(idx + 1, idx + 6) : s.timestamp;
+    function renderGaugeChart(item) {
+      const pct = item.prediction.disruption_probability_pct;
+      const color = pct >= 65 ? "#ff453a" : (pct >= 35 ? "#ff9f0a" : "#30d158");
+      upsertChart("gauge", "riskGaugeChart", {
+        type: "doughnut",
+        data: {
+          datasets: [{
+            data: [pct, Math.max(0, 100 - pct)],
+            backgroundColor: [color, "rgba(255,255,255,0.08)"],
+            borderWidth: 0,
+            borderRadius: 6,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          rotation: -90,
+          circumference: 180,
+          cutout: "76%",
+          plugins: { legend: { display: false }, tooltip: { enabled: false } },
+          animation: { duration: 350 },
+        },
       });
-      document.getElementById("telemetryChartTitle").textContent = `${item.impact.line_name} — Live Telemetry Trend`;
-      document.getElementById("telemetryChartSub").textContent = telemetryMode === "temp_vib"
-        ? "Dual-axis Process Temp (°C) vs Vibration across timestamps"
-        : "Dual-axis Mechanical Torque (Nm) vs Line Pressure across timestamps";
+    }
+
+    function renderCommandCharts() {
+      const item = state.lines.find(l => l.line_id === selectedLineId) || state.lines[0];
+      if (!item || typeof Chart === "undefined") return;
+
+      // 1. Bubble Quadrant Chart (Risk % vs Exposure ₹L, radius = Urgency)
+      const colors = { Critical: "#ff453a", Elevated: "#ff9f0a", Mitigating: "#7d7aff", Nominal: "#30d158" };
+      upsertChart("cmdBubble", "cmdBubbleChart", {
+        type: "bubble",
+        data: {
+          datasets: state.lines.map(l => ({
+            label: l.impact.line_name,
+            data: [{
+              x: l.prediction.disruption_probability_pct,
+              y: Number((l.impact.priority_score_inr / 100000).toFixed(2)),
+              r: Math.max(8, Math.min(24, 24 - l.prediction.estimated_ttd_hours * 1.1)),
+            }],
+            backgroundColor: (colors[l.impact.severity] || "#0a84ff") + "bb",
+            borderColor: colors[l.impact.severity] || "#0a84ff",
+            borderWidth: l.line_id === selectedLineId ? 3 : 1.5,
+          })),
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, els) => {
+            if (els.length > 0) {
+              const target = state.lines[els[0].datasetIndex];
+              if (target) selectLine(target.line_id);
+            }
+          },
+          plugins: { legend: { position: "top", labels: { boxWidth: 10, usePointStyle: true } } },
+          scales: {
+            x: { min: 0, max: 100, title: { display: true, text: "Disruption Probability (%)" }, grid: { color: "rgba(255,255,255,0.06)" } },
+            y: { beginAtZero: true, title: { display: true, text: "Money at Risk (₹ Lakhs)" }, grid: { color: "rgba(255,255,255,0.06)" } },
+          },
+        },
+      });
+
+      // 2. Dual-Axis Telemetry Area Chart
+      const series = item.signals.telemetry_series;
+      const labels = series.map(s => (s.timestamp.indexOf("T") !== -1 ? s.timestamp.slice(s.timestamp.indexOf("T") + 1, s.timestamp.indexOf("T") + 6) : s.timestamp));
+      document.getElementById("cmdTelTitle").textContent = `${item.impact.line_name} — Live Telemetry Trend`;
+      document.getElementById("cmdTelSub").textContent = telemetryMode === "temp_vib"
+        ? "Process Temp (°C) vs Vibration across timestamps"
+        : "Mechanical Torque (Nm) vs Line Pressure across timestamps";
 
       const ds1 = telemetryMode === "temp_vib"
-        ? { label: "Process Temp (°C)", data: series.map(s => s.temp_c), borderColor: "#ff453a", backgroundColor: "rgba(255,69,58,0.16)", fill: true, tension: 0.35, borderWidth: 2.3, pointRadius: 3.2, yAxisID: "y" }
-        : { label: "Torque (Nm)", data: series.map(s => s.torque_nm), borderColor: "#ff9f0a", backgroundColor: "rgba(255,159,10,0.16)", fill: true, tension: 0.35, borderWidth: 2.3, pointRadius: 3.2, yAxisID: "y" };
-
+        ? { label: "Process Temp (°C)", data: series.map(s => s.temp_c), borderColor: "#ff453a", backgroundColor: "rgba(255,69,58,0.16)", fill: true, tension: 0.35, borderWidth: 2.2, pointRadius: 3, yAxisID: "y" }
+        : { label: "Torque (Nm)", data: series.map(s => s.torque_nm), borderColor: "#ff9f0a", backgroundColor: "rgba(255,159,10,0.16)", fill: true, tension: 0.35, borderWidth: 2.2, pointRadius: 3, yAxisID: "y" };
       const ds2 = telemetryMode === "temp_vib"
-        ? { label: "Vibration", data: series.map(s => s.vibration_mms), borderColor: "#0a84ff", backgroundColor: "rgba(10,132,255,0.14)", fill: true, tension: 0.35, borderWidth: 2.3, pointRadius: 3.2, yAxisID: "y1" }
-        : { label: "Pressure", data: series.map(s => s.pressure), borderColor: "#64d2ff", backgroundColor: "rgba(100,210,255,0.14)", fill: true, tension: 0.35, borderWidth: 2.3, pointRadius: 3.2, yAxisID: "y1" };
+        ? { label: "Vibration", data: series.map(s => s.vibration_mms), borderColor: "#0a84ff", backgroundColor: "rgba(10,132,255,0.14)", fill: true, tension: 0.35, borderWidth: 2.2, pointRadius: 3, yAxisID: "y1" }
+        : { label: "Pressure", data: series.map(s => s.pressure), borderColor: "#64d2ff", backgroundColor: "rgba(100,210,255,0.14)", fill: true, tension: 0.35, borderWidth: 2.2, pointRadius: 3, yAxisID: "y1" };
 
-      upsertChart("telemetry", "telemetryChart", {
+      upsertChart("cmdTel", "cmdTelemetryChart", {
         type: "line",
         data: { labels, datasets: [ds1, ds2] },
         options: {
@@ -1246,15 +1233,15 @@
         },
       });
 
-      // 2. Stacked Bar Chart (Clickable to Select Line)
+      // 3. Stacked Bar Chart
       const lineNames = state.lines.map(l => l.impact.line_name.replace(" Line ", " "));
       const toLakhs = (v) => Number((v / 100000).toFixed(2));
-      upsertChart("impactBar", "impactBarChart", {
+      upsertChart("cmdBar", "cmdImpactBarChart", {
         type: "bar",
         data: {
           labels: lineNames,
           datasets: [
-            { label: "Lost Output (₹L)", data: state.lines.map(l => toLakhs(l.impact.lost_output_value_inr * l.prediction.disruption_probability)), backgroundColor: "rgba(10,132,255,0.85)", borderRadius: 4 },
+            { label: "Lost Output (₹L)", data: state.lines.map(l => toLakhs(l.impact.lost_output_value_inr * l.prediction.disruption_probability)), backgroundColor: "rgba(10,132,255,0.86)", borderRadius: 4 },
             { label: "SLA Penalty (₹L)", data: state.lines.map(l => toLakhs(l.impact.sla_penalty_inr * l.prediction.disruption_probability)), backgroundColor: "rgba(255,69,58,0.88)", borderRadius: 4 },
             { label: "Scrap Cost (₹L)", data: state.lines.map(l => toLakhs(l.impact.scrap_cost_inr * l.prediction.disruption_probability)), backgroundColor: "rgba(255,159,10,0.88)", borderRadius: 4 },
           ],
@@ -1262,110 +1249,187 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          onClick: (_, elements) => {
-            if (elements.length > 0) {
-              const target = state.lines[elements[0].index];
-              if (target) selectLine(target.line_id);
-            }
-          },
+          onClick: (_, els) => { if (els.length > 0 && state.lines[els[0].index]) selectLine(state.lines[els[0].index].line_id); },
           plugins: { legend: { position: "top", labels: { boxWidth: 10, usePointStyle: true } } },
-          scales: {
-            x: { stacked: true, grid: { display: false } },
-            y: { stacked: true, grid: { color: "rgba(255,255,255,0.06)" }, title: { display: true, text: "₹ Lakhs" } },
-          },
+          scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, grid: { color: "rgba(255,255,255,0.06)" }, title: { display: true, text: "₹ Lakhs" } } },
         },
       });
 
-      // 3. 5-Signal Risk Radar
+      // 4. Polar Area / Radar Toggle Chart
       const mb = item.prediction.model_breakdown;
       const supplyStress = Math.round(Math.max(0, Math.min(100, (3.0 - item.signals.raw_buffer_hours) / 2.5 * 100)));
-      document.getElementById("radarChartTitle").textContent = `${item.impact.line_name} — 5-Signal Risk Radar`;
-      upsertChart("radar", "radarChart", {
-        type: "radar",
+      document.getElementById("cmdSignalTitle").textContent = `${item.impact.line_name} — Signal Fingerprint (${signalChartType === 'polarArea' ? 'Polar Area' : 'Radar'})`;
+      const sigLabels = ["Microsoft PdM", "UCI AI4I Physics", "MFG005 OEE", "Floor Notes NLP", "Supply Stress"];
+      const sigVals = [mb.microsoft_pdm_pct, mb.uci_ai4i_pct, mb.mfg005_oee_pct, mb.operator_nlp_pct, supplyStress];
+
+      upsertChart("cmdSig", "cmdSignalChart", signalChartType === "polarArea"
+        ? {
+            type: "polarArea",
+            data: {
+              labels: sigLabels,
+              datasets: [{
+                data: sigVals,
+                backgroundColor: ["rgba(10,132,255,0.65)", "rgba(255,69,58,0.65)", "rgba(255,159,10,0.65)", "rgba(125,122,255,0.65)", "rgba(100,210,255,0.65)"],
+                borderColor: "#0d0d12",
+                borderWidth: 2,
+              }],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: "right", labels: { boxWidth: 10, usePointStyle: true } } },
+              scales: { r: { min: 0, max: 100, grid: { color: "rgba(255,255,255,0.08)" }, ticks: { display: false } } },
+            },
+          }
+        : {
+            type: "radar",
+            data: {
+              labels: sigLabels,
+              datasets: [{ label: item.impact.line_name, data: sigVals, backgroundColor: "rgba(10,132,255,0.22)", borderColor: "#0a84ff", pointBackgroundColor: "#64d2ff", borderWidth: 2 }],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, backdropColor: "transparent" }, grid: { color: "rgba(255,255,255,0.10)" }, angleLines: { color: "rgba(255,255,255,0.10)" } } },
+            },
+          }
+      );
+    }
+
+    function renderAnalyticsStudio() {
+      // 1. Signal Severity Heatmap (4 lines x 6 signals)
+      const cols = ["Temp (°C)", "Vibration", "Torque (Nm)", "Buffer (h)", "Scrap %", "OEE Perf"];
+      const clsFor = (val, warn, crit, invert = false) => {
+        if (!invert) return val >= crit ? "hm-crit" : (val >= warn ? "hm-warn" : "hm-ok");
+        return val <= crit ? "hm-crit" : (val <= warn ? "hm-warn" : "hm-ok");
+      };
+      let html = `<div></div>` + cols.map(c => `<div class="hm-head">${c}</div>`).join("");
+      state.lines.forEach(l => {
+        const s = l.signals;
+        const cells = [
+          [s.temp_c + "°", clsFor(s.temp_c, 39.0, 41.5)],
+          [s.vibration_mms, clsFor(s.vibration_mms, 44.0, 50.0)],
+          [s.torque_nm, clsFor(s.torque_nm, 50.0, 60.0)],
+          [s.raw_buffer_hours + "h", clsFor(s.raw_buffer_hours, 3.0, 1.5, true)],
+          [s.scrap_rate_pct + "%", clsFor(s.scrap_rate_pct, 2.5, 4.2)],
+          [Math.round(s.oee_performance * 100) + "%", clsFor(s.oee_performance, 0.75, 0.65, true)],
+        ];
+        html += `<div class="hm-row-label" onclick="selectLine('${l.line_id}');switchView('command');">${l.impact.line_name}</div>`;
+        html += cells.map(([txt, cls]) => `<div class="hm-cell ${cls}" onclick="selectLine('${l.line_id}')">${txt}</div>`).join("");
+      });
+      document.getElementById("heatmapGrid").innerHTML = html;
+
+      if (typeof Chart === "undefined") return;
+
+      // 2. Real UCI AI4I Failure Boundary Scatter + Live Lines
+      upsertChart("anaScatter", "anaScatterChart", {
+        type: "scatter",
         data: {
-          labels: ["Microsoft PdM", "UCI AI4I Physics", "MFG005 OEE", "Floor Notes NLP", "Supply Stress"],
-          datasets: [{
-            label: `${item.impact.line_name} (%)`,
-            data: [mb.microsoft_pdm_pct, mb.uci_ai4i_pct, mb.mfg005_oee_pct, mb.operator_nlp_pct, supplyStress],
-            backgroundColor: "rgba(10,132,255,0.22)",
-            borderColor: "#0a84ff",
-            pointBackgroundColor: "#64d2ff",
-            borderWidth: 2,
-          }],
+          datasets: [
+            { label: "AI4I Healthy", data: state.ai4i_scatter.healthy, backgroundColor: "rgba(48, 209, 88, 0.42)", pointRadius: 3.2 },
+            { label: "AI4I Failure", data: state.ai4i_scatter.failures, backgroundColor: "rgba(255, 69, 58, 0.72)", pointRadius: 4.2 },
+            {
+              label: "Live Plant Lines",
+              data: state.lines.map(l => ({ x: l.signals.rpm, y: l.signals.torque_nm, lineName: l.impact.line_name })),
+              backgroundColor: "#64d2ff",
+              borderColor: "#ffffff",
+              borderWidth: 2,
+              pointStyle: "star",
+              pointRadius: 10,
+            },
+          ],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
+          plugins: { legend: { position: "top", labels: { boxWidth: 10, usePointStyle: true } } },
           scales: {
-            r: {
-              min: 0, max: 100,
-              ticks: { stepSize: 25, backdropColor: "transparent", color: "#71717a" },
-              grid: { color: "rgba(255,255,255,0.10)" },
-              angleLines: { color: "rgba(255,255,255,0.10)" },
-              pointLabels: { color: "#d4d4d8", font: { size: 11.5 } },
-            },
+            x: { title: { display: true, text: "Rotational Speed (RPM)" }, grid: { color: "rgba(255,255,255,0.06)" } },
+            y: { title: { display: true, text: "Torque (Nm)" }, grid: { color: "rgba(255,255,255,0.06)" } },
           },
         },
       });
 
-      // 4. Plant Exposure Doughnut OR MFG005 Pareto
-      const centerEl = document.getElementById("doughnutCenter");
-      if (mixMode === "doughnut") {
-        document.getElementById("mixChartTitle").textContent = "Live Plant Exposure Share";
-        document.getElementById("mixChartSub").textContent = "Active financial risk distribution across lines";
-        centerEl.style.display = "block";
-        document.getElementById("doughnutTotalVal").textContent = fmtINR(state.kpis.projected_revenue_at_risk_inr);
-        upsertChart("mix", "mixChart", {
-          type: "doughnut",
-          data: {
-            labels: lineNames,
-            datasets: [{
-              data: state.lines.map(l => toLakhs(l.impact.priority_score_inr)),
-              backgroundColor: ["#ff453a", "#ff9f0a", "#0a84ff", "#30d158"],
-              borderColor: "#0e0e13",
-              borderWidth: 3,
-            }],
+      // 3. Engineering Combo Pareto (Bar + Cumulative % Line)
+      upsertChart("anaPareto", "anaParetoChart", {
+        data: {
+          labels: state.downtime_pareto.map(p => p.category),
+          datasets: [
+            { type: "bar", label: "Downtime (mins)", data: state.downtime_pareto.map(p => p.total_minutes), backgroundColor: "rgba(10,132,255,0.82)", borderRadius: 5, yAxisID: "y" },
+            { type: "line", label: "Cumulative %", data: state.downtime_pareto.map(p => p.cumulative_pct), borderColor: "#ff9f0a", backgroundColor: "#ff9f0a", tension: 0.3, borderWidth: 2.3, pointRadius: 3.5, yAxisID: "y1" },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "top", labels: { boxWidth: 10, usePointStyle: true } } },
+          scales: {
+            x: { grid: { display: false } },
+            y: { position: "left", grid: { color: "rgba(255,255,255,0.06)" }, title: { display: true, text: "Minutes" } },
+            y1: { position: "right", min: 0, max: 105, grid: { drawOnChartArea: false }, title: { display: true, text: "Cumulative %" } },
           },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: "64%",
-            plugins: { legend: { position: "right", labels: { boxWidth: 11, usePointStyle: true, padding: 14 } } },
-          },
-        });
-      } else {
-        document.getElementById("mixChartTitle").textContent = "MFG005 Historical Downtime Pareto";
-        document.getElementById("mixChartSub").textContent = "Real downtime minutes by root cause category (3,000 shifts)";
-        centerEl.style.display = "none";
-        upsertChart("mix", "mixChart", {
-          type: "bar",
-          data: {
-            labels: state.downtime_pareto.map(p => p.category),
-            datasets: [{
-              label: "Total Downtime (mins)",
-              data: state.downtime_pareto.map(p => p.total_minutes),
-              backgroundColor: ["#ff453a", "#ff9f0a", "#5e5ce6", "#0a84ff", "#64d2ff", "#30d158"],
-              borderRadius: 6,
-            }],
-          },
-          options: {
-            indexAxis: "y",
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { x: { grid: { color: "rgba(255,255,255,0.06)" } }, y: { grid: { display: false } } },
-          },
-        });
-      }
+        },
+      });
+
+      // 4. Plant Exposure Doughnut
+      const toLakhs = (v) => Number((v / 100000).toFixed(2));
+      document.getElementById("anaDoughnutTotal").textContent = fmtINR(state.kpis.projected_revenue_at_risk_inr);
+      upsertChart("anaDoughnut", "anaDoughnutChart", {
+        type: "doughnut",
+        data: {
+          labels: state.lines.map(l => l.impact.line_name.replace(" Line ", " ")),
+          datasets: [{ data: state.lines.map(l => toLakhs(l.impact.priority_score_inr)), backgroundColor: ["#ff453a", "#ff9f0a", "#0a84ff", "#30d158"], borderColor: "#0d0d12", borderWidth: 3 }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "64%",
+          plugins: { legend: { position: "right", labels: { boxWidth: 10, usePointStyle: true, padding: 12 } } },
+        },
+      });
+
+      // 5. Selected Line vs Plant Average Overlay Radar
+      const sel = state.lines.find(l => l.line_id === selectedLineId) || state.lines[0];
+      const avg = (fn) => Number((state.lines.reduce((acc, l) => acc + fn(l), 0) / state.lines.length).toFixed(1));
+      const supply = (l) => Math.round(Math.max(0, Math.min(100, (3.0 - l.signals.raw_buffer_hours) / 2.5 * 100)));
+      upsertChart("anaCompRadar", "anaCompareRadarChart", {
+        type: "radar",
+        data: {
+          labels: ["Microsoft PdM", "UCI AI4I", "MFG005 OEE", "Floor Notes", "Supply Stress"],
+          datasets: [
+            {
+              label: sel.impact.line_name,
+              data: [sel.prediction.model_breakdown.microsoft_pdm_pct, sel.prediction.model_breakdown.uci_ai4i_pct, sel.prediction.model_breakdown.mfg005_oee_pct, sel.prediction.model_breakdown.operator_nlp_pct, supply(sel)],
+              backgroundColor: "rgba(255,69,58,0.22)",
+              borderColor: "#ff453a",
+              borderWidth: 2,
+            },
+            {
+              label: "Plant Average",
+              data: [avg(l => l.prediction.model_breakdown.microsoft_pdm_pct), avg(l => l.prediction.model_breakdown.uci_ai4i_pct), avg(l => l.prediction.model_breakdown.mfg005_oee_pct), avg(l => l.prediction.model_breakdown.operator_nlp_pct), avg(supply)],
+              backgroundColor: "rgba(100,210,255,0.16)",
+              borderColor: "#64d2ff",
+              borderWidth: 2,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "top", labels: { boxWidth: 10, usePointStyle: true } } },
+          scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, backdropColor: "transparent" }, grid: { color: "rgba(255,255,255,0.10)" }, angleLines: { color: "rgba(255,255,255,0.10)" } } },
+        },
+      });
     }
 
-    function getSortedFilteredLines() {
-      const q = searchQuery.trim().toLowerCase();
-      let list = state.lines.filter(item => {
-        if (!q) return true;
-        return item.impact.line_name.toLowerCase().includes(q) || item.prediction.predicted_cause.toLowerCase().includes(q);
+    function renderMatrixAndAudit() {
+      ["risk", "ttd", "temp", "vib", "torque", "oee", "buffer", "scrap", "impact"].forEach(k => {
+        const el = document.getElementById(`sort-${k}`);
+        if (el) el.textContent = sortKey === k ? (sortAsc ? "↑" : "↓") : "";
       });
+      const q = searchQuery.trim().toLowerCase();
+      let rows = state.lines.filter(item => !q || item.impact.line_name.toLowerCase().includes(q) || item.prediction.predicted_cause.toLowerCase().includes(q));
       const val = (item) => {
         switch (sortKey) {
           case "risk": return item.prediction.disruption_probability_pct;
@@ -1379,129 +1443,95 @@
           default: return item.impact.priority_score_inr;
         }
       };
-      list.sort((a, b) => sortAsc ? val(a) - val(b) : val(b) - val(a));
-      return list;
-    }
+      rows.sort((a, b) => sortAsc ? val(a) - val(b) : val(b) - val(a));
 
-    function renderMatrixTable() {
-      ["risk", "ttd", "temp", "vib", "torque", "oee", "buffer", "scrap", "impact"].forEach(k => {
-        const el = document.getElementById(`sort-${k}`);
-        if (el) el.textContent = sortKey === k ? (sortAsc ? "↑" : "↓") : "";
-      });
-
-      const rows = getSortedFilteredLines();
       const tbody = document.getElementById("matrixTableBody");
-      if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;color:var(--text-muted);padding:18px;">No matching lines found.</td></tr>`;
-        return;
-      }
+      tbody.innerHTML = rows.length === 0
+        ? `<tr><td colspan="12" style="text-align:center;color:var(--text-muted);padding:18px;">No matching lines found.</td></tr>`
+        : rows.map(item => {
+            const s = item.signals, p = item.prediction, i = item.impact;
+            const statusLabel = i.severity === "Elevated" ? "Watch" : (i.severity === "Nominal" ? "Healthy" : i.severity);
+            return `
+              <tr class="clickable ${item.line_id === selectedLineId ? 'row-selected' : ''}" onclick="selectLine('${item.line_id}');switchView('command');">
+                <td><strong>${i.line_name}</strong></td>
+                <td><span class="status-pill pill-${i.severity}">${statusLabel}</span></td>
+                <td>${p.predicted_cause}</td>
+                <td><strong>${p.disruption_probability_pct}%</strong></td>
+                <td>~${p.estimated_ttd_hours}h</td>
+                <td>${s.temp_c}°C</td>
+                <td>${s.vibration_mms}</td>
+                <td>${s.torque_nm} Nm</td>
+                <td>${Math.round(s.oee_performance * 100)}%</td>
+                <td>${s.raw_buffer_hours}h</td>
+                <td>${s.scrap_rate_pct}%</td>
+                <td class="c-amber"><strong>${fmtINR(i.priority_score_inr)}</strong></td>
+              </tr>
+            `;
+          }).join("");
 
-      tbody.innerHTML = rows.map(item => {
-        const s = item.signals;
-        const p = item.prediction;
-        const i = item.impact;
-        const isSel = item.line_id === selectedLineId;
-        const statusLabel = i.severity === "Elevated" ? "Watch" : (i.severity === "Nominal" ? "Healthy" : i.severity);
-        return `
-          <tr class="clickable ${isSel ? 'row-selected' : ''}" onclick="selectLine('${item.line_id}')">
-            <td><strong>${i.line_name}</strong></td>
-            <td><span class="status-pill pill-${i.severity}">${statusLabel}</span></td>
-            <td>${p.predicted_cause}</td>
-            <td><strong>${p.disruption_probability_pct}%</strong></td>
-            <td>~${p.estimated_ttd_hours}h</td>
-            <td>${s.temp_c}°C</td>
-            <td>${s.vibration_mms}</td>
-            <td>${s.torque_nm} Nm</td>
-            <td>${Math.round(s.oee_performance * 100)}%</td>
-            <td>${s.raw_buffer_hours}h</td>
-            <td>${s.scrap_rate_pct}%</td>
-            <td class="c-amber"><strong>${fmtINR(i.priority_score_inr)}</strong></td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function renderTickets() {
       const count = state.escalations.length;
-      document.getElementById("ticketCountLabel").textContent = count === 0
-        ? "No actions logged yet"
-        : `${count} mitigation action${count === 1 ? '' : 's'} logged`;
-
-      const tbody = document.getElementById("ticketTableBody");
-      if (count === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" style="color:var(--text-muted);text-align:center;padding:22px;">Select any line above and click the blue action button to log a mitigation ticket.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = state.escalations.map(t => `
-        <tr>
-          <td><strong>${t.ticket_id}</strong></td>
-          <td>${t.timestamp}</td>
-          <td>${t.line_name}</td>
-          <td><span class="chip">${t.role}</span></td>
-          <td>${t.action_taken}</td>
-          <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;color:var(--text-secondary);">${t.note}</td>
-          <td class="c-cyan"><strong>+${t.downtime_avoided_h}h</strong></td>
-          <td class="c-green"><strong>${fmtINR(t.cost_saved_inr)}</strong></td>
-        </tr>
-      `).join("");
+      document.getElementById("ticketCountLabel").textContent = count === 0 ? "No actions logged yet" : `${count} mitigation${count === 1 ? '' : 's'} logged`;
+      document.getElementById("ticketTableBody").innerHTML = count === 0
+        ? `<tr><td colspan="8" style="color:var(--text-muted);text-align:center;padding:20px;">No tickets yet. Escalate a line in Command Center.</td></tr>`
+        : state.escalations.map(t => `
+            <tr>
+              <td><strong>${t.ticket_id}</strong></td>
+              <td>${t.timestamp}</td>
+              <td>${t.line_name}</td>
+              <td><span class="chip">${t.role}</span></td>
+              <td>${t.action_taken}</td>
+              <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis;color:var(--text-secondary);">${t.note}</td>
+              <td class="c-cyan"><strong>+${t.downtime_avoided_h}h</strong></td>
+              <td class="c-green"><strong>${fmtINR(t.cost_saved_inr)}</strong></td>
+            </tr>
+          `).join("");
     }
 
-    function renderPipelineModal() {
-      const m = state.model_metrics;
-      const ds = state.dataset_stats;
-      const a = state.preprocessing_audit;
-      const pdm = m.pdm_model;
-      const ai = m.ai4i_model;
-      const mfg = m.mfg005_model;
+    function renderModelsPage() {
+      const m = state.model_metrics, ds = state.dataset_stats, a = state.preprocessing_audit;
+      const pdm = m.pdm_model, ai = m.ai4i_model, mfg = m.mfg005_model;
 
-      document.getElementById("pipelineModalBody").innerHTML = `
+      document.getElementById("modelsPageBody").innerHTML = `
         <div class="dataset-grid">
           <div class="dataset-card">
             <h5>1. Microsoft Azure PdM</h5>
             <div class="dataset-stat">${pdm.accuracy_pct}% Acc</div>
-            <div class="dataset-sub">ROC-AUC <strong>${pdm.roc_auc}</strong> • F1 <strong>${pdm.f1_score_pct}%</strong> • Cause Acc <strong>${pdm.cause_accuracy_pct}%</strong></div>
+            <div class="dataset-sub">ROC-AUC <strong>${pdm.roc_auc}</strong> • F1 <strong>${pdm.f1_score_pct}%</strong> • Cause <strong>${pdm.cause_accuracy_pct}%</strong></div>
             <div class="dataset-sub">${ds.pdm.raw_telemetry_rows.toLocaleString()} telemetry hrs + ${ds.pdm.raw_error_logs.toLocaleString()} errors → ${ds.pdm.windowed_samples.toLocaleString()} windows</div>
           </div>
           <div class="dataset-card">
             <h5>2. UCI AI4I 2020</h5>
             <div class="dataset-stat">${ai.accuracy_pct}% Acc</div>
-            <div class="dataset-sub">ROC-AUC <strong>${ai.roc_auc}</strong> • F1 <strong>${ai.f1_score_pct}%</strong> • Mode Acc <strong>${ai.mode_accuracy_pct}%</strong></div>
-            <div class="dataset-sub">${ds.ai4i.raw_rows.toLocaleString()} physical machine records (Temp, RPM, Torque, Tool Wear)</div>
+            <div class="dataset-sub">ROC-AUC <strong>${ai.roc_auc}</strong> • F1 <strong>${ai.f1_score_pct}%</strong> • Mode <strong>${ai.mode_accuracy_pct}%</strong></div>
+            <div class="dataset-sub">${ds.ai4i.raw_rows.toLocaleString()} machine records (Temp, RPM, Torque, Tool Wear)</div>
           </div>
           <div class="dataset-card">
             <h5>3. HuggingFace MFG005</h5>
             <div class="dataset-stat">${mfg.accuracy_pct}% Acc</div>
-            <div class="dataset-sub">ROC-AUC <strong>${mfg.roc_auc}</strong> • F1 <strong>${mfg.f1_score_pct}%</strong> • Precision <strong>${mfg.precision_pct}%</strong></div>
+            <div class="dataset-sub">ROC-AUC <strong>${mfg.roc_auc}</strong> • F1 <strong>${mfg.f1_score_pct}%</strong> • Prec <strong>${mfg.precision_pct}%</strong></div>
             <div class="dataset-sub">${ds.mfg005.shift_records.toLocaleString()} shift-line OEE, bottleneck &amp; workforce records</div>
           </div>
         </div>
 
-        <div class="charts-grid" style="margin-bottom:16px;">
-          <div class="inner-box">
-            <h4>Model Accuracy &amp; ROC-AUC Comparison</h4>
-            <div class="inner-sub">Multi-Signal Random Forest vs Single-Sensor Baseline</div>
-            <div style="height:200px;"><canvas id="modalAccChart"></canvas></div>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="section-head"><div class="section-title">Multi-Signal Accuracy vs Single-Sensor Baseline</div></div>
+            <div class="chart-box" style="height:220px;"><canvas id="modAccChart"></canvas></div>
           </div>
-          <div class="inner-box">
-            <h4>Top Predictive Signals (Feature Importance %)</h4>
-            <div class="inner-sub">Combined Microsoft PdM + UCI AI4I physical drivers</div>
-            <div style="height:200px;"><canvas id="modalFeatChart"></canvas></div>
+          <div class="chart-card">
+            <div class="section-head"><div class="section-title">Top Predictive Feature Drivers (%)</div></div>
+            <div class="chart-box" style="height:220px;"><canvas id="modFeatChart"></canvas></div>
           </div>
         </div>
 
-        <h4 style="font-size:14px;font-weight:600;margin-bottom:8px;color:#ffffff;">Live Data Cleaning &amp; Preprocessing Audit (${a.total_raw_records} live records)</h4>
-        <div class="role-strip" style="grid-template-columns:repeat(4,1fr);margin-top:0;margin-bottom:16px;">
-          <div class="metric-tile"><span>Timestamps Standardized</span><strong>${a.timestamps_normalized}</strong></div>
-          <div class="metric-tile"><span>Downtime Codes Mapped</span><strong>${a.downtime_codes_standardized}</strong></div>
-          <div class="metric-tile"><span>Missing Pings Imputed</span><strong>${a.missing_values_imputed}</strong></div>
-          <div class="metric-tile"><span>Sensor Spikes Clipped</span><strong>${a.sensor_outliers_clipped}</strong></div>
-        </div>
-
-        <div class="inner-box">
-          <h4>Before vs After Cleaning Examples</h4>
-          <div class="table-wrap" style="margin-top:8px;">
+        <div class="card">
+          <div class="section-head">
+            <div class="section-title">Live Data Cleaning &amp; Normalization Audit (${a.total_raw_records} live records)</div>
+            <span class="section-hint">${a.timestamps_normalized} timestamps • ${a.downtime_codes_standardized} downtime codes • ${a.missing_values_imputed} imputed • ${a.sensor_outliers_clipped} spikes clipped</span>
+          </div>
+          <div class="table-wrap">
             <table>
-              <thead><tr><th>Raw Messy Value</th><th>Cleaned Standard Value</th></tr></thead>
+              <thead><tr><th>Raw Messy Input</th><th>Standardized Output</th></tr></thead>
               <tbody>
                 ${a.timestamp_samples.slice(0, 3).map(s => `<tr><td>${s.raw}</td><td class="c-cyan">${s.clean}</td></tr>`).join("")}
                 ${a.downtime_samples.slice(0, 4).map(d => `<tr><td>${d.raw}</td><td class="c-green">${d.standardized}</td></tr>`).join("")}
@@ -1511,40 +1541,26 @@
         </div>
       `;
 
-      // Render 2 live charts inside the modal
-      upsertChart("modalAcc", "modalAccChart", {
+      upsertChart("modAcc", "modAccChart", {
         type: "bar",
         data: {
           labels: ["Microsoft PdM", "UCI AI4I 2020", "MFG005 OEE", "Single-Sensor Rule"],
-          datasets: [
-            { label: "Accuracy (%)", data: [pdm.accuracy_pct, ai.accuracy_pct, mfg.accuracy_pct, pdm.single_sensor_baseline_acc_pct], backgroundColor: ["#0a84ff", "#30d158", "#7d7aff", "#ff453a"], borderRadius: 6 },
-          ],
+          datasets: [{ label: "Accuracy (%)", data: [pdm.accuracy_pct, ai.accuracy_pct, mfg.accuracy_pct, pdm.single_sensor_baseline_acc_pct], backgroundColor: ["#0a84ff", "#30d158", "#7d7aff", "#ff453a"], borderRadius: 6 }],
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { y: { min: 50, max: 100, grid: { color: "rgba(255,255,255,0.06)" } }, x: { grid: { display: false } } },
-        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 50, max: 100, grid: { color: "rgba(255,255,255,0.06)" } }, x: { grid: { display: false } } } },
       });
 
       const topCombined = [
         ...pdm.top_features.slice(0, 4).map(f => ({ label: `PdM · ${f.feature}`, val: f.importance_pct })),
         ...ai.top_features.slice(0, 3).map(f => ({ label: `AI4I · ${f.feature}`, val: f.importance_pct })),
       ];
-      upsertChart("modalFeat", "modalFeatChart", {
+      upsertChart("modFeat", "modFeatChart", {
         type: "bar",
         data: {
           labels: topCombined.map(x => x.label),
           datasets: [{ label: "Importance (%)", data: topCombined.map(x => x.val), backgroundColor: "#64d2ff", borderRadius: 5 }],
         },
-        options: {
-          indexAxis: "y",
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { x: { grid: { color: "rgba(255,255,255,0.06)" } }, y: { grid: { display: false } } },
-        },
+        options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: "rgba(255,255,255,0.06)" } }, y: { grid: { display: false } } } },
       });
     }
 
@@ -1552,65 +1568,80 @@
       renderKPIs();
       renderQueue();
       renderDetail();
-      renderCharts();
-      renderMatrixTable();
-      renderTickets();
+      renderCommandCharts();
+      renderAnalyticsStudio();
+      renderMatrixAndAudit();
+      renderModelsPage();
     }
 
-    window.setFilter = (f) => {
-      severityFilter = f;
-      renderQueue();
+    window.switchView = (viewName) => {
+      activeView = viewName;
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === viewName));
+      document.querySelectorAll(".view-pane").forEach(p => p.classList.toggle("active", p.id === `view-${viewName}`));
+      const [title, sub] = VIEW_META[viewName];
+      document.getElementById("viewTitle").textContent = title;
+      document.getElementById("viewSubtitle").textContent = sub;
+      if (lenis) lenis.scrollTo(0, { immediate: true });
+      // Resize charts after becoming visible
+      setTimeout(() => Object.values(charts).forEach(c => c && c.resize && c.resize()), 30);
     };
 
+    window.setFilter = (f) => { severityFilter = f; renderQueue(); };
     window.toggleWhatIf = () => {
       whatIfOpen = !whatIfOpen;
       const p = document.getElementById("whatIfPanel");
       if (p) p.classList.toggle("open", whatIfOpen);
     };
 
-    window.runWhatIf = async (lineId) => {
+    window.onSliderDrag = (lineId) => {
+      document.getElementById("valTemp").textContent = document.getElementById("slTemp").value + "°C";
+      document.getElementById("valVib").textContent = document.getElementById("slVib").value;
+      document.getElementById("valBuf").textContent = document.getElementById("slBuf").value + "h";
+      document.getElementById("valDelay").textContent = document.getElementById("slDelay").value + "h";
+      clearTimeout(whatIfTimer);
+      whatIfTimer = setTimeout(() => runWhatIf(lineId, true), 260);
+    };
+
+    window.runWhatIf = async (lineId, silent = false) => {
       const payload = {
         line_id: lineId,
         process_temp_c: Number(document.getElementById("slTemp").value),
         vibration: Number(document.getElementById("slVib").value),
         raw_buffer_hours: Number(document.getElementById("slBuf").value),
         supplier_delay_hours: Number(document.getElementById("slDelay").value),
-        operator_note: document.getElementById("whatIfNote").value || "",
+        operator_note: silent ? "" : (document.getElementById("whatIfNote").value || ""),
       };
-      const res = await fetch("/api/what-if", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      const res = await fetch("/api/what-if", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const data = await res.json();
       state = data.dashboard;
       selectedLineId = lineId;
       renderAll();
-      showToast(`Live What-If applied to ${lineId} — models & rankings updated.`);
+      if (!silent) showToast(`Live What-If updated ${lineId}.`);
     };
 
     window.selectLine = (lineId) => {
       selectedLineId = lineId;
       renderQueue();
       renderDetail();
-      renderCharts();
-      renderMatrixTable();
+      renderCommandCharts();
+      renderAnalyticsStudio();
+      renderMatrixAndAudit();
     };
 
     window.escalateLine = async (lineId) => {
       const noteEl = document.getElementById("customEscNote");
       const customNote = noteEl ? noteEl.value : "";
-      const res = await fetch("/api/escalate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ line_id: lineId, role: activeRole, custom_note: customNote })
-      });
+      const res = await fetch("/api/escalate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ line_id: lineId, role: activeRole, custom_note: customNote }) });
       const data = await res.json();
       state = data.dashboard;
       renderAll();
       showToast(`Ticket ${data.ticket.ticket_id} logged — ${data.ticket.line_name} is now Mitigating.`);
-      if (lenis) lenis.scrollTo("#auditSection", { offset: -105 });
     };
+
+    document.getElementById("sideNav").addEventListener("click", (e) => {
+      const btn = e.target.closest(".nav-btn");
+      if (btn) switchView(btn.dataset.view);
+    });
 
     document.getElementById("roleTabs").addEventListener("click", (e) => {
       const btn = e.target.closest(".seg-btn");
@@ -1627,24 +1658,16 @@
       document.querySelectorAll("#telemetryModeTabs .seg-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       telemetryMode = btn.dataset.mode;
-      renderCharts();
+      renderCommandCharts();
     });
 
-    document.getElementById("mixModeTabs").addEventListener("click", (e) => {
+    document.getElementById("signalChartTabs").addEventListener("click", (e) => {
       const btn = e.target.closest(".seg-btn");
       if (!btn) return;
-      document.querySelectorAll("#mixModeTabs .seg-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("#signalChartTabs .seg-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      mixMode = btn.dataset.mix;
-      renderCharts();
-    });
-
-    document.getElementById("navPills").addEventListener("click", (e) => {
-      const btn = e.target.closest(".nav-pill");
-      if (!btn) return;
-      document.querySelectorAll(".nav-pill").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      if (lenis) lenis.scrollTo(btn.dataset.target, { offset: -105 });
+      signalChartType = btn.dataset.stype;
+      renderCommandCharts();
     });
 
     document.querySelectorAll("th.sortable").forEach(th => {
@@ -1652,30 +1675,23 @@
         const key = th.dataset.sort;
         if (sortKey === key) sortAsc = !sortAsc;
         else { sortKey = key; sortAsc = false; }
-        renderMatrixTable();
+        renderMatrixAndAudit();
       });
     });
 
     document.getElementById("matrixSearch").addEventListener("input", (e) => {
       searchQuery = e.target.value;
-      renderMatrixTable();
+      renderMatrixAndAudit();
     });
 
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
       const headers = ["Line,Status,Cause,RiskPct,WindowH,TempC,Vibration,TorqueNm,OEEPct,BufferH,ScrapPct,MoneyAtRiskINR"];
       const lines = state.lines.map(item => [
-        `"${item.impact.line_name}"`,
-        item.impact.severity,
-        `"${item.prediction.predicted_cause}"`,
-        item.prediction.disruption_probability_pct,
-        item.prediction.estimated_ttd_hours,
-        item.signals.temp_c,
-        item.signals.vibration_mms,
-        item.signals.torque_nm,
-        Math.round(item.signals.oee_performance * 100),
-        item.signals.raw_buffer_hours,
-        item.signals.scrap_rate_pct,
-        item.impact.priority_score_inr
+        `"${item.impact.line_name}"`, item.impact.severity, `"${item.prediction.predicted_cause}"`,
+        item.prediction.disruption_probability_pct, item.prediction.estimated_ttd_hours,
+        item.signals.temp_c, item.signals.vibration_mms, item.signals.torque_nm,
+        Math.round(item.signals.oee_performance * 100), item.signals.raw_buffer_hours,
+        item.signals.scrap_rate_pct, item.impact.priority_score_inr
       ].join(","));
       const blob = new Blob([headers.concat(lines).join("\n")], { type: "text/csv" });
       const a = document.createElement("a");
@@ -1687,11 +1703,7 @@
 
     document.getElementById("injectBtn").addEventListener("click", async () => {
       const presetId = document.getElementById("presetSelect").value;
-      const res = await fetch("/api/inject-disruption", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ preset_id: presetId })
-      });
+      const res = await fetch("/api/inject-disruption", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ preset_id: presetId }) });
       const data = await res.json();
       state = data.dashboard;
       if (state.lines.length > 0) selectedLineId = state.lines[0].line_id;
@@ -1710,34 +1722,14 @@
       selectedLineId = state.lines[0]?.line_id || null;
       renderAll();
       showToast("Reset to initial plant state.");
-      if (lenis) lenis.scrollTo(0);
     });
 
-    document.getElementById("pipelineBtn").addEventListener("click", () => {
-      renderPipelineModal();
-      document.getElementById("pipelineModal").classList.add("open");
-      if (lenis) lenis.stop();
-    });
-
-    document.getElementById("closeModalBtn").addEventListener("click", () => {
-      document.getElementById("pipelineModal").classList.remove("open");
-      if (lenis) lenis.start();
-    });
-
-    // Keyboard shortcuts (1/2/3 roles, W what-if, Esc modal)
     document.addEventListener("keydown", (e) => {
-      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") {
-        if (e.key === "Escape") e.target.blur();
-        return;
-      }
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
       if (e.key === "1") document.querySelector('#roleTabs [data-role="plant_manager"]').click();
       if (e.key === "2") document.querySelector('#roleTabs [data-role="shift_supervisor"]').click();
       if (e.key === "3") document.querySelector('#roleTabs [data-role="maintenance_team"]').click();
       if (e.key.toLowerCase() === "w") toggleWhatIf();
-      if (e.key === "Escape") {
-        document.getElementById("pipelineModal").classList.remove("open");
-        if (lenis) lenis.start();
-      }
     });
 
     fetchDashboard();

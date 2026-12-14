@@ -17,7 +17,7 @@ from src.data_generator import LIVE_DISRUPTION_PRESETS, generate_live_plant_tabl
 from src.impact_engine import compute_plant_kpis, score_business_impact
 from src.ml_engine import MultiDatasetRiskEngine
 from src.preprocessing import preprocess_plant_tables
-from src.real_data_pipeline import RAW_DIR
+from src.real_data_pipeline import RAW_DIR, load_and_prepare_ai4i
 from src.reasoning_engine import ROLE_PRIMARY_ACTIONS, generate_line_reasoning
 
 
@@ -60,6 +60,19 @@ class PlantDecisionStore:
             }
             for _, r in pareto_df.iterrows()
         ]
+        ai4i_df, _ = load_and_prepare_ai4i()
+        ai_ok = ai4i_df[ai4i_df["failure"] == 0].sample(n=85, random_state=42)
+        ai_fail = ai4i_df[ai4i_df["failure"] == 1].sample(n=65, random_state=42)
+        self.ai4i_scatter = {
+            "healthy": [
+                {"x": round(float(r["rpm"]), 1), "y": round(float(r["torque_nm"]), 2)}
+                for _, r in ai_ok.iterrows()
+            ],
+            "failures": [
+                {"x": round(float(r["rpm"]), 1), "y": round(float(r["torque_nm"]), 2)}
+                for _, r in ai_fail.iterrows()
+            ],
+        }
         self.reset()
 
     def reset(self) -> None:
@@ -286,6 +299,7 @@ class PlantDecisionStore:
             "model_metrics": self.model_metrics,
             "dataset_stats": self.dataset_stats,
             "downtime_pareto": self.downtime_pareto,
+            "ai4i_scatter": self.ai4i_scatter,
             "preprocessing_audit": self.audit.to_dict(),
             "escalations": self.escalations,
             "role_actions": ROLE_PRIMARY_ACTIONS,
