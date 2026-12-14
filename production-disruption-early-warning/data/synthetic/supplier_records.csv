@@ -1,0 +1,19 @@
+supplier_id,supplier_name,material_category,delivery_reliability,average_delay_days,lead_time_days,is_synthetic,synthetic_seed
+SUP-001,Alloy Industrial Supply #1,Alloy Steel,0.929,1.08,10,True,42
+SUP-002,Precision Industrial Supply #2,Precision Bearings,0.908,1.01,18,True,42
+SUP-003,Electronic Industrial Supply #3,Electronic Controllers,0.983,0.79,15,True,42
+SUP-004,Polymer Industrial Supply #4,Polymer Resins,0.755,3.59,17,True,42
+SUP-005,Packaging Industrial Supply #5,Packaging Film,0.82,3.33,17,True,42
+SUP-006,Hydraulic Industrial Supply #6,Hydraulic Seals,0.942,1.5,14,True,42
+SUP-007,Alloy Industrial Supply #7,Alloy Steel,0.781,3.71,18,True,42
+SUP-008,Precision Industrial Supply #8,Precision Bearings,0.943,1.28,4,True,42
+SUP-009,Electronic Industrial Supply #9,Electronic Controllers,0.925,1.28,4,True,42
+SUP-010,Polymer Industrial Supply #10,Polymer Resins,0.961,0.87,20,True,42
+SUP-011,Packaging Industrial Supply #11,Packaging Film,0.773,3.89,11,True,42
+SUP-012,Hydraulic Industrial Supply #12,Hydraulic Seals,0.762,4.0,3,True,42
+SUP-013,Alloy Industrial Supply #13,Alloy Steel,0.921,1.44,10,True,42
+SUP-014,Precision Industrial Supply #14,Precision Bearings,0.82,3.27,8,True,42
+SUP-015,Electronic Industrial Supply #15,Electronic Controllers,0.771,3.66,15,True,42
+SUP-016,Polymer Industrial Supply #16,Polymer Resins,0.781,3.83,11,True,42
+SUP-017,Packaging Industrial Supply #17,Packaging Film,0.838,2.99,16,True,42
+SUP-018,Hydraulic Industrial Supply #18,Hydraulic Seals,0.937,1.43,17,True,42

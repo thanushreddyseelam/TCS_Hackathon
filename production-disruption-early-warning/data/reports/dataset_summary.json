@@ -1,0 +1,3421 @@
+{
+  "datasets": {
+    "mfg005": {
+      "file_count": 5,
+      "files": [
+        {
+          "dataset": "mfg005",
+          "file_name": "bottleneck_analysis_report.csv",
+          "file_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\mfg005\\bottleneck_analysis_report.csv",
+          "file_size_bytes": 13878,
+          "encoding": "utf-8",
+          "delimiter": "','",
+          "row_count": 235,
+          "column_count": 5,
+          "duplicate_rows": 0,
+          "total_missing_cells": 0,
+          "invalid_timestamps_total": 0,
+          "iqr_outliers_total": 17,
+          "columns": [
+            "line_id",
+            "bottleneck_station_id",
+            "count",
+            "avg_utilisation",
+            "avg_oee"
+          ],
+          "column_profiles": [
+            {
+              "name": "line_id",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 36,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "MFG-LINE-PLT-003-02",
+                "MFG-LINE-PLT-004-04",
+                "MFG-LINE-PLT-004-02"
+              ]
+            },
+            {
+              "name": "bottleneck_station_id",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 20,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "WC-001",
+                "WC-002",
+                "WC-002"
+              ]
+            },
+            {
+              "name": "count",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 42,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 14,
+              "min": 1.0,
+              "max": 80.0,
+              "mean": 12.766,
+              "samples": [
+                "80",
+                "48",
+                "47"
+              ]
+            },
+            {
+              "name": "avg_utilisation",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 229,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 89.884875,
+              "max": 99.90000000000002,
+              "mean": 95.5958,
+              "samples": [
+                "89.884875",
+                "94.04416666666667",
+                "96.31595744680853"
+              ]
+            },
+            {
+              "name": "avg_oee",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 235,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 3,
+              "min": 0.4508,
+              "max": 0.7918571428571429,
+              "mean": 0.6506,
+              "samples": [
+                "0.6279275",
+                "0.6862229166666666",
+                "0.7125510638297872"
+              ]
+            }
+          ]
+        },
+        {
+          "dataset": "mfg005",
+          "file_name": "downtime_pareto.csv",
+          "file_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\mfg005\\downtime_pareto.csv",
+          "file_size_bytes": 361,
+          "encoding": "utf-8",
+          "delimiter": "','",
+          "row_count": 6,
+          "column_count": 3,
+          "duplicate_rows": 0,
+          "total_missing_cells": 0,
+          "invalid_timestamps_total": 0,
+          "iqr_outliers_total": 1,
+          "columns": [
+            "category",
+            "total_minutes",
+            "cumulative_pct"
+          ],
+          "column_profiles": [
+            {
+              "name": "category",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 6,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "downtime_category_mechanical",
+                "downtime_category_electrical",
+                "downtime_category_tooling"
+              ]
+            },
+            {
+              "name": "total_minutes",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 6,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 1,
+              "min": 6751.3,
+              "max": 91668.1,
+              "mean": 30875.2833,
+              "samples": [
+                "91668.1",
+                "35032.7",
+                "23179.5"
+              ]
+            },
+            {
+              "name": "cumulative_pct",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 6,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 49.483000695810084,
+              "max": 100.0,
+              "mean": 80.6873,
+              "samples": [
+                "49.483000695810084",
+                "68.39386629110557",
+                "80.9063020744209"
+              ]
+            }
+          ]
+        },
+        {
+          "dataset": "mfg005",
+          "file_name": "mfg005_synthetic_line_performance.csv",
+          "file_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\mfg005\\mfg005_synthetic_line_performance.csv",
+          "file_size_bytes": 2343544,
+          "encoding": "utf-8",
+          "delimiter": "','",
+          "row_count": 3000,
+          "column_count": 118,
+          "duplicate_rows": 0,
+          "total_missing_cells": 2340,
+          "invalid_timestamps_total": 0,
+          "iqr_outliers_total": 8123,
+          "columns": [
+            "line_id",
+            "plant_id",
+            "work_center_id",
+            "shift_id",
+            "shift_date",
+            "shift_number",
+            "shift_duration_minutes",
+            "product_id",
+            "product_family",
+            "production_order_id",
+            "line_type",
+            "automation_level",
+            "number_of_stations",
+            "line_configuration",
+            "plant_location",
+            "industry_sector",
+            "takt_time_seconds",
+            "designed_cycle_time_seconds",
+            "actual_cycle_time_avg_seconds",
+            "actual_cycle_time_std_seconds",
+            "actual_cycle_time_min_seconds",
+            "actual_cycle_time_max_seconds",
+            "cycle_time_percentile_p50",
+            "cycle_time_percentile_p95",
+            "cycle_time_cov",
+            "bottleneck_station_id",
+            "bottleneck_cycle_time_seconds",
+            "bottleneck_utilisation_pct",
+            "secondary_bottleneck_station_id",
+            "cycle_time_loss_seconds",
+            "planned_production_quantity",
+            "actual_production_quantity",
+            "good_units_produced",
+            "defective_units_produced",
+            "scrap_units",
+            "rework_units",
+            "throughput_rate_actual_uph",
+            "throughput_rate_design_uph",
+            "throughput_rate_ratio",
+            "rolled_throughput_yield_pct",
+            "total_parts_processed",
+            "wip_queue_avg_units",
+            "wip_queue_max_units",
+            "output_variance_pct",
+            "units_per_operator_hour",
+            "planned_production_time_minutes",
+            "available_time_minutes",
+            "oee_availability",
+            "oee_performance",
+            "oee_quality",
+            "oee_overall",
+            "teep_pct",
+            "loading_pct",
+            "availability_loss_minutes",
+            "performance_loss_units",
+            "quality_loss_units",
+            "six_big_losses_breakdown",
+            "oee_benchmark_class",
+            "oee_loss_primary_driver",
+            "changeover_time_minutes",
+            "changeover_count",
+            "downtime_unplanned_minutes",
+            "downtime_planned_minutes",
+            "downtime_event_count",
+            "mtbf_minutes",
+            "mttr_minutes",
+            "largest_downtime_event_minutes",
+            "equipment_failure_flag",
+            "downtime_category_mechanical",
+            "downtime_category_electrical",
+            "downtime_category_tooling",
+            "downtime_category_material",
+            "downtime_category_operator",
+            "downtime_category_quality_hold",
+            "planned_maintenance_flag",
+            "maintenance_type_last",
+            "equipment_age_years",
+            "equipment_condition_score",
+            "operator_headcount_planned",
+            "operator_headcount_actual",
+            "operator_utilisation_pct",
+            "operator_skill_level_avg",
+            "absenteeism_rate_pct",
+            "overtime_hours",
+            "ergonomic_incident_flag",
+            "operator_variance_flag",
+            "cross_training_ratio_pct",
+            "shift_supervisor_id",
+            "defect_rate_ppm",
+            "sigma_level",
+            "cpk_primary_characteristic",
+            "cp_primary_characteristic",
+            "primary_defect_type",
+            "secondary_defect_type",
+            "inspection_method",
+            "spc_control_chart_flag",
+            "control_chart_out_of_control",
+            "quality_alert_issued",
+            "customer_complaint_flag",
+            "first_pass_yield_pct",
+            "right_first_time_pct",
+            "energy_consumption_kwh",
+            "energy_per_good_unit_kwh",
+            "peak_demand_kw",
+            "compressed_air_consumption_m3",
+            "coolant_consumption_litres",
+            "energy_efficiency_score",
+            "carbon_footprint_kg_co2",
+            "direct_labour_cost_usd",
+            "overhead_cost_usd",
+            "material_cost_per_unit_usd",
+            "scrap_cost_usd",
+            "rework_cost_usd",
+            "downtime_cost_per_minute_usd",
+            "total_downtime_cost_usd",
+            "cost_of_poor_quality_usd",
+            "value_added_ratio_pct",
+            "production_cost_per_unit_usd"
+          ],
+          "column_profiles": [
+            {
+              "name": "line_id",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 36,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "MFG-LINE-PLT-004-06",
+                "MFG-LINE-PLT-005-05",
+                "MFG-LINE-PLT-005-01"
+              ]
+            },
+            {
+              "name": "plant_id",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 10,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "PLT-004",
+                "PLT-005",
+                "PLT-005"
+              ]
+            },
+            {
+              "name": "work_center_id",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 49,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "WC-037",
+                "WC-048",
+                "WC-039"
+              ]
+            },
+            {
+              "name": "shift_id",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2882,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "SHF-PLT-004-20210729-1",
+                "SHF-PLT-005-20200508-1",
+                "SHF-PLT-005-20221016-3"
+              ]
+            },
+            {
+              "name": "shift_date",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1485,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": "2020-01-01T00:00:00",
+              "max": "2024-12-30T00:00:00",
+              "mean": null,
+              "samples": [
+                "2021-07-29",
+                "2020-05-08",
+                "2022-10-16"
+              ]
+            },
+            {
+              "name": "shift_number",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 3,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 1.0,
+              "max": 3.0,
+              "mean": 1.768,
+              "samples": [
+                "1",
+                "1",
+                "3"
+              ]
+            },
+            {
+              "name": "shift_duration_minutes",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 594,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 420.0,
+              "max": 480.0,
+              "mean": 450.0548,
+              "samples": [
+                "475.1",
+                "473.0",
+                "450.2"
+              ]
+            },
+            {
+              "name": "product_id",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2914,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "PRD-2021-SKU-05702",
+                "PRD-2020-SKU-05736",
+                "PRD-2022-SKU-04660"
+              ]
+            },
+            {
+              "name": "product_family",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 6,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "industrial_machinery",
+                "automotive_body",
+                "automotive_body"
+              ]
+            },
+            {
+              "name": "production_order_id",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2991,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "WO-2021-98019",
+                "WO-2020-36066",
+                "WO-2022-67019"
+              ]
+            },
+            {
+              "name": "line_type",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 9,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "chemical_process",
+                "continuous_process",
+                "fabrication"
+              ]
+            },
+            {
+              "name": "automation_level",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 5,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "semi_automated",
+                "lights_out",
+                "semi_automated"
+              ]
+            },
+            {
+              "name": "number_of_stations",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 11,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 1.0,
+              "max": 20.0,
+              "mean": 6.5607,
+              "samples": [
+                "3",
+                "3",
+                "4"
+              ]
+            },
+            {
+              "name": "line_configuration",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 6,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "job_shop",
+                "serial",
+                "transfer_line"
+              ]
+            },
+            {
+              "name": "plant_location",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 12,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "Detroit_US",
+                "Toyota_JP",
+                "Shenzhen_CN"
+              ]
+            },
+            {
+              "name": "industry_sector",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 6,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "industrial",
+                "automotive",
+                "automotive"
+              ]
+            },
+            {
+              "name": "takt_time_seconds",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 36,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 6.4,
+              "max": 354.2,
+              "mean": 107.276,
+              "samples": [
+                "126.5",
+                "59.9",
+                "33.7"
+              ]
+            },
+            {
+              "name": "designed_cycle_time_seconds",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 36,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 6.6,
+              "max": 290.9,
+              "mean": 98.7506,
+              "samples": [
+                "112.6",
+                "61.0",
+                "34.4"
+              ]
+            },
+            {
+              "name": "actual_cycle_time_avg_seconds",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2973,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 21,
+              "min": 6.844,
+              "max": 531.803,
+              "mean": 121.7874,
+              "samples": [
+                "121.036",
+                "79.172",
+                "43.013"
+              ]
+            },
+            {
+              "name": "actual_cycle_time_std_seconds",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2714,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 429,
+              "min": 0.391,
+              "max": 144.252,
+              "mean": 13.1322,
+              "samples": [
+                "14.524",
+                "2.375",
+                "5.162"
+              ]
+            },
+            {
+              "name": "actual_cycle_time_min_seconds",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2736,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 20,
+              "min": 5.85,
+              "max": 497.68,
+              "mean": 109.6179,
+              "samples": [
+                "105.28",
+                "69.68",
+                "40.25"
+              ]
+            },
+            {
+              "name": "actual_cycle_time_max_seconds",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2881,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 88,
+              "min": 9.71,
+              "max": 1503.71,
+              "mean": 256.7118,
+              "samples": [
+                "343.64",
+                "177.38",
+                "80.44"
+              ]
+            },
+            {
+              "name": "cycle_time_percentile_p50",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2769,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 20,
+              "min": 6.73,
+              "max": 562.89,
+              "mean": 121.6691,
+              "samples": [
+                "123.31",
+                "79.93",
+                "44.4"
+              ]
+            },
+            {
+              "name": "cycle_time_percentile_p95",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2781,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 82,
+              "min": 8.2,
+              "max": 769.82,
+              "mean": 143.4556,
+              "samples": [
+                "145.0",
+                "83.09",
+                "51.53"
+              ]
+            },
+            {
+              "name": "cycle_time_cov",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 9,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 27,
+              "min": 0.03,
+              "max": 0.271,
+              "mean": 0.094,
+              "samples": [
+                "0.12",
+                "0.03",
+                "0.12"
+              ]
+            },
+            {
+              "name": "bottleneck_station_id",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 20,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "WC-003",
+                "WC-003",
+                "WC-001"
+              ]
+            },
+            {
+              "name": "bottleneck_cycle_time_seconds",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2773,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 31,
+              "min": 7.38,
+              "max": 618.49,
+              "mean": 128.3007,
+              "samples": [
+                "128.95",
+                "81.47",
+                "47.05"
+              ]
+            },
+            {
+              "name": "bottleneck_utilisation_pct",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 968,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 29,
+              "min": 77.15,
+              "max": 99.9,
+              "mean": 95.0093,
+              "samples": [
+                "96.85",
+                "93.55",
+                "99.44"
+              ]
+            },
+            {
+              "name": "secondary_bottleneck_station_id",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 20,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "WC-002",
+                "WC-002",
+                "WC-002"
+              ]
+            },
+            {
+              "name": "cycle_time_loss_seconds",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1398,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 17,
+              "min": 0.0,
+              "max": 519.37,
+              "mean": 88.9142,
+              "samples": [
+                "89.07",
+                "20.15",
+                "0.0"
+              ]
+            },
+            {
+              "name": "planned_production_quantity",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1121,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 347,
+              "min": 86.0,
+              "max": 4356.0,
+              "mean": 739.891,
+              "samples": [
+                "252",
+                "465",
+                "784"
+              ]
+            },
+            {
+              "name": "actual_production_quantity",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1078,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 282,
+              "min": 18.0,
+              "max": 3780.0,
+              "mean": 482.7883,
+              "samples": [
+                "235",
+                "272",
+                "390"
+              ]
+            },
+            {
+              "name": "good_units_produced",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1069,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 280,
+              "min": 17.0,
+              "max": 3776.0,
+              "mean": 481.4737,
+              "samples": [
+                "234",
+                "271",
+                "389"
+              ]
+            },
+            {
+              "name": "defective_units_produced",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 14,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 1.0,
+              "max": 30.0,
+              "mean": 1.3147,
+              "samples": [
+                "1",
+                "1",
+                "1"
+              ]
+            },
+            {
+              "name": "scrap_units",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 11,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 0.0,
+              "max": 17.0,
+              "mean": 0.131,
+              "samples": [
+                "0",
+                "0",
+                "0"
+              ]
+            },
+            {
+              "name": "rework_units",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 11,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 1.0,
+              "max": 14.0,
+              "mean": 1.1837,
+              "samples": [
+                "1",
+                "1",
+                "1"
+              ]
+            },
+            {
+              "name": "throughput_rate_actual_uph",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2594,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 303,
+              "min": 6.64,
+              "max": 525.92,
+              "mean": 81.3077,
+              "samples": [
+                "29.68",
+                "45.39",
+                "83.62"
+              ]
+            },
+            {
+              "name": "throughput_rate_design_uph",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 36,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 347,
+              "min": 12.38,
+              "max": 545.45,
+              "mean": 98.8423,
+              "samples": [
+                "31.97",
+                "59.02",
+                "104.65"
+              ]
+            },
+            {
+              "name": "throughput_rate_ratio",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1902,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 102,
+              "min": 0.5332,
+              "max": 0.9966,
+              "mean": 0.8193,
+              "samples": [
+                "0.9284",
+                "0.7691",
+                "0.799"
+              ]
+            },
+            {
+              "name": "rolled_throughput_yield_pct",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1747,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 240,
+              "min": 91.8434,
+              "max": 99.99,
+              "mean": 99.845,
+              "samples": [
+                "99.8876",
+                "99.9879",
+                "99.9638"
+              ]
+            },
+            {
+              "name": "total_parts_processed",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1072,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 282,
+              "min": 18.0,
+              "max": 3781.0,
+              "mean": 482.9193,
+              "samples": [
+                "235",
+                "272",
+                "390"
+              ]
+            },
+            {
+              "name": "wip_queue_avg_units",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 92,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 147,
+              "min": 0.0,
+              "max": 13.9,
+              "mean": 1.4056,
+              "samples": [
+                "0.1",
+                "1.6",
+                "1.5"
+              ]
+            },
+            {
+              "name": "wip_queue_max_units",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 32,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 203,
+              "min": 0.0,
+              "max": 40.0,
+              "mean": 3.732,
+              "samples": [
+                "0",
+                "4",
+                "4"
+              ]
+            },
+            {
+              "name": "output_variance_pct",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2184,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 31,
+              "min": -96.94,
+              "max": -2.91,
+              "mean": -34.5374,
+              "samples": [
+                "-6.75",
+                "-41.51",
+                "-50.26"
+              ]
+            },
+            {
+              "name": "units_per_operator_hour",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1479,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 362,
+              "min": 0.12,
+              "max": 485.03,
+              "mean": 12.8925,
+              "samples": [
+                "4.93",
+                "1.56",
+                "25.92"
+              ]
+            },
+            {
+              "name": "planned_production_time_minutes",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 694,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 13,
+              "min": 379.8,
+              "max": 480.0,
+              "mean": 447.5399,
+              "samples": [
+                "475.1",
+                "473.0",
+                "450.2"
+              ]
+            },
+            {
+              "name": "available_time_minutes",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1489,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 94,
+              "min": 110.8,
+              "max": 479.4,
+              "mean": 383.8796,
+              "samples": [
+                "475.1",
+                "359.5",
+                "319.1"
+              ]
+            },
+            {
+              "name": "oee_availability",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1890,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 103,
+              "min": 0.261,
+              "max": 1.0,
+              "mean": 0.8584,
+              "samples": [
+                "1.0",
+                "0.7601",
+                "0.7088"
+              ]
+            },
+            {
+              "name": "oee_performance",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2123,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 41,
+              "min": 0.0762,
+              "max": 1.0,
+              "mean": 0.7628,
+              "samples": [
+                "0.9282",
+                "0.7691",
+                "0.7007"
+              ]
+            },
+            {
+              "name": "oee_quality",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 185,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 60,
+              "min": 0.9,
+              "max": 0.9997,
+              "mean": 0.9936,
+              "samples": [
+                "0.9957",
+                "0.9963",
+                "0.9974"
+              ]
+            },
+            {
+              "name": "oee_overall",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2277,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 28,
+              "min": 0.0296,
+              "max": 0.9988,
+              "mean": 0.6528,
+              "samples": [
+                "0.9243",
+                "0.5824",
+                "0.4954"
+              ]
+            },
+            {
+              "name": "teep_pct",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1314,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 33,
+              "min": 0.91,
+              "max": 30.5,
+              "mean": 20.2613,
+              "samples": [
+                "30.5",
+                "19.13",
+                "15.49"
+              ]
+            },
+            {
+              "name": "loading_pct",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 508,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 13,
+              "min": 26.38,
+              "max": 33.33,
+              "mean": 31.0792,
+              "samples": [
+                "32.99",
+                "32.85",
+                "31.27"
+              ]
+            },
+            {
+              "name": "availability_loss_minutes",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1304,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 105,
+              "min": 0.0,
+              "max": 330.1,
+              "mean": 63.6601,
+              "samples": [
+                "0.0",
+                "113.5",
+                "131.1"
+              ]
+            },
+            {
+              "name": "performance_loss_units",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1839,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 245,
+              "min": 0.0,
+              "max": 1785.7,
+              "mean": 146.2157,
+              "samples": [
+                "18.2",
+                "81.7",
+                "166.6"
+              ]
+            },
+            {
+              "name": "quality_loss_units",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 14,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 1.0,
+              "max": 30.0,
+              "mean": 1.3147,
+              "samples": [
+                "1",
+                "1",
+                "1"
+              ]
+            },
+            {
+              "name": "six_big_losses_breakdown",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 6,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "idling_minor_stops",
+                "equipment_failure",
+                "reduced_speed"
+              ]
+            },
+            {
+              "name": "oee_benchmark_class",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 4,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "world_class",
+                "average",
+                "poor"
+              ]
+            },
+            {
+              "name": "oee_loss_primary_driver",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 3,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "performance_loss",
+                "availability_loss",
+                "performance_loss"
+              ]
+            },
+            {
+              "name": "changeover_time_minutes",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 803,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 162,
+              "min": 0.0,
+              "max": 179.6,
+              "mean": 28.369,
+              "samples": [
+                "0.0",
+                "0.0",
+                "39.3"
+              ]
+            },
+            {
+              "name": "changeover_count",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 5,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 0.0,
+              "max": 4.0,
+              "mean": 1.0863,
+              "samples": [
+                "0",
+                "0",
+                "2"
+              ]
+            },
+            {
+              "name": "downtime_unplanned_minutes",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1309,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 105,
+              "min": 0.0,
+              "max": 330.1,
+              "mean": 63.6602,
+              "samples": [
+                "0.0",
+                "113.5",
+                "131.1"
+              ]
+            },
+            {
+              "name": "downtime_planned_minutes",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 170,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 0.0,
+              "max": 44.7,
+              "mean": 2.5149,
+              "samples": [
+                "0.0",
+                "0.0",
+                "0.0"
+              ]
+            },
+            {
+              "name": "downtime_event_count",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 14,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 30,
+              "min": 0.0,
+              "max": 13.0,
+              "mean": 3.3867,
+              "samples": [
+                "0",
+                "3",
+                "6"
+              ]
+            },
+            {
+              "name": "mtbf_minutes",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1319,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 341,
+              "min": 34.7,
+              "max": 479.8,
+              "mean": 198.6275,
+              "samples": [
+                "475.1",
+                "157.7",
+                "75.0"
+              ]
+            },
+            {
+              "name": "mttr_minutes",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 417,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 117,
+              "min": 0.0,
+              "max": 138.0,
+              "mean": 17.3336,
+              "samples": [
+                "0.0",
+                "37.8",
+                "21.8"
+              ]
+            },
+            {
+              "name": "largest_downtime_event_minutes",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 735,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 163,
+              "min": 0.0,
+              "max": 299.9429698572895,
+              "mean": 31.4344,
+              "samples": [
+                "0.0",
+                "47.7",
+                "42.8"
+              ]
+            },
+            {
+              "name": "equipment_failure_flag",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "no",
+                "yes",
+                "yes"
+              ]
+            },
+            {
+              "name": "downtime_category_mechanical",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 874,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 118,
+              "min": 0.0,
+              "max": 307.0,
+              "mean": 30.556,
+              "samples": [
+                "0.0",
+                "73.7",
+                "83.0"
+              ]
+            },
+            {
+              "name": "downtime_category_electrical",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 510,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 114,
+              "min": 0.0,
+              "max": 128.5,
+              "mean": 11.6776,
+              "samples": [
+                "0.0",
+                "39.8",
+                "15.8"
+              ]
+            },
+            {
+              "name": "downtime_category_tooling",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 361,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 132,
+              "min": 0.0,
+              "max": 94.1,
+              "mean": 7.7265,
+              "samples": [
+                "0.0",
+                "0.0",
+                "15.7"
+              ]
+            },
+            {
+              "name": "downtime_category_material",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 257,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 149,
+              "min": 0.0,
+              "max": 47.2,
+              "mean": 4.5514,
+              "samples": [
+                "0.0",
+                "0.0",
+                "4.3"
+              ]
+            },
+            {
+              "name": "downtime_category_operator",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 185,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 325,
+              "min": 0.0,
+              "max": 49.4,
+              "mean": 2.2504,
+              "samples": [
+                "0.0",
+                "0.0",
+                "0.0"
+              ]
+            },
+            {
+              "name": "downtime_category_quality_hold",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 326,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 0.0,
+              "max": 99.5,
+              "mean": 4.9886,
+              "samples": [
+                "0.0",
+                "0.0",
+                "12.3"
+              ]
+            },
+            {
+              "name": "planned_maintenance_flag",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "no",
+                "no",
+                "no"
+              ]
+            },
+            {
+              "name": "maintenance_type_last",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 4,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "predictive",
+                "corrective",
+                "predictive"
+              ]
+            },
+            {
+              "name": "equipment_age_years",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 35,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 1.3,
+              "max": 33.4,
+              "mean": 19.0389,
+              "samples": [
+                "6.6",
+                "23.7",
+                "20.8"
+              ]
+            },
+            {
+              "name": "equipment_condition_score",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 75,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 57,
+              "min": 2.0,
+              "max": 9.9,
+              "mean": 6.0114,
+              "samples": [
+                "4.8",
+                "5.3",
+                "5.3"
+              ]
+            },
+            {
+              "name": "operator_headcount_planned",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 24,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 1.0,
+              "max": 24.0,
+              "mean": 12.6877,
+              "samples": [
+                "7",
+                "24",
+                "3"
+              ]
+            },
+            {
+              "name": "operator_headcount_actual",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 23,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 1.0,
+              "max": 23.0,
+              "mean": 11.0547,
+              "samples": [
+                "6",
+                "22",
+                "2"
+              ]
+            },
+            {
+              "name": "operator_utilisation_pct",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 351,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 60.0,
+              "max": 95.0,
+              "mean": 77.5167,
+              "samples": [
+                "84.8",
+                "81.9",
+                "82.7"
+              ]
+            },
+            {
+              "name": "operator_skill_level_avg",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 5,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "expert",
+                "semi_skilled",
+                "skilled"
+              ]
+            },
+            {
+              "name": "absenteeism_rate_pct",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 243,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 13,
+              "min": 0.0,
+              "max": 25.0,
+              "mean": 8.5303,
+              "samples": [
+                "12.6",
+                "6.9",
+                "1.8"
+              ]
+            },
+            {
+              "name": "overtime_hours",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 21,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 0.0,
+              "max": 2.0,
+              "mean": 0.1863,
+              "samples": [
+                "2.0",
+                "0.0",
+                "0.0"
+              ]
+            },
+            {
+              "name": "ergonomic_incident_flag",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "no",
+                "no",
+                "no"
+              ]
+            },
+            {
+              "name": "operator_variance_flag",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "no",
+                "no",
+                "no"
+              ]
+            },
+            {
+              "name": "cross_training_ratio_pct",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 784,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 10.0,
+              "max": 90.0,
+              "mean": 49.4798,
+              "samples": [
+                "31.7",
+                "44.5",
+                "61.0"
+              ]
+            },
+            {
+              "name": "shift_supervisor_id",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 199,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "SUP-089",
+                "SUP-123",
+                "SUP-177"
+              ]
+            },
+            {
+              "name": "defect_rate_ppm",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1822,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 240,
+              "min": 22.0,
+              "max": 81566.0,
+              "mean": 1548.543,
+              "samples": [
+                "1124.0",
+                "121.0",
+                "362.0"
+              ]
+            },
+            {
+              "name": "sigma_level",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 200,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 38,
+              "min": 2.89,
+              "max": 6.0,
+              "mean": 4.6736,
+              "samples": [
+                "4.56",
+                "5.17",
+                "4.88"
+              ]
+            },
+            {
+              "name": "cpk_primary_characteristic",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 78,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 35,
+              "min": 0.5,
+              "max": 1.8,
+              "mean": 1.0596,
+              "samples": [
+                "1.02",
+                "1.22",
+                "1.13"
+              ]
+            },
+            {
+              "name": "cp_primary_characteristic",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 89,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 16,
+              "min": 0.54,
+              "max": 1.52,
+              "mean": 1.1352,
+              "samples": [
+                "1.03",
+                "1.33",
+                "1.3"
+              ]
+            },
+            {
+              "name": "primary_defect_type",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 3,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "dimensional_out_of_spec",
+                "dimensional_out_of_spec",
+                "dimensional_out_of_spec"
+              ]
+            },
+            {
+              "name": "secondary_defect_type",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 5,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "assembly_error",
+                "surface_finish",
+                "surface_finish"
+              ]
+            },
+            {
+              "name": "inspection_method",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 3,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "sampling_plan_ansi",
+                "automated_vision",
+                "sampling_plan_ansi"
+              ]
+            },
+            {
+              "name": "spc_control_chart_flag",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "yes",
+                "yes",
+                "yes"
+              ]
+            },
+            {
+              "name": "control_chart_out_of_control",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "no",
+                "no",
+                "no"
+              ]
+            },
+            {
+              "name": "quality_alert_issued",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "no",
+                "no",
+                "no"
+              ]
+            },
+            {
+              "name": "customer_complaint_flag",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "no",
+                "no",
+                "no"
+              ]
+            },
+            {
+              "name": "first_pass_yield_pct",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1747,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 240,
+              "min": 91.8434,
+              "max": 99.99,
+              "mean": 99.845,
+              "samples": [
+                "99.8876",
+                "99.9879",
+                "99.9638"
+              ]
+            },
+            {
+              "name": "right_first_time_pct",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2859,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 6,
+              "min": 89.9667,
+              "max": 99.9868,
+              "mean": 98.3326,
+              "samples": [
+                "97.6058",
+                "98.2145",
+                "98.1422"
+              ]
+            },
+            {
+              "name": "energy_consumption_kwh",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2655,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 100,
+              "min": 0.9,
+              "max": 3212.8,
+              "mean": 620.4499,
+              "samples": [
+                "950.5",
+                "857.4",
+                "1077.9"
+              ]
+            },
+            {
+              "name": "energy_per_good_unit_kwh",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2138,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 0.01,
+              "max": 5.446,
+              "mean": 2.0423,
+              "samples": [
+                "4.062",
+                "3.164",
+                "2.771"
+              ]
+            },
+            {
+              "name": "peak_demand_kw",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1832,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 112,
+              "min": 0.2,
+              "max": 826.7,
+              "mean": 136.5753,
+              "samples": [
+                "159.4",
+                "185.0",
+                "210.2"
+              ]
+            },
+            {
+              "name": "compressed_air_consumption_m3",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1283,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 174,
+              "min": 0.0,
+              "max": 434.7,
+              "mean": 62.0688,
+              "samples": [
+                "66.7",
+                "91.4",
+                "85.4"
+              ]
+            },
+            {
+              "name": "coolant_consumption_litres",
+              "dtype": "float64",
+              "missing_count": 2340,
+              "missing_pct": 78.0,
+              "unique_count": 258,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 11,
+              "min": 3.5,
+              "max": 56.3,
+              "mean": 17.8542,
+              "samples": [
+                "17.1",
+                "21.6",
+                "15.3"
+              ]
+            },
+            {
+              "name": "energy_efficiency_score",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 43,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 27,
+              "min": 5.8,
+              "max": 10.0,
+              "mean": 7.993,
+              "samples": [
+                "7.3",
+                "7.5",
+                "7.8"
+              ]
+            },
+            {
+              "name": "carbon_footprint_kg_co2",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2259,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 100,
+              "min": 0.4,
+              "max": 1349.4,
+              "mean": 260.5881,
+              "samples": [
+                "399.2",
+                "360.1",
+                "452.7"
+              ]
+            },
+            {
+              "name": "direct_labour_cost_usd",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2993,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 8,
+              "min": 130.36,
+              "max": 10840.87,
+              "mean": 3415.3659,
+              "samples": [
+                "2262.01",
+                "8404.33",
+                "683.77"
+              ]
+            },
+            {
+              "name": "overhead_cost_usd",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2994,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 71,
+              "min": 121.28,
+              "max": 24633.11,
+              "mean": 5611.0874,
+              "samples": [
+                "5082.56",
+                "16045.01",
+                "1120.42"
+              ]
+            },
+            {
+              "name": "material_cost_per_unit_usd",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2468,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 92,
+              "min": 1.32,
+              "max": 201.05,
+              "mean": 34.7909,
+              "samples": [
+                "88.54",
+                "30.59",
+                "28.64"
+              ]
+            },
+            {
+              "name": "scrap_cost_usd",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 232,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 0.0,
+              "max": 278.91,
+              "mean": 2.1163,
+              "samples": [
+                "0.0",
+                "0.0",
+                "0.0"
+              ]
+            },
+            {
+              "name": "rework_cost_usd",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1547,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 120,
+              "min": 0.52,
+              "max": 92.97,
+              "mean": 9.4398,
+              "samples": [
+                "22.14",
+                "7.65",
+                "7.16"
+              ]
+            },
+            {
+              "name": "downtime_cost_per_minute_usd",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 6,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 80.0,
+              "max": 300.0,
+              "mean": 151.76,
+              "samples": [
+                "100",
+                "200",
+                "200"
+              ]
+            },
+            {
+              "name": "total_downtime_cost_usd",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1785,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 141,
+              "min": 0.0,
+              "max": 82057.59,
+              "mean": 9446.7042,
+              "samples": [
+                "0.0",
+                "22700.0",
+                "26220.0"
+              ]
+            },
+            {
+              "name": "cost_of_poor_quality_usd",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2980,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 144,
+              "min": 0.66,
+              "max": 16416.06,
+              "mean": 1900.8969,
+              "samples": [
+                "22.14",
+                "4547.65",
+                "5251.16"
+              ]
+            },
+            {
+              "name": "value_added_ratio_pct",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 500,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 25.0,
+              "max": 75.0,
+              "mean": 50.1042,
+              "samples": [
+                "32.8",
+                "40.8",
+                "29.2"
+              ]
+            },
+            {
+              "name": "production_cost_per_unit_usd",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2997,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 197,
+              "min": 3.0716,
+              "max": 1102.1339,
+              "mean": 89.5884,
+              "samples": [
+                "120.3054",
+                "120.9218",
+                "33.3516"
+              ]
+            }
+          ]
+        },
+        {
+          "dataset": "mfg005",
+          "file_name": "oee_summary_by_line.csv",
+          "file_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\mfg005\\oee_summary_by_line.csv",
+          "file_size_bytes": 5458,
+          "encoding": "utf-8",
+          "delimiter": "','",
+          "row_count": 36,
+          "column_count": 9,
+          "duplicate_rows": 0,
+          "total_missing_cells": 0,
+          "invalid_timestamps_total": 0,
+          "iqr_outliers_total": 1,
+          "columns": [
+            "line_id",
+            "product_family",
+            "automation_level",
+            "oee_mean",
+            "oee_std",
+            "availability_mean",
+            "performance_mean",
+            "quality_mean",
+            "shifts"
+          ],
+          "column_profiles": [
+            {
+              "name": "line_id",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 36,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "MFG-LINE-PLT-001-01",
+                "MFG-LINE-PLT-001-02",
+                "MFG-LINE-PLT-002-01"
+              ]
+            },
+            {
+              "name": "product_family",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 6,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "pharmaceutical",
+                "pharmaceutical",
+                "electronics_pcb"
+              ]
+            },
+            {
+              "name": "automation_level",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 5,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "lights_out",
+                "manual",
+                "highly_automated"
+              ]
+            },
+            {
+              "name": "oee_mean",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 36,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 0.5779662921348314,
+              "max": 0.7354924050632912,
+              "mean": 0.6527,
+              "samples": [
+                "0.6630705882352941",
+                "0.6863714285714285",
+                "0.6099064935064935"
+              ]
+            },
+            {
+              "name": "oee_std",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 36,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 0.11608507143265154,
+              "max": 0.16345086157421318,
+              "mean": 0.136,
+              "samples": [
+                "0.135256973962906",
+                "0.11608507143265154",
+                "0.14553807092599008"
+              ]
+            },
+            {
+              "name": "availability_mean",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 36,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 0.7747147727272726,
+              "max": 0.9421303797468356,
+              "mean": 0.8581,
+              "samples": [
+                "0.879489411764706",
+                "0.9023657142857142",
+                "0.8305454545454545"
+              ]
+            },
+            {
+              "name": "performance_mean",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 36,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 1,
+              "min": 0.7313363636363637,
+              "max": 0.7876417582417582,
+              "mean": 0.7629,
+              "samples": [
+                "0.7527611764705882",
+                "0.7633714285714286",
+                "0.7313363636363637"
+              ]
+            },
+            {
+              "name": "quality_mean",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 36,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 0.9822961538461539,
+              "max": 0.9992645569620253,
+              "mean": 0.9937,
+              "samples": [
+                "0.9987811764705883",
+                "0.9971071428571429",
+                "0.9973090909090909"
+              ]
+            },
+            {
+              "name": "shifts",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 20,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 69.0,
+              "max": 101.0,
+              "mean": 83.3333,
+              "samples": [
+                "85",
+                "70",
+                "77"
+              ]
+            }
+          ]
+        },
+        {
+          "dataset": "mfg005",
+          "file_name": "throughput_vs_takt.csv",
+          "file_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\mfg005\\throughput_vs_takt.csv",
+          "file_size_bytes": 322775,
+          "encoding": "utf-8",
+          "delimiter": "','",
+          "row_count": 3000,
+          "column_count": 11,
+          "duplicate_rows": 0,
+          "total_missing_cells": 0,
+          "invalid_timestamps_total": 0,
+          "iqr_outliers_total": 1209,
+          "columns": [
+            "line_id",
+            "shift_date",
+            "shift_number",
+            "takt_time_seconds",
+            "designed_cycle_time_seconds",
+            "actual_cycle_time_avg_seconds",
+            "throughput_rate_actual_uph",
+            "throughput_rate_design_uph",
+            "output_variance_pct",
+            "takt_uph",
+            "throughput_vs_takt_gap"
+          ],
+          "column_profiles": [
+            {
+              "name": "line_id",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 36,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "MFG-LINE-PLT-004-06",
+                "MFG-LINE-PLT-005-05",
+                "MFG-LINE-PLT-005-01"
+              ]
+            },
+            {
+              "name": "shift_date",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 1485,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": "2020-01-01T00:00:00",
+              "max": "2024-12-30T00:00:00",
+              "mean": null,
+              "samples": [
+                "2021-07-29",
+                "2020-05-08",
+                "2022-10-16"
+              ]
+            },
+            {
+              "name": "shift_number",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 3,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 1.0,
+              "max": 3.0,
+              "mean": 1.768,
+              "samples": [
+                "1",
+                "1",
+                "3"
+              ]
+            },
+            {
+              "name": "takt_time_seconds",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 36,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 6.4,
+              "max": 354.2,
+              "mean": 107.276,
+              "samples": [
+                "126.5",
+                "59.9",
+                "33.7"
+              ]
+            },
+            {
+              "name": "designed_cycle_time_seconds",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 36,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 6.6,
+              "max": 290.9,
+              "mean": 98.7506,
+              "samples": [
+                "112.6",
+                "61.0",
+                "34.4"
+              ]
+            },
+            {
+              "name": "actual_cycle_time_avg_seconds",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2973,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 21,
+              "min": 6.844,
+              "max": 531.803,
+              "mean": 121.7874,
+              "samples": [
+                "121.036",
+                "79.172",
+                "43.013"
+              ]
+            },
+            {
+              "name": "throughput_rate_actual_uph",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2594,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 303,
+              "min": 6.64,
+              "max": 525.92,
+              "mean": 81.3077,
+              "samples": [
+                "29.68",
+                "45.39",
+                "83.62"
+              ]
+            },
+            {
+              "name": "throughput_rate_design_uph",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 36,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 347,
+              "min": 12.38,
+              "max": 545.45,
+              "mean": 98.8423,
+              "samples": [
+                "31.97",
+                "59.02",
+                "104.65"
+              ]
+            },
+            {
+              "name": "output_variance_pct",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2184,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 31,
+              "min": -96.94,
+              "max": -2.91,
+              "mean": -34.5374,
+              "samples": [
+                "-6.75",
+                "-41.51",
+                "-50.26"
+              ]
+            },
+            {
+              "name": "takt_uph",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 36,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 247,
+              "min": 10.163749294184077,
+              "max": 562.5,
+              "mean": 91.9058,
+              "samples": [
+                "28.458498023715414",
+                "60.10016694490818",
+                "106.82492581602374"
+              ]
+            },
+            {
+              "name": "throughput_vs_takt_gap",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2902,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 260,
+              "min": -255.2,
+              "max": 43.667272727272746,
+              "mean": -10.598,
+              "samples": [
+                "1.2215019762845856",
+                "-14.710166944908181",
+                "-23.20492581602373"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "microsoft_pdm": {
+      "file_count": 5,
+      "files": [
+        {
+          "dataset": "microsoft_pdm",
+          "file_name": "PdM_errors.csv",
+          "file_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\microsoft_pdm\\PdM_errors.csv",
+          "file_size_bytes": 125157,
+          "encoding": "utf-8",
+          "delimiter": "','",
+          "row_count": 3919,
+          "column_count": 3,
+          "duplicate_rows": 0,
+          "total_missing_cells": 0,
+          "invalid_timestamps_total": 0,
+          "iqr_outliers_total": 0,
+          "columns": [
+            "datetime",
+            "machineID",
+            "errorID"
+          ],
+          "column_profiles": [
+            {
+              "name": "datetime",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2720,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": "2015-01-01T06:00:00",
+              "max": "2016-01-01T05:00:00",
+              "mean": null,
+              "samples": [
+                "2015-01-03 07:00:00",
+                "2015-01-03 20:00:00",
+                "2015-01-04 06:00:00"
+              ]
+            },
+            {
+              "name": "machineID",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 100,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 1.0,
+              "max": 100.0,
+              "mean": 51.0447,
+              "samples": [
+                "1",
+                "1",
+                "1"
+              ]
+            },
+            {
+              "name": "errorID",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 5,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "error1",
+                "error3",
+                "error5"
+              ]
+            }
+          ]
+        },
+        {
+          "dataset": "microsoft_pdm",
+          "file_name": "PdM_failures.csv",
+          "file_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\microsoft_pdm\\PdM_failures.csv",
+          "file_size_bytes": 23574,
+          "encoding": "utf-8",
+          "delimiter": "','",
+          "row_count": 761,
+          "column_count": 3,
+          "duplicate_rows": 0,
+          "total_missing_cells": 0,
+          "invalid_timestamps_total": 0,
+          "iqr_outliers_total": 0,
+          "columns": [
+            "datetime",
+            "machineID",
+            "failure"
+          ],
+          "column_profiles": [
+            {
+              "name": "datetime",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 302,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": "2015-01-02T03:00:00",
+              "max": "2015-12-31T06:00:00",
+              "mean": null,
+              "samples": [
+                "2015-01-05 06:00:00",
+                "2015-03-06 06:00:00",
+                "2015-04-20 06:00:00"
+              ]
+            },
+            {
+              "name": "machineID",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 98,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 1.0,
+              "max": 100.0,
+              "mean": 51.912,
+              "samples": [
+                "1",
+                "1",
+                "1"
+              ]
+            },
+            {
+              "name": "failure",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 4,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "comp4",
+                "comp1",
+                "comp2"
+              ]
+            }
+          ]
+        },
+        {
+          "dataset": "microsoft_pdm",
+          "file_name": "PdM_machines.csv",
+          "file_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\microsoft_pdm\\PdM_machines.csv",
+          "file_size_bytes": 1481,
+          "encoding": "utf-8",
+          "delimiter": "','",
+          "row_count": 100,
+          "column_count": 3,
+          "duplicate_rows": 0,
+          "total_missing_cells": 0,
+          "invalid_timestamps_total": 0,
+          "iqr_outliers_total": 0,
+          "columns": [
+            "machineID",
+            "model",
+            "age"
+          ],
+          "column_profiles": [
+            {
+              "name": "machineID",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 100,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 1.0,
+              "max": 100.0,
+              "mean": 50.5,
+              "samples": [
+                "1",
+                "2",
+                "3"
+              ]
+            },
+            {
+              "name": "model",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 4,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "model3",
+                "model4",
+                "model3"
+              ]
+            },
+            {
+              "name": "age",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 20,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 0.0,
+              "max": 20.0,
+              "mean": 11.33,
+              "samples": [
+                "18",
+                "7",
+                "8"
+              ]
+            }
+          ]
+        },
+        {
+          "dataset": "microsoft_pdm",
+          "file_name": "PdM_maint.csv",
+          "file_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\microsoft_pdm\\PdM_maint.csv",
+          "file_size_bytes": 101616,
+          "encoding": "utf-8",
+          "delimiter": "','",
+          "row_count": 3286,
+          "column_count": 3,
+          "duplicate_rows": 0,
+          "total_missing_cells": 0,
+          "invalid_timestamps_total": 0,
+          "iqr_outliers_total": 0,
+          "columns": [
+            "datetime",
+            "machineID",
+            "comp"
+          ],
+          "column_profiles": [
+            {
+              "name": "datetime",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 374,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": "2014-06-01T06:00:00",
+              "max": "2016-01-01T06:00:00",
+              "mean": null,
+              "samples": [
+                "2014-06-01 06:00:00",
+                "2014-07-16 06:00:00",
+                "2014-07-31 06:00:00"
+              ]
+            },
+            {
+              "name": "machineID",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 100,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 1.0,
+              "max": 100.0,
+              "mean": 50.2842,
+              "samples": [
+                "1",
+                "1",
+                "1"
+              ]
+            },
+            {
+              "name": "comp",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 4,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "comp2",
+                "comp4",
+                "comp3"
+              ]
+            }
+          ]
+        },
+        {
+          "dataset": "microsoft_pdm",
+          "file_name": "PdM_telemetry.csv",
+          "file_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\microsoft_pdm\\PdM_telemetry.csv",
+          "file_size_bytes": 79266228,
+          "encoding": "utf-8",
+          "delimiter": "','",
+          "row_count": 876100,
+          "column_count": 6,
+          "duplicate_rows": 0,
+          "total_missing_cells": 0,
+          "invalid_timestamps_total": 0,
+          "iqr_outliers_total": 42732,
+          "columns": [
+            "datetime",
+            "machineID",
+            "volt",
+            "rotate",
+            "pressure",
+            "vibration"
+          ],
+          "column_profiles": [
+            {
+              "name": "datetime",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 8761,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": "2015-01-01T06:00:00",
+              "max": "2016-01-01T06:00:00",
+              "mean": null,
+              "samples": [
+                "2015-01-01 06:00:00",
+                "2015-01-01 07:00:00",
+                "2015-01-01 08:00:00"
+              ]
+            },
+            {
+              "name": "machineID",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 100,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 1.0,
+              "max": 100.0,
+              "mean": 50.5,
+              "samples": [
+                "1",
+                "1",
+                "1"
+              ]
+            },
+            {
+              "name": "volt",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 876100,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 7466,
+              "min": 97.333603782359,
+              "max": 255.124717259791,
+              "mean": 170.7777,
+              "samples": [
+                "176.217853015625",
+                "162.87922289706",
+                "170.989902405567"
+              ]
+            },
+            {
+              "name": "rotate",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 876100,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 8568,
+              "min": 138.432075304341,
+              "max": 695.020984403396,
+              "mean": 446.6051,
+              "samples": [
+                "418.504078221616",
+                "402.747489565395",
+                "527.349825452291"
+              ]
+            },
+            {
+              "name": "pressure",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 876100,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 15587,
+              "min": 51.2371057734253,
+              "max": 185.951997730866,
+              "mean": 100.8587,
+              "samples": [
+                "113.077935462083",
+                "95.4605253823187",
+                "75.2379048586662"
+              ]
+            },
+            {
+              "name": "vibration",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 876100,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 11111,
+              "min": 14.877053998383,
+              "max": 76.7910723016723,
+              "mean": 40.385,
+              "samples": [
+                "45.0876857639276",
+                "43.4139726834815",
+                "34.1788471214451"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ai4i": {
+      "file_count": 1,
+      "files": [
+        {
+          "dataset": "ai4i",
+          "file_name": "ai4i2020.csv",
+          "file_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\ai4i\\ai4i2020.csv",
+          "file_size_bytes": 522048,
+          "encoding": "utf-8",
+          "delimiter": "','",
+          "row_count": 10000,
+          "column_count": 14,
+          "duplicate_rows": 0,
+          "total_missing_cells": 0,
+          "invalid_timestamps_total": 0,
+          "iqr_outliers_total": 487,
+          "columns": [
+            "UDI",
+            "Product ID",
+            "Type",
+            "Air temperature [K]",
+            "Process temperature [K]",
+            "Rotational speed [rpm]",
+            "Torque [Nm]",
+            "Tool wear [min]",
+            "Machine failure",
+            "TWF",
+            "HDF",
+            "PWF",
+            "OSF",
+            "RNF"
+          ],
+          "column_profiles": [
+            {
+              "name": "UDI",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 10000,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 1.0,
+              "max": 10000.0,
+              "mean": 5000.5,
+              "samples": [
+                "1",
+                "2",
+                "3"
+              ]
+            },
+            {
+              "name": "Product ID",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 10000,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "M14860",
+                "L47181",
+                "L47182"
+              ]
+            },
+            {
+              "name": "Type",
+              "dtype": "str",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 3,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": null,
+              "max": null,
+              "mean": null,
+              "samples": [
+                "M",
+                "L",
+                "L"
+              ]
+            },
+            {
+              "name": "Air temperature [K]",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 93,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 295.3,
+              "max": 304.5,
+              "mean": 300.0049,
+              "samples": [
+                "298.1",
+                "298.2",
+                "298.1"
+              ]
+            },
+            {
+              "name": "Process temperature [K]",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 82,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 305.7,
+              "max": 313.8,
+              "mean": 310.0056,
+              "samples": [
+                "308.6",
+                "308.7",
+                "308.5"
+              ]
+            },
+            {
+              "name": "Rotational speed [rpm]",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 941,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 418,
+              "min": 1168.0,
+              "max": 2886.0,
+              "mean": 1538.7761,
+              "samples": [
+                "1551",
+                "1408",
+                "1498"
+              ]
+            },
+            {
+              "name": "Torque [Nm]",
+              "dtype": "float64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 577,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 69,
+              "min": 3.8,
+              "max": 76.6,
+              "mean": 39.9869,
+              "samples": [
+                "42.8",
+                "46.3",
+                "49.4"
+              ]
+            },
+            {
+              "name": "Tool wear [min]",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 246,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 0.0,
+              "max": 253.0,
+              "mean": 107.951,
+              "samples": [
+                "0",
+                "3",
+                "5"
+              ]
+            },
+            {
+              "name": "Machine failure",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 0.0,
+              "max": 1.0,
+              "mean": 0.0339,
+              "samples": [
+                "0",
+                "0",
+                "0"
+              ]
+            },
+            {
+              "name": "TWF",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 0.0,
+              "max": 1.0,
+              "mean": 0.0046,
+              "samples": [
+                "0",
+                "0",
+                "0"
+              ]
+            },
+            {
+              "name": "HDF",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 0.0,
+              "max": 1.0,
+              "mean": 0.0115,
+              "samples": [
+                "0",
+                "0",
+                "0"
+              ]
+            },
+            {
+              "name": "PWF",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 0.0,
+              "max": 1.0,
+              "mean": 0.0095,
+              "samples": [
+                "0",
+                "0",
+                "0"
+              ]
+            },
+            {
+              "name": "OSF",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 0.0,
+              "max": 1.0,
+              "mean": 0.0098,
+              "samples": [
+                "0",
+                "0",
+                "0"
+              ]
+            },
+            {
+              "name": "RNF",
+              "dtype": "int64",
+              "missing_count": 0,
+              "missing_pct": 0.0,
+              "unique_count": 2,
+              "invalid_timestamps": 0,
+              "iqr_outliers": 0,
+              "min": 0.0,
+              "max": 1.0,
+              "mean": 0.0019,
+              "samples": [
+                "0",
+                "0",
+                "0"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

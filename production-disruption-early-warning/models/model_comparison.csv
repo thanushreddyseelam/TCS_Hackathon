@@ -1,0 +1,13 @@
+accuracy,precision,recall,f1_score,roc_auc,false_alarm_rate,confusion_matrix,event_recall,mean_lead_time_hours,detected_events,total_events,task,algorithm,split_strategy,train_rows,test_rows,train_positive_rate,test_positive_rate
+0.9761,0.4293,0.9995,0.6007,0.9976,0.0243,"{'tn': 209921, 'fp': 5237, 'fn': 2, 'tp': 3940}",1.0,23.46,168.0,168.0,machine_failure_microsoft_24h,LogisticRegression,chronological_train_lt_2015_10_01_test_ge_2015_10_02,654600,219100,0.0201,0.018
+0.9992,0.9585,0.9959,0.9769,0.9999,0.0008,"{'tn': 214988, 'fp': 170, 'fn': 16, 'tp': 3926}",1.0,23.41,168.0,168.0,machine_failure_microsoft_24h,RandomForest,chronological_train_lt_2015_10_01_test_ge_2015_10_02,654600,219100,0.0201,0.018
+0.9991,0.9537,0.9985,0.9756,0.9999,0.0009,"{'tn': 214967, 'fp': 191, 'fn': 6, 'tp': 3936}",1.0,23.45,168.0,168.0,machine_failure_microsoft_24h,XGBoost,chronological_train_lt_2015_10_01_test_ge_2015_10_02,654600,219100,0.0201,0.018
+0.858,0.1786,0.8824,0.297,0.9395,0.1429,"{'tn': 1656, 'fp': 276, 'fn': 8, 'tp': 60}",0.8824,0.0,,,machine_failure_ai4i_benchmark,LogisticRegression,stratified_80_20_static,8000,2000,0.0339,0.034
+0.99,0.9615,0.7353,0.8333,0.9731,0.001,"{'tn': 1930, 'fp': 2, 'fn': 18, 'tp': 50}",0.7353,0.0,,,machine_failure_ai4i_benchmark,RandomForest,stratified_80_20_static,8000,2000,0.0339,0.034
+0.9895,0.8615,0.8235,0.8421,0.9853,0.0047,"{'tn': 1923, 'fp': 9, 'fn': 12, 'tp': 56}",0.8235,0.0,,,machine_failure_ai4i_benchmark,XGBoost,stratified_80_20_static,8000,2000,0.0339,0.034
+0.7902,0.8591,0.8851,0.8719,0.7823,0.605,"{'tn': 47, 'fp': 72, 'fn': 57, 'tp': 439}",0.8851,8.0,,,production_disruption_risk,RandomForest,chronological_train_lt_2024_test_ge_2024,2385,615,0.7979,0.8065
+0.7366,0.8939,0.7641,0.8239,0.7866,0.3782,"{'tn': 74, 'fp': 45, 'fn': 117, 'tp': 379}",0.7641,8.0,,,production_disruption_risk,XGBoost,chronological_train_lt_2024_test_ge_2024,2385,615,0.7979,0.8065
+0.8943,0.24,0.1154,0.1558,0.6686,0.0337,"{'tn': 544, 'fp': 19, 'fn': 46, 'tp': 6}",0.1154,8.0,,,quality_deviation_prediction,RandomForest,chronological_train_lt_2024_test_ge_2024,2385,615,0.0864,0.0846
+0.8211,0.1548,0.25,0.1912,0.6464,0.1261,"{'tn': 492, 'fp': 71, 'fn': 39, 'tp': 13}",0.25,8.0,,,quality_deviation_prediction,XGBoost,chronological_train_lt_2024_test_ge_2024,2385,615,0.0864,0.0846
+0.9582,0.0547,0.0812,0.0653,0.7518,0.0257,"{'tn': 209624, 'fp': 5534, 'fn': 3622, 'tp': 320}",0.0812,0.0,,,anomaly_detection_telemetry,IsolationForest,chronological_unsupervised_normal_train,150000,219100,0.0,0.018
+0.9584,0.0808,0.1266,0.0987,0.7166,0.0264,"{'tn': 209484, 'fp': 5674, 'fn': 3443, 'tp': 499}",0.1266,0.0,,,anomaly_detection_telemetry,StatisticalZScore_3Sigma,chronological_unsupervised_normal_train,150000,219100,0.0,0.018

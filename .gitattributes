@@ -1,0 +1,5 @@
+production-disruption-early-warning/data/standardized/microsoft_pdm_standardized.csv filter=lfs diff=lfs merge=lfs -text
+production-disruption-early-warning/data/processed/microsoft_telemetry_cleaned.csv filter=lfs diff=lfs merge=lfs -text
+production-disruption-early-warning/data/raw/microsoft_pdm/PdM_telemetry.csv filter=lfs diff=lfs merge=lfs -text
+production-disruption-early-warning/data/final/machine_analytics_dataset.csv filter=lfs diff=lfs merge=lfs -text
+production-disruption-early-warning/data/final/unified_manufacturing_dataset.csv filter=lfs diff=lfs merge=lfs -text

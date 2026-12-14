@@ -1,0 +1,166 @@
+{
+  "records": [
+    {
+      "dataset": "mfg005",
+      "filename": ".gitattributes",
+      "local_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\mfg005\\.gitattributes",
+      "source_url": "https://huggingface.co/datasets/xpertsystems/mfg005-sample/resolve/main/.gitattributes",
+      "size_bytes": 2504,
+      "sha256": "9e75dd981de037ec3769f24f790e126bc5a160b6871f510214e68dc70649aeeb",
+      "status": "DOWNLOADED",
+      "error": null
+    },
+    {
+      "dataset": "mfg005",
+      "filename": "MFG_005_main_schema.json",
+      "local_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\mfg005\\MFG_005_main_schema.json",
+      "source_url": "https://huggingface.co/datasets/xpertsystems/mfg005-sample/resolve/main/MFG_005_main_schema.json",
+      "size_bytes": 4296,
+      "sha256": "2706ebb9f670ab41648806ad72f8daa5dac6f1a8b01a267c4c2a49cfc0c32c2b",
+      "status": "DOWNLOADED",
+      "error": null
+    },
+    {
+      "dataset": "mfg005",
+      "filename": "README.md",
+      "local_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\mfg005\\README.md",
+      "source_url": "https://huggingface.co/datasets/xpertsystems/mfg005-sample/resolve/main/README.md",
+      "size_bytes": 22187,
+      "sha256": "ea14982d7fc0d52929f02675b8df410242447a640b8ae6ca5af898357904a162",
+      "status": "DOWNLOADED",
+      "error": null
+    },
+    {
+      "dataset": "mfg005",
+      "filename": "bottleneck_analysis_report.csv",
+      "local_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\mfg005\\bottleneck_analysis_report.csv",
+      "source_url": "https://huggingface.co/datasets/xpertsystems/mfg005-sample/resolve/main/bottleneck_analysis_report.csv",
+      "size_bytes": 13878,
+      "sha256": "d1c5c0074bafb1e4826f998d34fe557889ec2b1da75021ba6eefcf2fb6fd4478",
+      "status": "DOWNLOADED",
+      "error": null
+    },
+    {
+      "dataset": "mfg005",
+      "filename": "downtime_pareto.csv",
+      "local_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\mfg005\\downtime_pareto.csv",
+      "source_url": "https://huggingface.co/datasets/xpertsystems/mfg005-sample/resolve/main/downtime_pareto.csv",
+      "size_bytes": 361,
+      "sha256": "949d2db816f456a20507b142e78998c786021363fe5c9e032ce458c55f8f43b4",
+      "status": "DOWNLOADED",
+      "error": null
+    },
+    {
+      "dataset": "mfg005",
+      "filename": "mfg005_synthetic_line_performance.csv",
+      "local_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\mfg005\\mfg005_synthetic_line_performance.csv",
+      "source_url": "https://huggingface.co/datasets/xpertsystems/mfg005-sample/resolve/main/mfg005_synthetic_line_performance.csv",
+      "size_bytes": 2343544,
+      "sha256": "1a80b39c6e48c5ab38396986da0006c068fd1123e01203c03b8fafcdbb59c155",
+      "status": "DOWNLOADED",
+      "error": null
+    },
+    {
+      "dataset": "mfg005",
+      "filename": "oee_summary_by_line.csv",
+      "local_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\mfg005\\oee_summary_by_line.csv",
+      "source_url": "https://huggingface.co/datasets/xpertsystems/mfg005-sample/resolve/main/oee_summary_by_line.csv",
+      "size_bytes": 5458,
+      "sha256": "ab75654afad2995870e86d1e52d13ce9657067d3e913f6119142916c8007fa38",
+      "status": "DOWNLOADED",
+      "error": null
+    },
+    {
+      "dataset": "mfg005",
+      "filename": "throughput_vs_takt.csv",
+      "local_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\mfg005\\throughput_vs_takt.csv",
+      "source_url": "https://huggingface.co/datasets/xpertsystems/mfg005-sample/resolve/main/throughput_vs_takt.csv",
+      "size_bytes": 322775,
+      "sha256": "aaec2629f2b730e1cab7fe93e9126f3c6f9f1ffdcb7e0ba235a988238020c2fb",
+      "status": "DOWNLOADED",
+      "error": null
+    },
+    {
+      "dataset": "microsoft_pdm",
+      "filename": "microsoft_pdm_repo.zip",
+      "local_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\microsoft_pdm\\microsoft_pdm_repo.zip",
+      "source_url": "https://github.com/ashishpatel26/Predictive_Maintenance_using_Machine-Learning_Microsoft_Casestudy/archive/refs/heads/master.zip",
+      "size_bytes": 32835675,
+      "sha256": "25436f38f54be2d2ab8d6bca457b687bed3c54fd61d678b8c3e73978e453f8f6",
+      "status": "DOWNLOADED",
+      "error": null
+    },
+    {
+      "dataset": "microsoft_pdm",
+      "filename": "PdM_errors.csv",
+      "local_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\microsoft_pdm\\PdM_errors.csv",
+      "source_url": "https://github.com/ashishpatel26/Predictive_Maintenance_using_Machine-Learning_Microsoft_Casestudy/archive/refs/heads/master.zip",
+      "size_bytes": 125157,
+      "sha256": "585ce81fe71a71091f554045fd31de5fdfbda959150f2f76b26f8901c3b4e812",
+      "status": "DOWNLOADED_EXTRACTED",
+      "error": null
+    },
+    {
+      "dataset": "microsoft_pdm",
+      "filename": "PdM_failures.csv",
+      "local_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\microsoft_pdm\\PdM_failures.csv",
+      "source_url": "https://github.com/ashishpatel26/Predictive_Maintenance_using_Machine-Learning_Microsoft_Casestudy/archive/refs/heads/master.zip",
+      "size_bytes": 23574,
+      "sha256": "6715d70a5fdd71196be4c98bbc9075438869270a0893f0b3b3f945dbef9bc59f",
+      "status": "DOWNLOADED_EXTRACTED",
+      "error": null
+    },
+    {
+      "dataset": "microsoft_pdm",
+      "filename": "PdM_machines.csv",
+      "local_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\microsoft_pdm\\PdM_machines.csv",
+      "source_url": "https://github.com/ashishpatel26/Predictive_Maintenance_using_Machine-Learning_Microsoft_Casestudy/archive/refs/heads/master.zip",
+      "size_bytes": 1481,
+      "sha256": "711f25f2e88ebd77ba1633f347edb0fd8144bfd7a1ff1ba30fe245e7e04dafb0",
+      "status": "DOWNLOADED_EXTRACTED",
+      "error": null
+    },
+    {
+      "dataset": "microsoft_pdm",
+      "filename": "PdM_maint.csv",
+      "local_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\microsoft_pdm\\PdM_maint.csv",
+      "source_url": "https://github.com/ashishpatel26/Predictive_Maintenance_using_Machine-Learning_Microsoft_Casestudy/archive/refs/heads/master.zip",
+      "size_bytes": 101616,
+      "sha256": "a1e853a87d4f94badf92597b8665e7059e432272e6c9a1006f8476466ac4c639",
+      "status": "DOWNLOADED_EXTRACTED",
+      "error": null
+    },
+    {
+      "dataset": "microsoft_pdm",
+      "filename": "PdM_telemetry.csv",
+      "local_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\microsoft_pdm\\PdM_telemetry.csv",
+      "source_url": "https://github.com/ashishpatel26/Predictive_Maintenance_using_Machine-Learning_Microsoft_Casestudy/archive/refs/heads/master.zip",
+      "size_bytes": 79266228,
+      "sha256": "e580dec49d9088a3657b11a6f1b5dc99641af360597d0a6f0ea001aed1bcca3b",
+      "status": "DOWNLOADED_EXTRACTED",
+      "error": null
+    },
+    {
+      "dataset": "ai4i",
+      "filename": "ai4i_2020_predictive_maintenance_dataset.zip",
+      "local_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\ai4i\\ai4i_2020_predictive_maintenance_dataset.zip",
+      "source_url": "https://archive.ics.uci.edu/static/public/601/ai4i+2020+predictive+maintenance+dataset.zip",
+      "size_bytes": 522170,
+      "sha256": "f601f14294bcf190f9d720676b7f0aea46a26cde9ab8ebc7b4f8174d9d26b252",
+      "status": "DOWNLOADED",
+      "error": null
+    },
+    {
+      "dataset": "ai4i",
+      "filename": "ai4i2020.csv",
+      "local_path": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\raw\\ai4i\\ai4i2020.csv",
+      "source_url": "https://archive.ics.uci.edu/static/public/601/ai4i+2020+predictive+maintenance+dataset.zip",
+      "size_bytes": 522048,
+      "sha256": "dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e",
+      "status": "DOWNLOADED_EXTRACTED",
+      "error": null
+    }
+  ],
+  "duplicate_file_hashes": [],
+  "failed_count": 0
+}

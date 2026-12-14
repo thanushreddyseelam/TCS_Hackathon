@@ -1,0 +1,16 @@
+{
+  "unified_rows": 889352,
+  "unified_cols": 31,
+  "machine_analytics_rows": 886100,
+  "production_analytics_rows": 3000,
+  "quality_analytics_rows": 13000,
+  "maintenance_analytics_rows": 10966,
+  "inventory_analytics_rows": 120,
+  "unified_missing_pct": 48.38,
+  "source_breakdown": {
+    "microsoft_pdm": 876100,
+    "ai4i": 10000,
+    "mfg005": 3000,
+    "synthetic_ops": 252
+  }
+}

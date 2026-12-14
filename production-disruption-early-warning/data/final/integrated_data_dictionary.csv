@@ -1,0 +1,32 @@
+column_name,dtype,source_datasets,unit,description,provenance
+source_dataset,str,all,tag,"Origin dataset (mfg005, microsoft_pdm, ai4i, synthetic_ops)",mixed
+source_record_id,str,all,id,Traceable identifier from source dataset,mixed
+entity_level,str,all,category,"Granularity: machine_hourly, machine_unit, line_shift, synthetic_line_operation",mixed
+machine_id,str,all,id,"Namespaced entity ID (MS_M*, AI4I_U*, MFG_LINE_*, SIM_M*)",mixed
+plant_id,str,"mfg005, synthetic_ops",id,Manufacturing plant identifier,synthetic
+production_line_id,str,"mfg005, synthetic_ops",id,Production line identifier,synthetic
+machine_timestamp,datetime,"mfg005, microsoft_pdm, synthetic_ops",ISO-8601,Original measurement or shift timestamp (NaN for static AI4I),mixed
+machine_temperature,float64,ai4i,Kelvin,Ambient/air temperature around machine,real_benchmark
+process_temperature,float64,ai4i,Kelvin,Process operating temperature,real_benchmark
+rotational_speed,float64,"microsoft_pdm, ai4i",rpm,Spindle/rotor rotational speed,real_benchmark
+torque,float64,ai4i,Nm,Applied mechanical torque,real_benchmark
+vibration,float64,microsoft_pdm,RMS,Machine vibration sensor reading,real_benchmark
+pressure,float64,microsoft_pdm,bar/psi,Hydraulic/pneumatic pressure reading,real_benchmark
+voltage,float64,microsoft_pdm,V,Machine supply voltage reading,real_benchmark
+tool_wear,float64,ai4i,min,Cumulative tool wear duration,real_benchmark
+machine_age,float64,"microsoft_pdm, mfg005",years,Equipment age in years,mixed
+failure_flag,int64,all,0/1,Observed equipment/disruption failure flag in source granularity,mixed
+failure_type,str,all,category,Failure mode or primary loss driver,mixed
+maintenance_flag,float64,"microsoft_pdm, mfg005",0/1,Maintenance event flag,mixed
+downtime_minutes,float64,mfg005,minutes,Total shift planned + unplanned downtime,synthetic
+production_quantity,float64,"mfg005, synthetic_ops",units,Actual units produced,synthetic
+planned_production_quantity,float64,"mfg005, synthetic_ops",units,Planned/target production units,synthetic
+defect_count,float64,mfg005,units,Defective units produced,synthetic
+scrap_quantity,float64,mfg005,units,Scrapped units,synthetic
+workforce_count,float64,"mfg005, synthetic_ops",operators,Actual available operator headcount,synthetic
+planned_workforce_count,float64,"mfg005, synthetic_ops",operators,Planned operator headcount,synthetic
+material_availability,float64,"mfg005, synthetic_ops",ratio,Available vs required material ratio,synthetic
+oee_overall,float64,mfg005,ratio [0-1],Overall Equipment Effectiveness,synthetic
+data_quality_status,str,all,category,"VALID, IMPUTED_PARTIAL, OUTLIER_FLAGGED, or SYNTHETIC_GENERATED",metadata
+is_synthetic,bool,all,bool,Explicit synthetic operational flag,metadata
+feature_availability,str,all,count/18,Number of canonical KPI/sensor fields populated on record,metadata

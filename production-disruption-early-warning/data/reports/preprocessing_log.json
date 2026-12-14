@@ -1,0 +1,90 @@
+{
+  "mfg005": {
+    "source": "mfg005",
+    "output_file": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\processed\\mfg005_cleaned.csv",
+    "initial_rows": 3000,
+    "final_rows": 3000,
+    "duplicates_removed": 0,
+    "invalid_timestamps_removed": 0,
+    "coolant_missing_preserved_indicator": 2340,
+    "outlier_flags": {
+      "downtime_unplanned_minutes": 105,
+      "defect_rate_ppm": 240,
+      "actual_cycle_time_avg_seconds": 21,
+      "total_downtime_cost_usd": 141
+    },
+    "validations": {
+      "oee_availability_in_0_1": true,
+      "oee_overall_in_0_1": true,
+      "planned_qty_positive": true,
+      "actual_qty_non_negative": true,
+      "chronological_sorted": true
+    }
+  },
+  "microsoft_pdm": {
+    "source": "microsoft_pdm",
+    "tables": {
+      "machines": {
+        "output_file": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\processed\\microsoft_machines_cleaned.csv",
+        "final_rows": 100,
+        "duplicates_removed": 0,
+        "age_min": 0,
+        "age_max": 20
+      },
+      "telemetry": {
+        "output_file": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\processed\\microsoft_telemetry_cleaned.csv",
+        "initial_rows": 876100,
+        "final_rows": 876100,
+        "duplicates_removed": 0,
+        "invalid_timestamps_removed": 0,
+        "outlier_flags": {
+          "volt": 7466,
+          "rotate": 8568,
+          "pressure": 15587,
+          "vibration": 11111
+        },
+        "all_sensors_positive": true
+      },
+      "errors": {
+        "output_file": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\processed\\microsoft_errors_cleaned.csv",
+        "initial_rows": 3919,
+        "final_rows": 3919,
+        "duplicates_removed": 0
+      },
+      "failures": {
+        "output_file": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\processed\\microsoft_failures_cleaned.csv",
+        "initial_rows": 761,
+        "final_rows": 761,
+        "duplicates_removed": 0
+      },
+      "maintenance": {
+        "output_file": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\processed\\microsoft_maintenance_cleaned.csv",
+        "initial_rows": 3286,
+        "final_rows": 3286,
+        "duplicates_removed": 0
+      }
+    }
+  },
+  "ai4i": {
+    "source": "ai4i",
+    "output_file": "C:\\Users\\THANUSH REDDY\\Downloads\\TCS_HACKATHON\\production-disruption-early-warning\\data\\processed\\ai4i_cleaned.csv",
+    "initial_rows": 10000,
+    "final_rows": 10000,
+    "duplicates_removed": 0,
+    "failure_rate_pct": 3.39,
+    "outlier_flags": {
+      "air_temperature_k": 0,
+      "process_temperature_k": 0,
+      "rotational_speed_rpm": 418,
+      "torque_nm": 69,
+      "tool_wear_min": 0
+    },
+    "validations": {
+      "udi_unique": true,
+      "binary_machine_failure": true,
+      "positive_rpm": true,
+      "positive_torque": true,
+      "non_negative_tool_wear": true
+    }
+  }
+}

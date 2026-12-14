@@ -1,0 +1,7 @@
+{
+  "machine_failure_microsoft_24h": "RandomForest",
+  "machine_failure_ai4i_benchmark": "XGBoost",
+  "production_disruption_risk": "RandomForest",
+  "quality_deviation_prediction": "XGBoost",
+  "anomaly_detection_telemetry": "IsolationForest"
+}

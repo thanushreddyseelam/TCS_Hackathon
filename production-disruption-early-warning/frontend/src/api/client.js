@@ -1,0 +1,41 @@
+const API_BASE = '/api';
+
+async function request(path, options = {}) {
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    ...options,
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`API ${res.status}: ${text}`);
+  }
+  return res.json();
+}
+
+export const api = {
+  getHealth: () => request('/health'),
+  getDashboardOverview: () => request('/dashboard/overview'),
+  getMachines: (params = '') => request(`/machines${params}`),
+  getMachineDetail: (id) => request(`/machines/${encodeURIComponent(id)}`),
+  getProductionOverview: () => request('/production/overview'),
+  getPredictions: () => request('/predictions'),
+  analyzePrediction: (payload) =>
+    request('/predictions/analyze', { method: 'POST', body: JSON.stringify(payload) }),
+  getAlerts: (params = '') => request(`/alerts${params}`),
+  updateAlertStatus: (id, status) =>
+    request(`/alerts/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+  getRecommendations: () => request('/recommendations'),
+  getInventory: (shortageOnly = false) =>
+    request(`/inventory?shortage_only=${shortageOnly}`),
+  getWorkforce: (shortageOnly = false) =>
+    request(`/workforce?shortage_only=${shortageOnly}`),
+  getModelEvaluation: () => request('/models/evaluation'),
+  runWhatIf: (payload) =>
+    request('/simulation/what-if', { method: 'POST', body: JSON.stringify(payload) }),
+  getScenarios: () => request('/simulation/scenarios'),
+  replayScenario: (scenario_id, step) =>
+    request('/simulation/replay', {
+      method: 'POST',
+      body: JSON.stringify({ scenario_id, step }),
+    }),
+};
