@@ -11,6 +11,7 @@ import {
   Lightbulb,
   RefreshCw,
   Sliders,
+  UploadCloud,
 } from 'lucide-react';
 import { api } from './api/client';
 import OverviewPage from './pages/OverviewPage';
@@ -22,6 +23,7 @@ import MaterialWorkforcePage from './pages/MaterialWorkforcePage';
 import RecommendationsPage from './pages/RecommendationsPage';
 import SimulationPage from './pages/SimulationPage';
 import DemoDatasetPage from './pages/DemoDatasetPage';
+import AddDatasetPage from './pages/AddDatasetPage';
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Executive Overview', icon: LayoutDashboard },
@@ -33,6 +35,7 @@ const NAV_ITEMS = [
   { id: 'recommendations', label: 'AI Recommendations', icon: Lightbulb },
   { id: 'simulation', label: 'What-If & Demo Replay', icon: Sliders },
   { id: 'demo-pipeline', label: 'Demo Pipeline Lab', icon: FlaskConical },
+  { id: 'add-dataset', label: 'Add Dataset', icon: UploadCloud },
 ];
 
 export default function App() {
@@ -176,6 +179,7 @@ export default function App() {
           {activeTab === 'recommendations' && <RecommendationsPage />}
           {activeTab === 'simulation' && <SimulationPage />}
           {activeTab === 'demo-pipeline' && <DemoDatasetPage />}
+          {activeTab === 'add-dataset' && <AddDatasetPage />}
         </main>
       </div>
     </div>

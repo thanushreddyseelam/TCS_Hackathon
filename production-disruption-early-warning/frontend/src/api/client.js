@@ -40,4 +40,22 @@ export const api = {
     }),
   getDemoPipelineOverview: () => request('/demo/overview'),
   getDemoScenario: (assetId) => request(`/demo/scenario/${encodeURIComponent(assetId)}`),
+  listUploadedDatasets: () => request('/datasets'),
+  getUploadedDataset: (id) => request(`/datasets/${encodeURIComponent(id)}`),
+  deleteUploadedDataset: (id) => request(`/datasets/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  uploadDataset: async (file, datasetName, isSynthetic = true) => {
+    const form = new FormData();
+    form.append('file', file);
+    if (datasetName) form.append('dataset_name', datasetName);
+    form.append('is_synthetic', String(isSynthetic));
+    const res = await fetch(`${API_BASE}/datasets/upload`, {
+      method: 'POST',
+      body: form,
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`Upload failed (${res.status}): ${text}`);
+    }
+    return res.json();
+  },
 };
