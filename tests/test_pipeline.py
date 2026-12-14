@@ -87,3 +87,8 @@ def test_api_dashboard_escalate_and_inject_flow() -> None:
     reset_res = client.post("/api/reset")
     assert reset_res.status_code == 200
     assert reset_res.json()["dashboard"]["kpis"]["tickets_logged"] == 0
+
+    for route, ns in [("/", "command"), ("/analytics", "analytics"), ("/matrix", "matrix"), ("/models", "models")]:
+        page = client.get(route)
+        assert page.status_code == 200
+        assert f'data-barba-namespace="{ns}"' in page.text

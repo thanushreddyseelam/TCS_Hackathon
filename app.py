@@ -316,10 +316,30 @@ app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="stat
 store = PlantDecisionStore()
 
 
-@app.get("/", response_class=HTMLResponse)
-def serve_ui() -> HTMLResponse:
+def _render_page(namespace: str) -> HTMLResponse:
     html_path = BASE_DIR / "static" / "index.html"
-    return HTMLResponse(content=html_path.read_text(encoding="utf-8"))
+    html = html_path.read_text(encoding="utf-8").replace("__BARBA_NAMESPACE__", namespace)
+    return HTMLResponse(content=html)
+
+
+@app.get("/", response_class=HTMLResponse)
+def serve_command_ui() -> HTMLResponse:
+    return _render_page("command")
+
+
+@app.get("/analytics", response_class=HTMLResponse)
+def serve_analytics_ui() -> HTMLResponse:
+    return _render_page("analytics")
+
+
+@app.get("/matrix", response_class=HTMLResponse)
+def serve_matrix_ui() -> HTMLResponse:
+    return _render_page("matrix")
+
+
+@app.get("/models", response_class=HTMLResponse)
+def serve_models_ui() -> HTMLResponse:
+    return _render_page("models")
 
 
 @app.get("/api/dashboard")
