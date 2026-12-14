@@ -6,6 +6,7 @@ import {
   BrainCircuit,
   Cpu,
   Factory,
+  FlaskConical,
   LayoutDashboard,
   Lightbulb,
   RefreshCw,
@@ -20,6 +21,7 @@ import ProductionPage from './pages/ProductionPage';
 import MaterialWorkforcePage from './pages/MaterialWorkforcePage';
 import RecommendationsPage from './pages/RecommendationsPage';
 import SimulationPage from './pages/SimulationPage';
+import DemoDatasetPage from './pages/DemoDatasetPage';
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Executive Overview', icon: LayoutDashboard },
@@ -30,6 +32,7 @@ const NAV_ITEMS = [
   { id: 'resources', label: 'Material & Workforce', icon: Boxes },
   { id: 'recommendations', label: 'AI Recommendations', icon: Lightbulb },
   { id: 'simulation', label: 'What-If & Demo Replay', icon: Sliders },
+  { id: 'demo-pipeline', label: 'Demo Pipeline Lab', icon: FlaskConical },
 ];
 
 export default function App() {
@@ -172,6 +175,7 @@ export default function App() {
           {activeTab === 'resources' && <MaterialWorkforcePage />}
           {activeTab === 'recommendations' && <RecommendationsPage />}
           {activeTab === 'simulation' && <SimulationPage />}
+          {activeTab === 'demo-pipeline' && <DemoDatasetPage />}
         </main>
       </div>
     </div>

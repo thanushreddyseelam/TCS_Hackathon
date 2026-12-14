@@ -1,0 +1,965 @@
+{
+  "provenance_disclaimer": "100% SYNTHETIC DEMONSTRATION DATA ONLY. These files are schema-inspired samples from production_disruption_demo_dataset, NOT official records from MFG-005, Microsoft PdM, or UCI AI4I. Not used for ML training or accuracy claims.",
+  "schema_validation": [
+    {
+      "table_key": "mfg005",
+      "file_name": "mfg005_line_performance_sample.csv",
+      "row_count": 18,
+      "column_count": 15,
+      "schema_valid": true,
+      "missing_columns": [],
+      "duplicate_rows": 0,
+      "missing_cells": 0,
+      "invalid_timestamps": 0,
+      "all_records_synthetic": true,
+      "columns": [
+        "event_id",
+        "timestamp",
+        "plant_id",
+        "production_line_id",
+        "machine_id",
+        "planned_quantity",
+        "actual_quantity",
+        "downtime_minutes",
+        "defect_count",
+        "scrap_quantity",
+        "planned_workforce",
+        "available_workforce",
+        "material_available_pct",
+        "source_dataset",
+        "is_synthetic"
+      ]
+    },
+    {
+      "table_key": "pdm_machines",
+      "file_name": "PdM_machines_sample.csv",
+      "row_count": 6,
+      "column_count": 5,
+      "schema_valid": true,
+      "missing_columns": [],
+      "duplicate_rows": 0,
+      "missing_cells": 0,
+      "invalid_timestamps": 0,
+      "all_records_synthetic": true,
+      "columns": [
+        "machine_id",
+        "model",
+        "age_years",
+        "source_dataset",
+        "is_synthetic"
+      ]
+    },
+    {
+      "table_key": "pdm_telemetry",
+      "file_name": "PdM_telemetry_sample.csv",
+      "row_count": 36,
+      "column_count": 8,
+      "schema_valid": true,
+      "missing_columns": [],
+      "duplicate_rows": 0,
+      "missing_cells": 0,
+      "invalid_timestamps": 0,
+      "all_records_synthetic": true,
+      "columns": [
+        "datetime",
+        "machine_id",
+        "volt",
+        "rotate",
+        "pressure",
+        "vibration",
+        "source_dataset",
+        "is_synthetic"
+      ]
+    },
+    {
+      "table_key": "pdm_errors",
+      "file_name": "PdM_errors_sample.csv",
+      "row_count": 2,
+      "column_count": 5,
+      "schema_valid": true,
+      "missing_columns": [],
+      "duplicate_rows": 0,
+      "missing_cells": 0,
+      "invalid_timestamps": 0,
+      "all_records_synthetic": true,
+      "columns": [
+        "datetime",
+        "machine_id",
+        "errorID",
+        "source_dataset",
+        "is_synthetic"
+      ]
+    },
+    {
+      "table_key": "pdm_failures",
+      "file_name": "PdM_failures_sample.csv",
+      "row_count": 2,
+      "column_count": 5,
+      "schema_valid": true,
+      "missing_columns": [],
+      "duplicate_rows": 0,
+      "missing_cells": 0,
+      "invalid_timestamps": 0,
+      "all_records_synthetic": true,
+      "columns": [
+        "datetime",
+        "machine_id",
+        "failure",
+        "source_dataset",
+        "is_synthetic"
+      ]
+    },
+    {
+      "table_key": "pdm_maint",
+      "file_name": "PdM_maint_sample.csv",
+      "row_count": 2,
+      "column_count": 5,
+      "schema_valid": true,
+      "missing_columns": [],
+      "duplicate_rows": 0,
+      "missing_cells": 0,
+      "invalid_timestamps": 0,
+      "all_records_synthetic": true,
+      "columns": [
+        "datetime",
+        "machine_id",
+        "comp",
+        "source_dataset",
+        "is_synthetic"
+      ]
+    },
+    {
+      "table_key": "ai4i",
+      "file_name": "ai4i_2020_style_sample.csv",
+      "row_count": 30,
+      "column_count": 16,
+      "schema_valid": true,
+      "missing_columns": [],
+      "duplicate_rows": 0,
+      "missing_cells": 0,
+      "invalid_timestamps": 0,
+      "all_records_synthetic": true,
+      "columns": [
+        "demo_record_id",
+        "demo_asset_id",
+        "Type",
+        "Air_temperature_K",
+        "Process_temperature_K",
+        "Rotational_speed_rpm",
+        "Torque_Nm",
+        "Tool_wear_min",
+        "Machine_failure",
+        "TWF",
+        "HDF",
+        "PWF",
+        "OSF",
+        "RNF",
+        "source_dataset",
+        "is_synthetic"
+      ]
+    },
+    {
+      "table_key": "crosswalk",
+      "file_name": "demo_asset_crosswalk.csv",
+      "row_count": 6,
+      "column_count": 6,
+      "schema_valid": true,
+      "missing_columns": [],
+      "duplicate_rows": 0,
+      "missing_cells": 0,
+      "invalid_timestamps": 0,
+      "all_records_synthetic": true,
+      "columns": [
+        "demo_asset_id",
+        "mfg005_machine_id",
+        "microsoft_pdm_machine_id",
+        "ai4i_demo_asset_id",
+        "mapping_type",
+        "is_synthetic"
+      ]
+    },
+    {
+      "table_key": "unified_reference",
+      "file_name": "unified_demo_dataset.csv",
+      "row_count": 6,
+      "column_count": 19,
+      "schema_valid": true,
+      "missing_columns": [],
+      "duplicate_rows": 0,
+      "missing_cells": 0,
+      "invalid_timestamps": 0,
+      "all_records_synthetic": true,
+      "columns": [
+        "demo_asset_id",
+        "production_events",
+        "avg_planned_quantity",
+        "avg_actual_quantity",
+        "total_downtime_minutes",
+        "total_defects",
+        "avg_available_workforce",
+        "avg_material_available_pct",
+        "avg_voltage",
+        "avg_rotation",
+        "avg_pressure",
+        "avg_vibration",
+        "avg_process_temperature_K",
+        "avg_torque_Nm",
+        "avg_tool_wear_min",
+        "ai4i_demo_failure_count",
+        "pdm_demo_failure_count",
+        "source_dataset",
+        "is_synthetic"
+      ]
+    }
+  ],
+  "crosswalk_validation": {
+    "all_passed": true,
+    "checks": {
+      "row_count_matches_6_assets": true,
+      "all_explicitly_synthetic": true,
+      "mapping_type_is_synthetic_crosswalk": true,
+      "mfg005_ids_matched_100pct": true,
+      "pdm_ids_matched_100pct": true,
+      "ai4i_ids_matched_100pct": true
+    },
+    "crosswalk_rows": [
+      {
+        "demo_asset_id": "DEMO-M01",
+        "mfg005_machine_id": "DEMO-M01",
+        "microsoft_pdm_machine_id": "DEMO-M01",
+        "ai4i_demo_asset_id": "DEMO-M01",
+        "mapping_type": "SYNTHETIC_DEMO_CROSSWALK",
+        "is_synthetic": true
+      },
+      {
+        "demo_asset_id": "DEMO-M02",
+        "mfg005_machine_id": "DEMO-M02",
+        "microsoft_pdm_machine_id": "DEMO-M02",
+        "ai4i_demo_asset_id": "DEMO-M02",
+        "mapping_type": "SYNTHETIC_DEMO_CROSSWALK",
+        "is_synthetic": true
+      },
+      {
+        "demo_asset_id": "DEMO-M03",
+        "mfg005_machine_id": "DEMO-M03",
+        "microsoft_pdm_machine_id": "DEMO-M03",
+        "ai4i_demo_asset_id": "DEMO-M03",
+        "mapping_type": "SYNTHETIC_DEMO_CROSSWALK",
+        "is_synthetic": true
+      },
+      {
+        "demo_asset_id": "DEMO-M04",
+        "mfg005_machine_id": "DEMO-M04",
+        "microsoft_pdm_machine_id": "DEMO-M04",
+        "ai4i_demo_asset_id": "DEMO-M04",
+        "mapping_type": "SYNTHETIC_DEMO_CROSSWALK",
+        "is_synthetic": true
+      },
+      {
+        "demo_asset_id": "DEMO-M05",
+        "mfg005_machine_id": "DEMO-M05",
+        "microsoft_pdm_machine_id": "DEMO-M05",
+        "ai4i_demo_asset_id": "DEMO-M05",
+        "mapping_type": "SYNTHETIC_DEMO_CROSSWALK",
+        "is_synthetic": true
+      },
+      {
+        "demo_asset_id": "DEMO-M06",
+        "mfg005_machine_id": "DEMO-M06",
+        "microsoft_pdm_machine_id": "DEMO-M06",
+        "ai4i_demo_asset_id": "DEMO-M06",
+        "mapping_type": "SYNTHETIC_DEMO_CROSSWALK",
+        "is_synthetic": true
+      }
+    ]
+  },
+  "unified_comparison": {
+    "exact_match": true,
+    "generated_rows": 6,
+    "reference_rows": 6,
+    "max_column_abs_diff": {
+      "production_events": 0.0,
+      "avg_planned_quantity": 0.0,
+      "avg_actual_quantity": 0.0,
+      "total_downtime_minutes": 0.0,
+      "total_defects": 0.0,
+      "avg_available_workforce": 0.0,
+      "avg_material_available_pct": 0.0,
+      "avg_voltage": 0.0,
+      "avg_rotation": 0.0,
+      "avg_pressure": 0.0,
+      "avg_vibration": 0.0,
+      "avg_process_temperature_K": 0.0,
+      "avg_torque_Nm": 0.0,
+      "avg_tool_wear_min": 0.0,
+      "ai4i_demo_failure_count": 0.0,
+      "pdm_demo_failure_count": 0.0
+    }
+  },
+  "machine_insights": [
+    {
+      "demo_asset_id": "DEMO-M03",
+      "line_id": "LINE-3",
+      "model": "model_C",
+      "age_years": 9,
+      "production_efficiency_pct": 93.9,
+      "total_downtime_minutes": 60,
+      "total_defects": 48,
+      "min_material_available_pct": 48.0,
+      "min_workforce_ratio_pct": 57.1,
+      "avg_voltage": 219.77,
+      "avg_rotation": 1478.7,
+      "avg_vibration": 29.58,
+      "max_vibration": 35.98,
+      "max_process_temp_k": 317.85,
+      "pdm_errors": 1,
+      "pdm_failures": 1,
+      "pdm_maint_events": 1,
+      "ai4i_failures": 1,
+      "machine_health_index": 50.0,
+      "operational_risk_score": 61.01,
+      "risk_level": "HIGH",
+      "estimated_financial_impact_usd": 35168.56,
+      "high_risk_flag": true,
+      "is_synthetic": true
+    },
+    {
+      "demo_asset_id": "DEMO-M06",
+      "line_id": "LINE-3",
+      "model": "model_C",
+      "age_years": 3,
+      "production_efficiency_pct": 94.5,
+      "total_downtime_minutes": 50,
+      "total_defects": 34,
+      "min_material_available_pct": 69.0,
+      "min_workforce_ratio_pct": 78.6,
+      "avg_voltage": 176.26,
+      "avg_rotation": 1247.3,
+      "avg_vibration": 47.67,
+      "max_vibration": 54.6,
+      "max_process_temp_k": 311.38,
+      "pdm_errors": 1,
+      "pdm_failures": 1,
+      "pdm_maint_events": 1,
+      "ai4i_failures": 0,
+      "machine_health_index": 49.7,
+      "operational_risk_score": 50.71,
+      "risk_level": "MEDIUM",
+      "estimated_financial_impact_usd": 25268.91,
+      "high_risk_flag": true,
+      "is_synthetic": true
+    },
+    {
+      "demo_asset_id": "DEMO-M02",
+      "line_id": "LINE-2",
+      "model": "model_B",
+      "age_years": 9,
+      "production_efficiency_pct": 92.3,
+      "total_downtime_minutes": 75,
+      "total_defects": 61,
+      "min_material_available_pct": 50.0,
+      "min_workforce_ratio_pct": 57.1,
+      "avg_voltage": 219.71,
+      "avg_rotation": 1518.5,
+      "avg_vibration": 30.28,
+      "max_vibration": 35.2,
+      "max_process_temp_k": 309.25,
+      "pdm_errors": 0,
+      "pdm_failures": 0,
+      "pdm_maint_events": 0,
+      "ai4i_failures": 0,
+      "machine_health_index": 100.0,
+      "operational_risk_score": 36.24,
+      "risk_level": "MEDIUM",
+      "estimated_financial_impact_usd": 5717.13,
+      "high_risk_flag": false,
+      "is_synthetic": true
+    },
+    {
+      "demo_asset_id": "DEMO-M04",
+      "line_id": "LINE-1",
+      "model": "model_A",
+      "age_years": 4,
+      "production_efficiency_pct": 87.1,
+      "total_downtime_minutes": 120,
+      "total_defects": 45,
+      "min_material_available_pct": 70.0,
+      "min_workforce_ratio_pct": 78.6,
+      "avg_voltage": 216.34,
+      "avg_rotation": 1508.2,
+      "avg_vibration": 29.6,
+      "max_vibration": 33.93,
+      "max_process_temp_k": 314.15,
+      "pdm_errors": 0,
+      "pdm_failures": 0,
+      "pdm_maint_events": 0,
+      "ai4i_failures": 0,
+      "machine_health_index": 100.0,
+      "operational_risk_score": 24.63,
+      "risk_level": "LOW",
+      "estimated_financial_impact_usd": 4325.29,
+      "high_risk_flag": false,
+      "is_synthetic": true
+    },
+    {
+      "demo_asset_id": "DEMO-M05",
+      "line_id": "LINE-2",
+      "model": "model_B",
+      "age_years": 9,
+      "production_efficiency_pct": 86.7,
+      "total_downtime_minutes": 120,
+      "total_defects": 33,
+      "min_material_available_pct": 72.0,
+      "min_workforce_ratio_pct": 78.6,
+      "avg_voltage": 217.0,
+      "avg_rotation": 1497.2,
+      "avg_vibration": 30.96,
+      "max_vibration": 36.14,
+      "max_process_temp_k": 309.63,
+      "pdm_errors": 0,
+      "pdm_failures": 0,
+      "pdm_maint_events": 0,
+      "ai4i_failures": 0,
+      "machine_health_index": 100.0,
+      "operational_risk_score": 22.92,
+      "risk_level": "LOW",
+      "estimated_financial_impact_usd": 4162.89,
+      "high_risk_flag": false,
+      "is_synthetic": true
+    },
+    {
+      "demo_asset_id": "DEMO-M01",
+      "line_id": "LINE-1",
+      "model": "model_A",
+      "age_years": 5,
+      "production_efficiency_pct": 91.7,
+      "total_downtime_minutes": 80,
+      "total_defects": 43,
+      "min_material_available_pct": 68.0,
+      "min_workforce_ratio_pct": 78.6,
+      "avg_voltage": 217.74,
+      "avg_rotation": 1481.7,
+      "avg_vibration": 29.53,
+      "max_vibration": 31.99,
+      "max_process_temp_k": 313.18,
+      "pdm_errors": 0,
+      "pdm_failures": 0,
+      "pdm_maint_events": 0,
+      "ai4i_failures": 0,
+      "machine_health_index": 100.0,
+      "operational_risk_score": 22.73,
+      "risk_level": "LOW",
+      "estimated_financial_impact_usd": 3520.72,
+      "high_risk_flag": false,
+      "is_synthetic": true
+    }
+  ],
+  "high_risk_machines": [
+    "DEMO-M03",
+    "DEMO-M06"
+  ],
+  "early_warning_scenarios": {
+    "DEMO-M03": {
+      "summary": {
+        "demo_asset_id": "DEMO-M03",
+        "line_id": "LINE-3",
+        "model": "model_C",
+        "age_years": 9,
+        "production_efficiency_pct": 93.9,
+        "total_downtime_minutes": 60,
+        "total_defects": 48,
+        "min_material_available_pct": 48.0,
+        "min_workforce_ratio_pct": 57.1,
+        "avg_voltage": 219.77,
+        "avg_rotation": 1478.7,
+        "avg_vibration": 29.58,
+        "max_vibration": 35.98,
+        "max_process_temp_k": 317.85,
+        "pdm_errors": 1,
+        "pdm_failures": 1,
+        "pdm_maint_events": 1,
+        "ai4i_failures": 1,
+        "machine_health_index": 50.0,
+        "operational_risk_score": 61.01,
+        "risk_level": "HIGH",
+        "estimated_financial_impact_usd": 35168.56,
+        "high_risk_flag": true,
+        "is_synthetic": true
+      },
+      "risk_profile": {
+        "ml_predicted_probability": 0.87,
+        "operational_risk_score": 61.01,
+        "business_impact_score": 54.63,
+        "risk_level": "HIGH",
+        "weights_applied": {
+          "ml_probability_weight": 0.28,
+          "machine_condition_weight": 0.2,
+          "production_impact_weight": 0.14,
+          "quality_impact_weight": 0.12,
+          "material_shortage_weight": 0.11,
+          "workforce_constraint_weight": 0.09,
+          "delivery_urgency_weight": 0.06
+        },
+        "indicator_breakdown": {
+          "ml_probability_component": 87.0,
+          "machine_condition_component": 36.47,
+          "production_impact_component": 0.0,
+          "quality_impact_component": 56.26,
+          "material_shortage_component": 86.67,
+          "workforce_constraint_component": 95.24,
+          "delivery_urgency_component": 75.0
+        }
+      },
+      "root_cause_analysis": {
+        "entity": "DEMO-M03",
+        "summary_explanation": "DEMO-M03 shows elevated disruption risk, with probable contributing factors including process temperature elevated at 317.9 k, material availability at 48.0% of required quantity, and workforce availability at 57.1% of planned shift staffing. (Note: statistical/SHAP signals indicate probable contributors pending physical inspection.)",
+        "probable_contributing_factors": [
+          {
+            "category": "machine_thermal",
+            "factor": "Process temperature elevated at 317.9 K",
+            "evidence_type": "threshold_breach",
+            "severity": "HIGH"
+          },
+          {
+            "category": "material_shortage",
+            "factor": "Material availability at 48.0% of required quantity",
+            "evidence_type": "verified_inventory_gap",
+            "severity": "CRITICAL"
+          },
+          {
+            "category": "workforce_shortage",
+            "factor": "Workforce availability at 57.1% of planned shift staffing",
+            "evidence_type": "verified_staffing_gap",
+            "severity": "HIGH"
+          },
+          {
+            "category": "quality_deviation",
+            "factor": "Defect rate elevated at 16,878 PPM",
+            "evidence_type": "spc_threshold_breach",
+            "severity": "MEDIUM"
+          }
+        ],
+        "verified_threshold_breaches": [
+          "Process temperature (317.9 K) exceeds 312.5 K threshold",
+          "Material stock covers only 48.0% of shift demand",
+          "Shift staffing (57.1%) is below 85% minimum coverage"
+        ],
+        "shap_top_features": []
+      },
+      "business_impact": {
+        "is_estimate": true,
+        "estimated_downtime_hours": 5.0,
+        "potential_lost_production_units": 600.0,
+        "risk_adjusted_lost_units": 522.0,
+        "production_cost_impact_usd": 31363.5,
+        "scrap_and_rework_cost_usd": 387.24,
+        "material_shortage_impact_usd": 1592.5,
+        "overtime_hours_required": 7.5,
+        "overtime_cost_usd": 315.0,
+        "estimated_delivery_delay_days": 0.62,
+        "delivery_delay_risk_level": "MEDIUM",
+        "total_estimated_financial_impact_usd": 35168.56,
+        "assumptions_used": {
+          "expected_units_per_hour": 120.0,
+          "contribution_margin_per_unit_usd": 48.0,
+          "downtime_overhead_per_hour_usd": 1450.0
+        }
+      },
+      "recommendations": [
+        {
+          "action_id": "REC-DEMO-M03-MNT",
+          "category": "Machine & Maintenance",
+          "priority": "HIGH",
+          "title": "Schedule immediate preventive inspection & thermal/vibration check",
+          "description": "Dispatch maintenance technician to inspect DEMO-M03 bearings, cooling loop, and spindle alignment before next shift changeover.",
+          "responsible_team": "Reliability & Maintenance Engineering",
+          "expected_benefit": "Reduces unplanned breakdown probability by 40-65% and prevents secondary collateral damage.",
+          "recommended_deadline": "Within 8 hours"
+        },
+        {
+          "action_id": "REC-DEMO-M03-MAT",
+          "category": "Material & Supply Chain",
+          "priority": "HIGH",
+          "title": "Expedite critical material replenishment & check buffer stock",
+          "description": "Verify safety stock across adjacent lines, expedite open PO with backup supplier, and re-sequence non-urgent orders away from constrained SKU.",
+          "responsible_team": "Supply Chain & Materials Planning",
+          "expected_benefit": "Prevents line starvation downtime and protects on-time OEM order fulfillment.",
+          "recommended_deadline": "Within 4 hours"
+        },
+        {
+          "action_id": "REC-DEMO-M03-WKF",
+          "category": "Workforce & Shift Planning",
+          "priority": "HIGH",
+          "title": "Reassign cross-trained operators & approve targeted overtime",
+          "description": "Activate cross-trained floaters from lower-priority cells or approve 2-hour shift overlap to restore minimum safe station staffing.",
+          "responsible_team": "Plant Operations & Shift Supervisors",
+          "expected_benefit": "Restores bottleneck staffing coverage and stabilizes shift throughput.",
+          "recommended_deadline": "Before next shift start"
+        },
+        {
+          "action_id": "REC-DEMO-M03-QUA",
+          "category": "Quality Assurance",
+          "priority": "HIGH",
+          "title": "Hold suspect batch for SPC verification & verify machine calibration",
+          "description": "Perform immediate first-article dimensional check, inspect tool wear, and recalibrate process parameters before resuming full-rate production.",
+          "responsible_team": "Quality Engineering & Process Control",
+          "expected_benefit": "Contains scrap/rework leakage and prevents customer quality escapes.",
+          "recommended_deadline": "Immediate (within 1 hour)"
+        }
+      ],
+      "telemetry_timeline": [
+        {
+          "timestamp": "12-01 14:00",
+          "volt": 216.24,
+          "rotate": 1464.0,
+          "pressure": 99.17,
+          "vibration": 35.98
+        },
+        {
+          "timestamp": "12-02 14:00",
+          "volt": 225.0,
+          "rotate": 1482.0,
+          "pressure": 101.37,
+          "vibration": 27.35
+        },
+        {
+          "timestamp": "12-03 14:00",
+          "volt": 217.15,
+          "rotate": 1540.0,
+          "pressure": 97.2,
+          "vibration": 29.18
+        },
+        {
+          "timestamp": "12-04 14:00",
+          "volt": 231.71,
+          "rotate": 1434.0,
+          "pressure": 98.08,
+          "vibration": 26.29
+        },
+        {
+          "timestamp": "12-05 14:00",
+          "volt": 218.73,
+          "rotate": 1443.0,
+          "pressure": 94.98,
+          "vibration": 28.05
+        },
+        {
+          "timestamp": "12-06 14:00",
+          "volt": 209.78,
+          "rotate": 1509.0,
+          "pressure": 104.74,
+          "vibration": 30.64
+        }
+      ],
+      "mfg_events": [
+        {
+          "event_id": "MFG-E003",
+          "timestamp": "12-01 22:00",
+          "planned_quantity": 1093,
+          "actual_quantity": 1047,
+          "downtime_minutes": 15,
+          "available_workforce": 13,
+          "planned_workforce": 14,
+          "material_available_pct": 85.0
+        },
+        {
+          "event_id": "MFG-E009",
+          "timestamp": "12-03 22:00",
+          "planned_quantity": 1039,
+          "actual_quantity": 1024,
+          "downtime_minutes": 5,
+          "available_workforce": 10,
+          "planned_workforce": 14,
+          "material_available_pct": 48.0
+        },
+        {
+          "event_id": "MFG-E015",
+          "timestamp": "12-05 22:00",
+          "planned_quantity": 897,
+          "actual_quantity": 773,
+          "downtime_minutes": 40,
+          "available_workforce": 8,
+          "planned_workforce": 14,
+          "material_available_pct": 83.0
+        }
+      ],
+      "maintenance_and_failure_events": {
+        "maintenance": [
+          {
+            "timestamp": "2026-12-01 14:00",
+            "comp": "comp1"
+          }
+        ],
+        "errors": [
+          {
+            "timestamp": "2026-12-02 18:00",
+            "errorID": "error2"
+          }
+        ],
+        "failures": [
+          {
+            "timestamp": "2026-12-03 10:00",
+            "failure": "comp1"
+          }
+        ],
+        "ai4i_failures": [
+          {
+            "demo_record_id": "AI4I-DEMO-009",
+            "Type": "H",
+            "Process_temperature_K": 317.85,
+            "Air_temperature_K": 305.03,
+            "HDF": 1
+          }
+        ]
+      },
+      "is_synthetic": true
+    },
+    "DEMO-M06": {
+      "summary": {
+        "demo_asset_id": "DEMO-M06",
+        "line_id": "LINE-3",
+        "model": "model_C",
+        "age_years": 3,
+        "production_efficiency_pct": 94.5,
+        "total_downtime_minutes": 50,
+        "total_defects": 34,
+        "min_material_available_pct": 69.0,
+        "min_workforce_ratio_pct": 78.6,
+        "avg_voltage": 176.26,
+        "avg_rotation": 1247.3,
+        "avg_vibration": 47.67,
+        "max_vibration": 54.6,
+        "max_process_temp_k": 311.38,
+        "pdm_errors": 1,
+        "pdm_failures": 1,
+        "pdm_maint_events": 1,
+        "ai4i_failures": 0,
+        "machine_health_index": 49.7,
+        "operational_risk_score": 50.71,
+        "risk_level": "MEDIUM",
+        "estimated_financial_impact_usd": 25268.91,
+        "high_risk_flag": true,
+        "is_synthetic": true
+      },
+      "risk_profile": {
+        "ml_predicted_probability": 0.65,
+        "operational_risk_score": 50.71,
+        "business_impact_score": 39.08,
+        "risk_level": "MEDIUM",
+        "weights_applied": {
+          "ml_probability_weight": 0.28,
+          "machine_condition_weight": 0.2,
+          "production_impact_weight": 0.14,
+          "quality_impact_weight": 0.12,
+          "material_shortage_weight": 0.11,
+          "workforce_constraint_weight": 0.09,
+          "delivery_urgency_weight": 0.06
+        },
+        "indicator_breakdown": {
+          "ml_probability_component": 65.0,
+          "machine_condition_component": 64.58,
+          "production_impact_component": 0.0,
+          "quality_impact_component": 42.67,
+          "material_shortage_component": 51.67,
+          "workforce_constraint_component": 47.62,
+          "delivery_urgency_component": 75.0
+        }
+      },
+      "root_cause_analysis": {
+        "entity": "DEMO-M06",
+        "summary_explanation": "DEMO-M06 shows elevated disruption risk, with probable contributing factors including abnormal vibration level (54.6 rms), material availability at 69.0% of required quantity, and workforce availability at 78.6% of planned shift staffing. (Note: statistical/SHAP signals indicate probable contributors pending physical inspection.)",
+        "probable_contributing_factors": [
+          {
+            "category": "machine_vibration",
+            "factor": "Abnormal vibration level (54.6 RMS)",
+            "evidence_type": "threshold_breach",
+            "severity": "HIGH"
+          },
+          {
+            "category": "material_shortage",
+            "factor": "Material availability at 69.0% of required quantity",
+            "evidence_type": "verified_inventory_gap",
+            "severity": "HIGH"
+          },
+          {
+            "category": "workforce_shortage",
+            "factor": "Workforce availability at 78.6% of planned shift staffing",
+            "evidence_type": "verified_staffing_gap",
+            "severity": "MEDIUM"
+          },
+          {
+            "category": "quality_deviation",
+            "factor": "Defect rate elevated at 12,801 PPM",
+            "evidence_type": "spc_threshold_breach",
+            "severity": "MEDIUM"
+          }
+        ],
+        "verified_threshold_breaches": [
+          "Vibration (54.6 RMS) exceeds normal operating limit (48.0)",
+          "Material stock covers only 69.0% of shift demand",
+          "Shift staffing (78.6%) is below 85% minimum coverage"
+        ],
+        "shap_top_features": []
+      },
+      "business_impact": {
+        "is_estimate": true,
+        "estimated_downtime_hours": 4.83,
+        "potential_lost_production_units": 579.6,
+        "risk_adjusted_lost_units": 376.7,
+        "production_cost_impact_usd": 22635.8,
+        "scrap_and_rework_cost_usd": 293.71,
+        "material_shortage_impact_usd": 945.0,
+        "overtime_hours_required": 7.2,
+        "overtime_cost_usd": 302.4,
+        "estimated_delivery_delay_days": 0.6,
+        "delivery_delay_risk_level": "MEDIUM",
+        "total_estimated_financial_impact_usd": 25268.91,
+        "assumptions_used": {
+          "expected_units_per_hour": 120.0,
+          "contribution_margin_per_unit_usd": 48.0,
+          "downtime_overhead_per_hour_usd": 1450.0
+        }
+      },
+      "recommendations": [
+        {
+          "action_id": "REC-DEMO-M06-MNT",
+          "category": "Machine & Maintenance",
+          "priority": "HIGH",
+          "title": "Schedule immediate preventive inspection & thermal/vibration check",
+          "description": "Dispatch maintenance technician to inspect DEMO-M06 bearings, cooling loop, and spindle alignment before next shift changeover.",
+          "responsible_team": "Reliability & Maintenance Engineering",
+          "expected_benefit": "Reduces unplanned breakdown probability by 40-65% and prevents secondary collateral damage.",
+          "recommended_deadline": "Within 8 hours"
+        },
+        {
+          "action_id": "REC-DEMO-M06-MAT",
+          "category": "Material & Supply Chain",
+          "priority": "HIGH",
+          "title": "Expedite critical material replenishment & check buffer stock",
+          "description": "Verify safety stock across adjacent lines, expedite open PO with backup supplier, and re-sequence non-urgent orders away from constrained SKU.",
+          "responsible_team": "Supply Chain & Materials Planning",
+          "expected_benefit": "Prevents line starvation downtime and protects on-time OEM order fulfillment.",
+          "recommended_deadline": "Within 4 hours"
+        },
+        {
+          "action_id": "REC-DEMO-M06-WKF",
+          "category": "Workforce & Shift Planning",
+          "priority": "MEDIUM",
+          "title": "Reassign cross-trained operators & approve targeted overtime",
+          "description": "Activate cross-trained floaters from lower-priority cells or approve 2-hour shift overlap to restore minimum safe station staffing.",
+          "responsible_team": "Plant Operations & Shift Supervisors",
+          "expected_benefit": "Restores bottleneck staffing coverage and stabilizes shift throughput.",
+          "recommended_deadline": "Before next shift start"
+        },
+        {
+          "action_id": "REC-DEMO-M06-QUA",
+          "category": "Quality Assurance",
+          "priority": "HIGH",
+          "title": "Hold suspect batch for SPC verification & verify machine calibration",
+          "description": "Perform immediate first-article dimensional check, inspect tool wear, and recalibrate process parameters before resuming full-rate production.",
+          "responsible_team": "Quality Engineering & Process Control",
+          "expected_benefit": "Contains scrap/rework leakage and prevents customer quality escapes.",
+          "recommended_deadline": "Immediate (within 1 hour)"
+        }
+      ],
+      "telemetry_timeline": [
+        {
+          "timestamp": "12-02 02:00",
+          "volt": 167.21,
+          "rotate": 1224.0,
+          "pressure": 92.57,
+          "vibration": 47.23
+        },
+        {
+          "timestamp": "12-03 02:00",
+          "volt": 175.32,
+          "rotate": 1244.0,
+          "pressure": 88.73,
+          "vibration": 47.68
+        },
+        {
+          "timestamp": "12-04 02:00",
+          "volt": 170.58,
+          "rotate": 1220.0,
+          "pressure": 90.7,
+          "vibration": 48.09
+        },
+        {
+          "timestamp": "12-05 02:00",
+          "volt": 185.97,
+          "rotate": 1410.0,
+          "pressure": 91.24,
+          "vibration": 44.04
+        },
+        {
+          "timestamp": "12-06 02:00",
+          "volt": 187.03,
+          "rotate": 1204.0,
+          "pressure": 92.52,
+          "vibration": 44.39
+        },
+        {
+          "timestamp": "12-07 02:00",
+          "volt": 171.47,
+          "rotate": 1182.0,
+          "pressure": 85.9,
+          "vibration": 54.6
+        }
+      ],
+      "mfg_events": [
+        {
+          "event_id": "MFG-E006",
+          "timestamp": "12-02 22:00",
+          "planned_quantity": 950,
+          "actual_quantity": 873,
+          "downtime_minutes": 25,
+          "available_workforce": 11,
+          "planned_workforce": 14,
+          "material_available_pct": 69.0
+        },
+        {
+          "event_id": "MFG-E012",
+          "timestamp": "12-04 22:00",
+          "planned_quantity": 986,
+          "actual_quantity": 986,
+          "downtime_minutes": 0,
+          "available_workforce": 13,
+          "planned_workforce": 14,
+          "material_available_pct": 83.0
+        },
+        {
+          "event_id": "MFG-E018",
+          "timestamp": "12-06 22:00",
+          "planned_quantity": 874,
+          "actual_quantity": 797,
+          "downtime_minutes": 25,
+          "available_workforce": 13,
+          "planned_workforce": 14,
+          "material_available_pct": 91.0
+        }
+      ],
+      "maintenance_and_failure_events": {
+        "maintenance": [
+          {
+            "timestamp": "2026-12-02 06:00",
+            "comp": "comp2"
+          }
+        ],
+        "errors": [
+          {
+            "timestamp": "2026-12-03 02:00",
+            "errorID": "error3"
+          }
+        ],
+        "failures": [
+          {
+            "timestamp": "2026-12-04 06:00",
+            "failure": "comp2"
+          }
+        ],
+        "ai4i_failures": []
+      },
+      "is_synthetic": true
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "provenance": "100% synthetic; not official records from the named datasets",
+  "record_counts": {
+    "mfg005_operations": 18,
+    "microsoft_machines": 6,
+    "microsoft_telemetry": 36,
+    "microsoft_errors": 2,
+    "microsoft_failures": 2,
+    "microsoft_maintenance": 2,
+    "ai4i_style": 30,
+    "unified_assets": 6
+  },
+  "demo_assets": [
+    "DEMO-M01",
+    "DEMO-M02",
+    "DEMO-M03",
+    "DEMO-M04",
+    "DEMO-M05",
+    "DEMO-M06"
+  ],
+  "recommended_use": "pipeline smoke tests, integration demo and dashboard preview",
+  "not_for": "reliable ML training, production deployment or accuracy claims"
+}

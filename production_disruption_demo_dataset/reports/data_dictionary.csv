@@ -1,0 +1,8 @@
+file,column,description
+mfg005_line_performance_sample.csv,downtime_minutes,Synthetic downtime in minutes
+mfg005_line_performance_sample.csv,material_available_pct,Synthetic material availability percentage
+PdM_telemetry_sample.csv,"volt, rotate, pressure, vibration",Synthetic sensor readings
+PdM_failures_sample.csv,failure,Synthetic component failure category
+ai4i_2020_style_sample.csv,Machine_failure,Synthetic demonstration label; not official UCI label
+unified_demo_dataset.csv,demo_asset_id,Synthetic cross-source demonstration key
+all files,is_synthetic,True for all records

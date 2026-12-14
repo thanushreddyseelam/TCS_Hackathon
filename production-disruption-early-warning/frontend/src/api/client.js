@@ -38,4 +38,6 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ scenario_id, step }),
     }),
+  getDemoPipelineOverview: () => request('/demo/overview'),
+  getDemoScenario: (assetId) => request(`/demo/scenario/${encodeURIComponent(assetId)}`),
 };

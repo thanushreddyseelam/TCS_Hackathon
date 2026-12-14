@@ -1,0 +1,3 @@
+datetime,machine_id,comp,source_dataset,is_synthetic,datetime_raw
+2026-12-01 14:00:00,DEMO-M03,comp1,MICROSOFT_PDM_STYLE_SYNTHETIC,True,2026-12-01T14:00:00
+2026-12-02 06:00:00,DEMO-M06,comp2,MICROSOFT_PDM_STYLE_SYNTHETIC,True,2026-12-02T06:00:00
