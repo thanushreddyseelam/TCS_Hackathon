@@ -93,10 +93,21 @@ def test_api_dashboard_escalate_and_inject_flow() -> None:
         assert page.status_code == 200
         assert f'data-barba-namespace="{ns}"' in page.text
 
-    # Test time progression dynamically updates explanations & steps
-    adv_res = client.post("/api/advance-time")
-    assert adv_res.status_code == 200
-    assert adv_res.json()["sim_time"] == "13:30 IST"
+    # Test multiple time progression steps dynamically update Why Triggered & Impact If Ignored on risk up/down
+    adv_res1 = client.post("/api/advance-time")
+    assert adv_res1.status_code == 200
+    assert adv_res1.json()["sim_time"] == "13:30 IST"
+    b1 = next(l for l in adv_res1.json()["dashboard"]["lines"] if l["line_id"] == "LINE_B")
+    assert b1["prediction"]["risk_delta_pct"] > 0
+    assert "RISK INCREASED" in b1["reasoning"]["root_cause_synthesis"]
+
+    adv_res2 = client.post("/api/advance-time")
+    assert adv_res2.status_code == 200
+    assert adv_res2.json()["sim_time"] == "13:45 IST"
+    b2 = next(l for l in adv_res2.json()["dashboard"]["lines"] if l["line_id"] == "LINE_B")
+    assert b2["prediction"]["risk_delta_pct"] < 0
+    assert "RISK DECREASED" in b2["reasoning"]["root_cause_synthesis"]
+    assert b1["reasoning"]["predicted_cascade"] != b2["reasoning"]["predicted_cascade"]
 
     # Test applying custom/edited dataset rows to live Command Center
     apply_res = client.post(

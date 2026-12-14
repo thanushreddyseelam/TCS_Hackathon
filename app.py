@@ -11,6 +11,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+import numpy as np
 import pandas as pd
 
 from src.data_generator import LIVE_DISRUPTION_PRESETS, generate_live_plant_tables
@@ -91,6 +92,8 @@ class PlantDecisionStore:
 
     def reset(self) -> None:
         self.sim_time = datetime(2026, 12, 14, 13, 15, 0, tzinfo=IST_TZ)
+        self.sim_tick = 0
+        self.prev_prob_by_line: dict[str, float] = {}
         self.raw_tables = generate_live_plant_tables(base_time=self.sim_time)
         self.mitigation_state: dict[str, str] = {}
         self.escalations: list[dict[str, Any]] = []
@@ -128,7 +131,17 @@ class PlantDecisionStore:
                 if fallback_candidates
                 else "standby sub-assembly cell"
             )
+            cur_prob = float(pred["disruption_probability_pct"])
+            prev_prob = float(self.prev_prob_by_line.get(line_id, cur_prob))
+            risk_delta = round(cur_prob - prev_prob, 1)
+            row_dict["prev_prob_pct"] = prev_prob
+            row_dict["risk_delta_pct"] = risk_delta
+            row_dict["sim_tick"] = self.sim_tick
+            pred["prev_prob_pct"] = prev_prob
+            pred["risk_delta_pct"] = risk_delta
+
             reasoning = generate_line_reasoning(row_dict, pred, impact, use_live_llm=False)
+            self.prev_prob_by_line[line_id] = cur_prob
 
             enriched.append(
                 {
@@ -308,14 +321,15 @@ class PlantDecisionStore:
         return {"line_id": req.line_id, "dashboard": self.get_dashboard()}
 
     def advance_time(self, minutes: int = 15) -> dict[str, Any]:
-        """Advance plant simulation clock by +15 mins; unmitigated issues worsen, mitigated lines recover."""
+        """Advance plant simulation clock by +15 mins with realistic fluctuating load/cooling waves."""
+        self.sim_tick += 1
         self.sim_time = self.sim_time + timedelta(minutes=minutes)
         ts_str = self.sim_time.strftime("%d/%m/%Y %I:%M %p")
-        rng = pd.Series([0.0])  # deterministic small step
+        is_surge_wave = (self.sim_tick % 2) == 1
 
         new_t_rows = []
         new_q_rows = []
-        for item in self.enriched_lines:
+        for idx, item in enumerate(self.enriched_lines):
             lid = item["line_id"]
             sev = item["impact"]["severity"]
             latest_t = self.cleaned_tables["machine_telemetry"][
@@ -326,30 +340,37 @@ class PlantDecisionStore:
             ].iloc[-1]
 
             if sev == "Mitigating":
-                temp_d, vib_d, torque_d, press_d, scrap_d, err_d = -0.8, -1.9, -2.5, 2.5, -0.45, -1
-                buf_d = 0.2
-            elif sev in {"Critical", "Elevated"}:
-                temp_d, vib_d, torque_d, press_d, scrap_d, err_d = 0.7, 1.8, 2.1, -1.8, 0.35, 1
-                buf_d = -0.25
+                temp_d, vib_d, torque_d, press_d, scrap_d, err_d = -1.4, -3.5, -5.0, 4.0, -0.7, -1
+                tool_d, rpm_d, buf_d, volt_d, cyc_d = -12.0, 30.0, 0.45, 2.0, -0.8
+            elif is_surge_wave:
+                # Odd ticks: peak shift load / heat buildup / micro-stoppage pressure -> RISK INCREASES
+                temp_d, vib_d, torque_d, press_d, scrap_d, err_d = 1.9, 5.2, 6.8, -5.5, 0.95, 1
+                tool_d, rpm_d, buf_d, volt_d, cyc_d = 18.0, -48.0, -0.55, -4.5, 1.8
             else:
-                temp_d, vib_d, torque_d, press_d, scrap_d, err_d = 0.1, 0.2, 0.3, -0.2, 0.02, 0
-                buf_d = -0.1
+                # Even ticks: fan cooling / speed throttle / partial buffer transfer -> RISK DECREASES
+                temp_d, vib_d, torque_d, press_d, scrap_d, err_d = -1.5, -4.4, -5.6, 4.6, -0.75, -1
+                tool_d, rpm_d, buf_d, volt_d, cyc_d = -10.0, 36.0, 0.48, 3.8, -1.4
+
+            # Slightly stagger baseline variance per line while keeping wave direction sharp
+            if idx % 2 == 1 and sev != "Mitigating":
+                torque_d *= 1.1
+                vib_d *= 1.1
 
             new_t_rows.append(
                 {
                     "timestamp": ts_str,
                     "line_id": lid,
-                    "air_temp_c": round(float(latest_t["air_temp_c"]) + temp_d * 0.5, 2),
-                    "process_temp_c": round(max(32.0, float(latest_t["process_temp_c"]) + temp_d), 2),
-                    "rpm": round(float(latest_t["rpm"]) - (12.0 if sev in {"Critical", "Elevated"} else 0.0), 1),
-                    "torque_nm": round(max(30.0, float(latest_t["torque_nm"]) + torque_d), 2),
-                    "tool_wear_min": round(float(latest_t["tool_wear_min"]) + (6.0 if sev != "Mitigating" else 0.0), 1),
+                    "air_temp_c": round(float(np.clip(float(latest_t["air_temp_c"]) + temp_d * 0.5, 21.0, 35.0)), 2),
+                    "process_temp_c": round(float(np.clip(float(latest_t["process_temp_c"]) + temp_d, 31.0, 46.5)), 2),
+                    "rpm": round(float(np.clip(float(latest_t["rpm"]) + rpm_d, 1180.0, 1750.0)), 1),
+                    "torque_nm": round(float(np.clip(float(latest_t["torque_nm"]) + torque_d, 28.0, 74.0)), 2),
+                    "tool_wear_min": round(float(np.clip(float(latest_t["tool_wear_min"]) + tool_d, 25.0, 235.0)), 1),
                     "type_code": float(latest_t["type_code"]),
-                    "volt": round(float(latest_t["volt"]) + (1.5 if sev == "Critical" else 0.0), 2),
-                    "pressure": round(max(55.0, float(latest_t["pressure"]) + press_d), 2),
-                    "vibration": round(max(34.0, float(latest_t["vibration"]) + vib_d), 2),
-                    "cycle_time_s": round(max(20.0, float(latest_t["cycle_time_s"]) + (0.9 if sev in {"Critical", "Elevated"} else -0.4)), 2),
-                    "error1_24h": max(0, int(latest_t["error1_24h"]) + err_d),
+                    "volt": round(float(np.clip(float(latest_t["volt"]) + volt_d, 148.0, 195.0)), 2),
+                    "pressure": round(float(np.clip(float(latest_t["pressure"]) + press_d, 58.0, 115.0)), 2),
+                    "vibration": round(float(np.clip(float(latest_t["vibration"]) + vib_d, 34.0, 68.0)), 2),
+                    "cycle_time_s": round(float(np.clip(float(latest_t["cycle_time_s"]) + cyc_d, 22.0, 42.0)), 2),
+                    "error1_24h": int(np.clip(int(latest_t["error1_24h"]) + err_d, 0, 4)),
                     "error2_24h": int(latest_t["error2_24h"]),
                     "error3_24h": int(latest_t["error3_24h"]),
                     "error4_24h": int(latest_t["error4_24h"]),
@@ -363,14 +384,16 @@ class PlantDecisionStore:
                 {
                     "timestamp": ts_str,
                     "line_id": lid,
-                    "scrap_rate_pct": round(max(0.3, float(latest_q["scrap_rate_pct"]) + scrap_d), 2),
+                    "scrap_rate_pct": round(float(np.clip(float(latest_q["scrap_rate_pct"]) + scrap_d, 0.4, 6.2)), 2),
                     "dimensional_variance_mm": float(latest_q["dimensional_variance_mm"]),
                     "raw_downtime_code": str(latest_q["raw_downtime_code"]),
                 }
             )
             inv_mask = self.raw_tables["material_inventory"]["line_id"] == lid
             cur_buf = float(self.raw_tables["material_inventory"].loc[inv_mask, "raw_buffer_hours"].iloc[-1])
-            self.raw_tables["material_inventory"].loc[inv_mask, "raw_buffer_hours"] = round(max(0.2, cur_buf + buf_d), 2)
+            self.raw_tables["material_inventory"].loc[inv_mask, "raw_buffer_hours"] = round(
+                float(np.clip(cur_buf + buf_d, 0.35, 3.6)), 2
+            )
 
         self.raw_tables["machine_telemetry"] = pd.concat(
             [self.raw_tables["machine_telemetry"], pd.DataFrame(new_t_rows)], ignore_index=True
@@ -379,7 +402,7 @@ class PlantDecisionStore:
             [self.raw_tables["quality_defect_logs"], pd.DataFrame(new_q_rows)], ignore_index=True
         )
         self._recompute()
-        return {"sim_time": self.sim_time.strftime("%H:%M IST"), "dashboard": self.get_dashboard()}
+        return {"sim_time": self.sim_time.strftime("%H:%M IST"), "sim_tick": self.sim_tick, "dashboard": self.get_dashboard()}
 
     def apply_dataset_rows(self, rows: list[dict[str, Any]]) -> dict[str, Any]:
         """Push user-added or user-edited CSV rows directly into the live plant monitor."""
@@ -464,6 +487,7 @@ class PlantDecisionStore:
     def get_dashboard(self) -> dict[str, Any]:
         return {
             "sim_time": self.sim_time.strftime("%H:%M IST"),
+            "sim_tick": self.sim_tick,
             "kpis": self.kpis,
             "lines": self.enriched_lines,
             "model_metrics": self.model_metrics,

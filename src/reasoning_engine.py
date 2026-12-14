@@ -62,19 +62,35 @@ def _build_deterministic_reasoning(line_row: dict[str, Any], pred: dict[str, Any
     notes = line_row.get("recent_notes", [])
     latest_note = notes[-1]["note_text"] if notes else "No recent floor notes."
     ts_short = str(line_row.get("latest_timestamp", ""))[11:16] or "live"
+    risk_delta = float(line_row.get("risk_delta_pct", 0.0))
+    prev_prob = float(line_row.get("prev_prob_pct", prob_pct))
+    tick_num = int(line_row.get("sim_tick", 0))
+
+    if risk_delta >= 0.4:
+        trend_phrase = f"RISK INCREASED +{risk_delta:.1f}% ({prev_prob:.1f}% → {prob_pct:.1f}%)"
+        trend_badge = f"↑ +{risk_delta:.1f}% Risk"
+        cascade_prefix = f"Escalating trajectory (+{risk_delta:.1f}% since prior interval): "
+    elif risk_delta <= -0.4:
+        trend_phrase = f"RISK DECREASED {risk_delta:.1f}% ({prev_prob:.1f}% → {prob_pct:.1f}%)"
+        trend_badge = f"↓ {risk_delta:.1f}% Risk"
+        cascade_prefix = f"Easing trajectory ({risk_delta:.1f}% since prior interval), though residual risk remains: "
+    else:
+        trend_phrase = f"Risk steady at {prob_pct:.1f}%"
+        trend_badge = "Steady"
+        cascade_prefix = ""
 
     if severity == "Mitigating":
         return {
-            "source": f"Dynamic Mitigation Tracker ({ts_short} IST)",
+            "source": f"Dynamic Mitigation Tracker ({ts_short} IST · {trend_badge})",
             "root_cause_synthesis": (
-                f"Mitigation active for {cause} on {impact['line_name']}. Residual risk reduced by 70% "
-                f"(current readings: {temp}°C, {vib} vib, {raw_buf}h buffer, ₹{impact['priority_score_inr']/100000:.2f}L residual exposure)."
+                f"[{ts_short} · {trend_phrase}] Mitigation active for {cause} on {impact['line_name']}. "
+                f"Readings now {temp}°C, {vib} vib, {raw_buf}h buffer, ₹{impact['priority_score_inr']/100000:.2f}L residual exposure."
             ),
             "predicted_cascade": (
-                f"Containment plan in progress — expected recovery saves ~{impact['potential_downtime_saved_h']}h "
+                f"{cascade_prefix}Containment plan active — expected recovery saves ~{impact['potential_downtime_saved_h']}h "
                 f"and protects {impact['customer_order_id']}."
             ),
-            "evidence_tags": ["Mitigation Active", f"Temp {temp}°C", f"Vib {vib}", f"Residual {fmt_lakh(impact['priority_score_inr'])}"],
+            "evidence_tags": [trend_badge, "Mitigation Active", f"Temp {temp}°C", f"Vib {vib}"],
             "role_views": {
                 "plant_manager": {
                     "headline": f"Escalation active on {impact['customer_order_id']}; tracking SLA recovery.",
@@ -105,13 +121,13 @@ def _build_deterministic_reasoning(line_row: dict[str, Any], pred: dict[str, Any
 
     if prob_pct < 32.0:
         return {
-            "source": f"Multi-Dataset AI Engine ({ts_short} IST)",
+            "source": f"Multi-Dataset AI Engine ({ts_short} IST · {trend_badge})",
             "root_cause_synthesis": (
-                f"All telemetry, OEE ({oee_pct}%), and floor logs are healthy at {ts_short} "
-                f"({temp}°C, {vib} vib, {raw_buf}h supply buffer, {err_total} errors, serviced {days_maint:.0f}d ago)."
+                f"[{ts_short} · {trend_phrase}] Telemetry, OEE ({oee_pct}%), and floor logs are healthy "
+                f"({temp}°C, {vib} vib, {raw_buf}h buffer, {err_total} errors, serviced {days_maint:.0f}d ago)."
             ),
-            "predicted_cascade": "Zero disruption cascade projected within the next 12+ hours under current load.",
-            "evidence_tags": ["All Signals Nominal", f"OEE {oee_pct}%", f"{raw_buf}h Buffer", f"Crew {crew}"],
+            "predicted_cascade": f"{cascade_prefix}Zero stoppage projected in the next 12+ hours under current load.",
+            "evidence_tags": [trend_badge, "All Signals Nominal", f"OEE {oee_pct}%", f"{raw_buf}h Buffer"],
             "role_views": {
                 "plant_manager": {
                     "headline": f"On schedule for {impact['customer_order_id']} ({impact['delivery_deadline_hours']}h SLA margin).",
@@ -168,16 +184,18 @@ def _build_deterministic_reasoning(line_row: dict[str, Any], pred: dict[str, Any
 
     urgency_tag = "IMMINENT" if ttd <= 2.5 else ("URGENT" if ttd <= 4.5 else "DEVELOPING")
     synthesis = (
-        f"[{ts_short} · {urgency_tag}] {cause} risk at {prob_pct}% (~{ttd}h window) triggered by "
+        f"[{ts_short} · {trend_phrase} · {urgency_tag}] {cause} driven by "
         + " + ".join(signals)
         + f'. Latest note: "{latest_note}"'
     )
+    if trend_badge != "Steady":
+        evidence_tags.insert(0, trend_badge)
 
     # Cause-specific & severity-specific Cascade + Role Actions
     if "Material" in cause:
         starve_h = round(min(ttd, raw_buf), 1)
         cascade = (
-            f"Material starvation hits in ~{starve_h}h while vendor delivery is delayed {sup_delay}h — "
+            f"{cascade_prefix}Material starvation hits in ~{starve_h}h while vendor delivery is delayed {sup_delay}h — "
             f"idling {line_row['assigned_crew']} operators and incurring ₹{impact['sla_penalty_per_hour_inr']/100000:.2f}L/hr SLA penalty on {impact['customer_order_id']}."
         )
         pm_actions = [
@@ -197,7 +215,7 @@ def _build_deterministic_reasoning(line_row: dict[str, Any], pred: dict[str, Any
         ]
     elif "Heat" in cause or "Power" in cause or temp >= 41.5:
         cascade = (
-            f"Thermal/power runaway at {temp}°C ({rpm:.0f} RPM, {press} bar pressure) will trip drive protection within ~{ttd}h, "
+            f"{cascade_prefix}Thermal/power runaway at {temp}°C ({rpm:.0f} RPM, {press} bar pressure) will trip drive protection within ~{ttd}h, "
             f"damaging work-in-progress and risking ₹{impact['gross_exposure_inr']/100000:.2f}L."
         )
         pm_actions = [
@@ -217,7 +235,7 @@ def _build_deterministic_reasoning(line_row: dict[str, Any], pred: dict[str, Any
         ]
     elif "OEE" in cause or "Quality" in cause:
         cascade = (
-            f"Scrap rate ({scrap}%) and OEE slowdown ({oee_pct}%) will breach quality tolerance within ~{ttd}h, "
+            f"{cascade_prefix}Scrap rate ({scrap}%) and OEE slowdown ({oee_pct}%) will breach quality tolerance within ~{ttd}h, "
             f"forcing a batch rework hold and risking {impact['customer_order_id']}."
         )
         pm_actions = [
@@ -238,7 +256,7 @@ def _build_deterministic_reasoning(line_row: dict[str, Any], pred: dict[str, Any
     else:
         # Mechanical / Bearing / Overstrain / Spindle Wear
         cascade = (
-            f"Progressive mechanical wear ({vib} vib, {torque} Nm torque, {wear:.0f} min tool wear) will cause bearing/spindle seizure in ~{ttd}h, "
+            f"{cascade_prefix}Progressive mechanical wear ({vib} vib, {torque} Nm torque, {wear:.0f} min tool wear) will cause bearing/spindle seizure in ~{ttd}h, "
             f"halting {impact['line_name']} for 4h+ (₹{impact['gross_exposure_inr']/100000:.2f}L impact)."
         )
         pm_actions = [
