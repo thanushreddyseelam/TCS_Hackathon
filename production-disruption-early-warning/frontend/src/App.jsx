@@ -30,34 +30,67 @@ export default function App() {
   const location = useLocation();
   const [selectedPlant, setSelectedPlant] = useState('ALL');
   const [selectedLine, setSelectedLine] = useState('ALL');
-  const [dateRange, setDateRange] = useState('30d');
+  const [dateRange, setDateRange] = useState('12m');
   const [autoRefreshMs, setAutoRefreshMs] = useState(30000);
   const [refreshTick, setRefreshTick] = useState(0);
 
-  const [filterMeta, setFilterMeta] = useState({ plants: [], lines: [], activeAlerts: 0 });
+  const [filterMeta, setFilterMeta] = useState({
+    plants: [],
+    lines: [],
+    plantLinesMap: {},
+    activeAlerts: 0,
+  });
 
-  const loadHeaderMeta = () => {
+  useEffect(() => {
     api
-      .getDashboardOverview()
+      .getDashboardOverview({
+        plant_id: selectedPlant !== 'ALL' ? selectedPlant : undefined,
+        line_id: selectedLine !== 'ALL' ? selectedLine : undefined,
+        date_range: dateRange,
+      })
       .then((res) => {
         setFilterMeta({
           plants: res?.filters?.plants || [],
           lines: res?.filters?.lines || [],
+          plantLinesMap: res?.filters?.plant_lines_map || {},
           activeAlerts: res?.kpis?.active_disruption_alerts || 0,
         });
       })
       .catch(() => {});
-  };
-
-  useEffect(() => {
-    loadHeaderMeta();
-  }, [refreshTick]);
+  }, [selectedPlant, selectedLine, dateRange, refreshTick]);
 
   useEffect(() => {
     if (!autoRefreshMs) return undefined;
     const id = setInterval(() => setRefreshTick((t) => t + 1), autoRefreshMs);
     return () => clearInterval(id);
   }, [autoRefreshMs]);
+
+  const handlePlantChange = (nextPlant) => {
+    setSelectedPlant(nextPlant);
+    if (nextPlant !== 'ALL') {
+      const validLines = filterMeta.plantLinesMap[nextPlant] || [];
+      if (selectedLine !== 'ALL' && !validLines.includes(selectedLine)) {
+        setSelectedLine('ALL');
+      }
+    }
+  };
+
+  const handleLineChange = (nextLine) => {
+    setSelectedLine(nextLine);
+    if (nextLine !== 'ALL' && selectedPlant === 'ALL') {
+      const ownerPlant = Object.entries(filterMeta.plantLinesMap).find(([, lines]) =>
+        lines.includes(nextLine)
+      )?.[0];
+      if (ownerPlant) {
+        setSelectedPlant(ownerPlant);
+      }
+    }
+  };
+
+  const visibleLines =
+    selectedPlant !== 'ALL'
+      ? filterMeta.plantLinesMap[selectedPlant] || []
+      : filterMeta.lines;
 
   const currentMatch = ROUTE_TITLES.find((r) =>
     r.prefix === '/' ? location.pathname === '/' : location.pathname.startsWith(r.prefix)
@@ -70,12 +103,12 @@ export default function App() {
     <AppLayout
       pageTitle={pageTitle}
       plants={filterMeta.plants}
-      lines={filterMeta.lines}
+      lines={visibleLines}
       selectedPlant={selectedPlant}
       selectedLine={selectedLine}
       dateRange={dateRange}
-      onPlantChange={setSelectedPlant}
-      onLineChange={setSelectedLine}
+      onPlantChange={handlePlantChange}
+      onLineChange={handleLineChange}
       onDateRangeChange={setDateRange}
       activeAlertCount={filterMeta.activeAlerts}
       onRefresh={triggerManualRefresh}
@@ -87,22 +120,48 @@ export default function App() {
             <Dashboard
               selectedPlant={selectedPlant}
               selectedLine={selectedLine}
+              dateRange={dateRange}
               refreshTick={refreshTick}
             />
           }
         />
         <Route
           path="/production"
-          element={<ProductionMonitoring selectedLine={selectedLine} refreshTick={refreshTick} />}
+          element={
+            <ProductionMonitoring
+              selectedPlant={selectedPlant}
+              selectedLine={selectedLine}
+              dateRange={dateRange}
+              refreshTick={refreshTick}
+            />
+          }
         />
         <Route path="/machines" element={<MachineHealth refreshTick={refreshTick} />} />
         <Route path="/machines/:machineId" element={<MachineHealth refreshTick={refreshTick} />} />
         <Route
           path="/alerts"
-          element={<Alerts refreshTick={refreshTick} onAlertsChanged={triggerManualRefresh} />}
+          element={
+            <Alerts
+              selectedPlant={selectedPlant}
+              selectedLine={selectedLine}
+              plantLinesMap={filterMeta.plantLinesMap}
+              refreshTick={refreshTick}
+              onAlertsChanged={triggerManualRefresh}
+            />
+          }
         />
         <Route path="/root-cause" element={<RootCauseAnalysis refreshTick={refreshTick} />} />
-        <Route path="/business-impact" element={<BusinessImpact refreshTick={refreshTick} />} />
+        <Route
+          path="/business-impact"
+          element={
+            <BusinessImpact
+              selectedPlant={selectedPlant}
+              selectedLine={selectedLine}
+              dateRange={dateRange}
+              refreshTick={refreshTick}
+            />
+          }
+        />
         <Route path="/recommendations" element={<Recommendations refreshTick={refreshTick} />} />
         <Route path="/simulator" element={<ScenarioSimulator />} />
         <Route path="/data-management" element={<DataManagement refreshTick={refreshTick} />} />
@@ -117,6 +176,7 @@ export default function App() {
               onResetFilters={() => {
                 setSelectedPlant('ALL');
                 setSelectedLine('ALL');
+                setDateRange('12m');
               }}
             />
           }

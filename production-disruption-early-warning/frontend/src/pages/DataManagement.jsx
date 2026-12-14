@@ -27,6 +27,7 @@ export default function DataManagement({ refreshTick }) {
   const [selectedFile, setSelectedFile] = useState(null);
   const [datasetName, setDatasetName] = useState('');
   const [isSynthetic, setIsSynthetic] = useState(true);
+  const [showDataAdvisor, setShowDataAdvisor] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState(null);
   const [uploadSuccess, setUploadSuccess] = useState(null);
@@ -207,15 +208,26 @@ export default function DataManagement({ refreshTick }) {
               className="w-full bg-[#17212B] border border-[#354452] rounded px-3 py-1.5 text-[#F1F5F9]"
             />
 
-            <label className="inline-flex items-center gap-2 text-[#A8B4C0] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isSynthetic}
-                onChange={(e) => setIsSynthetic(e.target.checked)}
-                className="accent-[#5B91C9]"
-              />
-              Mark uploaded records as synthetic / test data
-            </label>
+            <div className="space-y-1.5">
+              <label className="flex items-center gap-2 text-[#A8B4C0] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isSynthetic}
+                  onChange={(e) => setIsSynthetic(e.target.checked)}
+                  className="accent-[#5B91C9]"
+                />
+                Mark uploaded records as synthetic / test data
+              </label>
+              <label className="flex items-center gap-2 text-[#F1F5F9] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={showDataAdvisor}
+                  onChange={(e) => setShowDataAdvisor(e.target.checked)}
+                  className="accent-[#5B91C9]"
+                />
+                Analyze data changes needed &amp; generate recommendations
+              </label>
+            </div>
 
             {uploadError && (
               <div className="bg-[#C65353]/15 border border-[#C65353]/50 text-[#E58A8A] px-3 py-2 rounded">
@@ -287,6 +299,89 @@ export default function DataManagement({ refreshTick }) {
               </table>
             </div>
           </div>
+
+          {showDataAdvisor && (
+            <div className="mt-4 pt-4 border-t border-[#354452] grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+              <div className="bg-[#17212B] border border-[#354452] rounded p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-[#F1F5F9]">
+                    Data Changes Needed &amp; Quality Recommendations
+                  </span>
+                  <span className="font-mono text-[11px] text-[#5B91C9]">
+                    {(activeUploadAnalysis.data_changes_needed || []).length} item(s)
+                  </span>
+                </div>
+
+                <div className="space-y-2 max-h-60 overflow-y-auto">
+                  {(activeUploadAnalysis.data_changes_needed || []).map((chg, idx) => (
+                    <div key={idx} className="border border-[#354452] bg-[#253442]/60 rounded p-2.5 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-[#5B91C9] font-medium">{chg.column}</span>
+                        <StatusBadge value={chg.severity} />
+                      </div>
+                      <div className="text-[#F1F5F9]">{chg.issue}</div>
+                      <div className="text-[#22A06B]">Change Needed: {chg.recommended_change}</div>
+                    </div>
+                  ))}
+                </div>
+
+                {(activeUploadAnalysis.data_cleaning_summary || []).length > 0 && (
+                  <div className="pt-2 border-t border-[#354452] space-y-1">
+                    <div className="text-[11px] font-semibold uppercase text-[#A8B4C0]">
+                      Auto-Preprocessing Applied
+                    </div>
+                    {activeUploadAnalysis.data_cleaning_summary.map((item, idx) => (
+                      <div key={idx} className="text-[#A8B4C0]">
+                        • {item}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="bg-[#17212B] border border-[#354452] rounded p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-[#F1F5F9]">
+                    Operational Preventive Recommendations (From Uploaded Data)
+                  </span>
+                  <span className="font-mono text-[11px] text-[#D99A32]">
+                    {(activeUploadAnalysis.recommendations || []).length} action(s)
+                  </span>
+                </div>
+
+                <div className="space-y-2 max-h-60 overflow-y-auto">
+                  {(activeUploadAnalysis.recommendations || []).map((rec) => (
+                    <div key={rec.action_id} className="border border-[#354452] bg-[#253442]/60 rounded p-2.5 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-[#F1F5F9]">{rec.title}</span>
+                        <StatusBadge value={rec.priority} />
+                      </div>
+                      <div className="text-[#A8B4C0]">{rec.description}</div>
+                      <div className="text-[11px] text-[#22A06B]">
+                        {rec.responsible_team} • {rec.recommended_deadline}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="pt-2 border-t border-[#354452]">
+                  <div className="text-[11px] font-semibold uppercase text-[#A8B4C0] mb-1.5">
+                    Auto-Mapped Canonical Columns
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {Object.entries(activeUploadAnalysis.canonical_mapping || {}).map(([canon, orig]) => (
+                      <span
+                        key={canon}
+                        className="px-2 py-0.5 rounded bg-[#253442] border border-[#354452] font-mono text-[11px] text-[#A8B4C0]"
+                      >
+                        <strong className="text-[#5B91C9]">{canon}</strong> ← {orig}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </Panel>
       )}
 

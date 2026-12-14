@@ -24,10 +24,10 @@ http.interceptors.response.use(
 export const api = {
   getHealth: () => http.get('/health'),
   getDashboardOverview: (params = {}) => http.get('/dashboard/overview', { params }),
-  getBusinessImpact: () => http.get('/dashboard/business-impact'),
+  getBusinessImpact: (params = {}) => http.get('/dashboard/business-impact', { params }),
   getMachines: (params = { limit: 100 }) => http.get('/machines', { params }),
   getMachineDetail: (machineId) => http.get(`/machines/${encodeURIComponent(machineId)}`),
-  getProductionOverview: () => http.get('/production/overview'),
+  getProductionOverview: (params = {}) => http.get('/production/overview', { params }),
   getPredictions: () => http.get('/predictions'),
   analyzePrediction: (payload) => http.post('/predictions/analyze', payload),
   getModelEvaluation: () => http.get('/models/evaluation'),

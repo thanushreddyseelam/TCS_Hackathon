@@ -34,7 +34,7 @@ import { formatNumber, formatTimestamp } from '../utils/formatters';
 
 const RISK_BAR_COLORS = ['#22A06B', '#D99A32', '#D99A32', '#C65353'];
 
-export default function Dashboard({ selectedPlant, selectedLine, refreshTick }) {
+export default function Dashboard({ selectedPlant, selectedLine, dateRange, refreshTick }) {
   const navigate = useNavigate();
 
   const { data: overview, loading, error, reload } = useApiData(
@@ -42,8 +42,9 @@ export default function Dashboard({ selectedPlant, selectedLine, refreshTick }) 
       api.getDashboardOverview({
         plant_id: selectedPlant !== 'ALL' ? selectedPlant : undefined,
         line_id: selectedLine !== 'ALL' ? selectedLine : undefined,
+        date_range: dateRange,
       }),
-    [selectedPlant, selectedLine, refreshTick]
+    [selectedPlant, selectedLine, dateRange, refreshTick]
   );
 
   const { data: alertsData } = useApiData(() => api.getAlerts({ status: 'ACTIVE' }), [refreshTick]);

@@ -7,7 +7,13 @@ import { useApiData } from '../hooks/useApiData';
 import { api } from '../services/api';
 import { formatCurrency, formatTimestamp } from '../utils/formatters';
 
-export default function Alerts({ refreshTick, onAlertsChanged }) {
+export default function Alerts({
+  selectedPlant = 'ALL',
+  selectedLine = 'ALL',
+  plantLinesMap = {},
+  refreshTick,
+  onAlertsChanged,
+}) {
   const [severityFilter, setSeverityFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [search, setSearch] = useState('');
@@ -20,7 +26,13 @@ export default function Alerts({ refreshTick, onAlertsChanged }) {
   );
 
   const alerts = useMemo(() => {
-    const raw = data?.alerts || [];
+    let raw = data?.alerts || [];
+    if (selectedLine && selectedLine !== 'ALL') {
+      raw = raw.filter((a) => !a.production_line_id || a.production_line_id === selectedLine);
+    } else if (selectedPlant && selectedPlant !== 'ALL') {
+      const validLines = new Set(plantLinesMap[selectedPlant] || []);
+      raw = raw.filter((a) => !a.production_line_id || validLines.has(a.production_line_id));
+    }
     const q = search.trim().toLowerCase();
     if (!q) return raw;
     return raw.filter(
@@ -30,7 +42,7 @@ export default function Alerts({ refreshTick, onAlertsChanged }) {
         a.disruption_type.toLowerCase().includes(q) ||
         a.root_cause_summary.toLowerCase().includes(q)
     );
-  }, [data, search]);
+  }, [data, search, selectedPlant, selectedLine, plantLinesMap]);
 
   const activeSelection = selectedAlert
     ? alerts.find((a) => a.id === selectedAlert.id) || alerts[0]

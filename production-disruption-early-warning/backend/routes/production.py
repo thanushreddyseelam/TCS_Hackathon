@@ -2,17 +2,24 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 
+from backend.routes.dashboard import filter_mfg_scope
 from backend.services.data_loader import get_datastore
 
 router = APIRouter(prefix="/api/production", tags=["Production"])
 
 
 @router.get("/overview")
-def get_production_overview():
+def get_production_overview(
+    plant_id: str | None = Query(None),
+    line_id: str | None = Query(None),
+    date_range: str | None = Query("12m"),
+):
     ds = get_datastore()
-    mfg = ds.mfg_ops
+    mfg = filter_mfg_scope(ds.mfg_ops, plant_id=plant_id, line_id=line_id, date_range=date_range)
+    if mfg.empty:
+        mfg = ds.mfg_ops
 
     planned_total = int(mfg["planned_production_quantity"].sum())
     actual_total = int(mfg["actual_production_quantity"].sum())
@@ -35,6 +42,7 @@ def get_production_overview():
             rework_units=("rework_units", "sum"),
             defect_rate_ppm=("defect_rate_ppm", "mean"),
             disruption_events=("disruption_target", "sum"),
+            last_shift_date=("shift_date", "max"),
         )
         .reset_index()
         .sort_values("oee_mean")
@@ -58,6 +66,7 @@ def get_production_overview():
             "rework_units": int(r["rework_units"]),
             "defect_rate_ppm": round(float(r["defect_rate_ppm"]), 0),
             "disruption_events": int(r["disruption_events"]),
+            "last_shift_date": str(r["last_shift_date"])[:10],
         }
         for _, r in line_perf.iterrows()
     ]

@@ -80,6 +80,169 @@ def _safe_float(val: Any, default: float) -> float:
         return default
 
 
+def build_data_change_recommendations(
+    df_raw: pd.DataFrame,
+    df_clean: pd.DataFrame,
+    inspection: dict[str, Any],
+    col_map: dict[str, str],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    """Inspect uploaded CSV and return actionable data changes needed + auto-cleaning actions performed."""
+    changes: list[dict[str, Any]] = []
+    auto_applied: list[str] = []
+
+    dups = int(inspection.get("duplicate_rows", 0))
+    if dups > 0:
+        changes.append(
+            {
+                "severity": "REQUIRED",
+                "column": "<entire row>",
+                "issue": f"{dups} exact duplicate row(s) detected in uploaded CSV.",
+                "recommended_change": "Deduplicate source export before ingestion (auto-removed in cleaned output).",
+            }
+        )
+        auto_applied.append(f"Removed {dups} duplicate row(s) cleanly.")
+
+    for prof in inspection.get("column_profiles", []):
+        col = prof["name"]
+        miss_cnt = int(prof.get("missing_count", 0))
+        miss_pct = float(prof.get("missing_pct", 0.0))
+        out_cnt = int(prof.get("iqr_outliers", 0))
+        inv_ts = int(prof.get("invalid_timestamps", 0))
+        uniq = int(prof.get("unique_count", 0))
+
+        if miss_cnt > 0:
+            changes.append(
+                {
+                    "severity": "REQUIRED" if miss_pct >= 15.0 else "RECOMMENDED",
+                    "column": col,
+                    "issue": f"{miss_cnt} missing value(s) ({miss_pct}% of rows).",
+                    "recommended_change": (
+                        f"Add a '{col}_missing' indicator and impute by group median rather than filling with 0."
+                        if miss_pct >= 15.0
+                        else f"Impute '{col}' using forward-fill (time-series) or group median."
+                    ),
+                }
+            )
+        if inv_ts > 0:
+            changes.append(
+                {
+                    "severity": "REQUIRED",
+                    "column": col,
+                    "issue": f"{inv_ts} unparseable or invalid timestamp value(s).",
+                    "recommended_change": f"Standardize '{col}' to ISO-8601 format (YYYY-MM-DDTHH:MM:SS).",
+                }
+            )
+        if out_cnt > 0:
+            changes.append(
+                {
+                    "severity": "RECOMMENDED",
+                    "column": col,
+                    "issue": f"{out_cnt} statistical IQR outlier(s) detected (range {prof.get('min')} to {prof.get('max')}).",
+                    "recommended_change": f"Verify sensor calibration for extreme '{col}' spikes; preserve raw values with an outlier flag.",
+                }
+            )
+        if uniq <= 1 and len(df_raw) > 3:
+            changes.append(
+                {
+                    "severity": "INFO",
+                    "column": col,
+                    "issue": f"Constant / zero-variance column ({uniq} unique value).",
+                    "recommended_change": f"Drop '{col}' from ML feature sets or verify sensor/export filter.",
+                }
+            )
+
+    if "entity_id" not in col_map:
+        changes.append(
+            {
+                "severity": "REQUIRED",
+                "column": "machine_id / line_id",
+                "issue": "No machine, line, or asset identifier column was detected.",
+                "recommended_change": "Include a 'machine_id' or 'production_line_id' column for asset-level tracking.",
+            }
+        )
+    if "timestamp" not in col_map:
+        changes.append(
+            {
+                "severity": "RECOMMENDED",
+                "column": "datetime / timestamp",
+                "issue": "No timestamp column detected; chronological ordering & lead-time tracking limited.",
+                "recommended_change": "Add an ISO-8601 'datetime' or 'timestamp' column.",
+            }
+        )
+    else:
+        ts_col = col_map["timestamp"]
+        parsed_raw = pd.to_datetime(df_raw[ts_col], errors="coerce").dropna()
+        if not parsed_raw.is_monotonic_increasing and len(parsed_raw) > 1:
+            changes.append(
+                {
+                    "severity": "RECOMMENDED",
+                    "column": ts_col,
+                    "issue": "Records are not chronologically sorted in the raw file.",
+                    "recommended_change": f"Sort '{ts_col}' ascending before rolling-window feature extraction (auto-sorted during upload).",
+                }
+            )
+            auto_applied.append(f"Sorted records chronologically by '{ts_col}'.")
+
+    # Unit checks (e.g., Celsius vs Kelvin, OEE 0-100 vs 0-1)
+    if "process_temperature_k" in col_map:
+        tcol = col_map["process_temperature_k"]
+        tvals = pd.to_numeric(df_clean[tcol], errors="coerce").dropna()
+        if not tvals.empty and float(tvals.median()) < 150.0:
+            changes.append(
+                {
+                    "severity": "INFO",
+                    "column": tcol,
+                    "issue": f"Values appear to be in Celsius (median {tvals.median():.1f}°C) rather than Kelvin.",
+                    "recommended_change": "Convert °C to Kelvin (+273.15) to match AI4I thermodynamic features (auto-converted for scoring).",
+                }
+            )
+            auto_applied.append(f"Auto-converted '{tcol}' from Celsius to Kelvin (+273.15) for ML scoring.")
+
+    if "oee_overall" in col_map:
+        ocol = col_map["oee_overall"]
+        ovals = pd.to_numeric(df_clean[ocol], errors="coerce").dropna()
+        if not ovals.empty and float(ovals.max()) > 1.5:
+            changes.append(
+                {
+                    "severity": "INFO",
+                    "column": ocol,
+                    "issue": f"OEE appears to be scaled 0–100% (max {ovals.max():.1f}) instead of 0–1 ratio.",
+                    "recommended_change": "Normalize OEE to [0, 1] ratio for canonical integration (auto-normalized during scoring).",
+                }
+            )
+            auto_applied.append(f"Normalized '{ocol}' from percentage to [0, 1] ratio.")
+
+    missing_ml_hints = []
+    if not all(k in col_map for k in ["volt", "rotate", "pressure", "vibration"]):
+        missing_ml_hints.append("volt, rotate, pressure, vibration (Microsoft PdM telemetry model)")
+    if not all(k in col_map for k in ["material_available_pct", "available_workforce", "planned_workforce"]):
+        missing_ml_hints.append("material_available_pct, available_workforce, planned_workforce (Supply & Shift risk)")
+    if missing_ml_hints:
+        changes.append(
+            {
+                "severity": "INFO",
+                "column": "Optional Enrichment",
+                "issue": "Some canonical KPI/sensor fields are absent from this CSV.",
+                "recommended_change": "To unlock full multi-model coverage, consider adding: " + "; ".join(missing_ml_hints),
+            }
+        )
+
+    if not changes:
+        changes.append(
+            {
+                "severity": "INFO",
+                "column": "<all columns>",
+                "issue": "Schema, timestamps, missingness, and value ranges passed all checks.",
+                "recommended_change": "No structural changes required; dataset is ready for monitoring.",
+            }
+        )
+
+    if not auto_applied:
+        auto_applied.append("Validated CSV encoding, delimiter, types, and preserved raw records.")
+
+    return changes, auto_applied
+
+
 def analyze_uploaded_csv(
     file_path: Path,
     dataset_name: str,
@@ -291,6 +454,13 @@ def analyze_uploaded_csv(
             pt[nc] = round(float(val), 2) if pd.notna(val) else 0.0
         chart_series.append(pt)
 
+    data_changes_needed, data_cleaning_summary = build_data_change_recommendations(
+        df_raw=df,
+        df_clean=df_clean,
+        inspection=inspection,
+        col_map=col_map,
+    )
+
     result = {
         "dataset_id": dataset_id,
         "dataset_name": dataset_name,
@@ -308,6 +478,8 @@ def analyze_uploaded_csv(
             "column_profiles": inspection["column_profiles"],
         },
         "canonical_mapping": col_map,
+        "data_changes_needed": data_changes_needed,
+        "data_cleaning_summary": data_cleaning_summary,
         "summary": {
             "rows_analyzed": len(scored_rows),
             "average_risk_score": overall_risk,

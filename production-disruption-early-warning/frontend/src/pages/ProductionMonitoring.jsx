@@ -10,7 +10,7 @@ import { formatNumber, formatTimestamp, getMachineOperationalStatus } from '../u
 
 const PAGE_SIZE = 12;
 
-export default function ProductionMonitoring({ selectedLine, refreshTick }) {
+export default function ProductionMonitoring({ selectedPlant, selectedLine, dateRange, refreshTick }) {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [lineFilter, setLineFilter] = useState(selectedLine !== 'ALL' ? selectedLine : 'ALL');
@@ -19,13 +19,23 @@ export default function ProductionMonitoring({ selectedLine, refreshTick }) {
   const [sortDir, setSortDir] = useState('desc');
   const [page, setPage] = useState(1);
 
+  React.useEffect(() => {
+    setLineFilter(selectedLine !== 'ALL' ? selectedLine : 'ALL');
+    setPage(1);
+  }, [selectedLine, selectedPlant]);
+
   const { data: machinesData, loading: mLoading, error: mError, reload } = useApiData(
     () => api.getMachines({ limit: 100 }),
     [refreshTick]
   );
   const { data: prodData, loading: pLoading } = useApiData(
-    () => api.getProductionOverview(),
-    [refreshTick]
+    () =>
+      api.getProductionOverview({
+        plant_id: selectedPlant !== 'ALL' ? selectedPlant : undefined,
+        line_id: selectedLine !== 'ALL' ? selectedLine : undefined,
+        date_range: dateRange,
+      }),
+    [selectedPlant, selectedLine, dateRange, refreshTick]
   );
   const { data: predData } = useApiData(() => api.getPredictions(), [refreshTick]);
 

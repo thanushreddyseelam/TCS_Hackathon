@@ -1,4 +1,4 @@
-"""Executive Overview and Business Impact endpoints."""
+"""Executive Overview and Business Impact endpoints with Plant, Line, and Date Range filtering."""
 
 from __future__ import annotations
 
@@ -15,43 +15,89 @@ from backend.services.risk_service import score_operational_risk
 router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"])
 
 
+def filter_mfg_scope(
+    mfg_df: pd.DataFrame,
+    plant_id: str | None = None,
+    line_id: str | None = None,
+    date_range: str | None = None,
+) -> pd.DataFrame:
+    df = mfg_df.copy()
+    if plant_id and plant_id != "ALL":
+        df = df[df["plant_id"] == plant_id]
+    if line_id and line_id != "ALL":
+        df = df[df["line_id"] == line_id]
+    if df.empty:
+        return df
+
+    df["shift_date"] = pd.to_datetime(df["shift_date"])
+    if date_range and date_range != "all":
+        max_dt = df["shift_date"].max()
+        days_map = {"24h": 2, "7d": 14, "30d": 60, "12m": 365}
+        days = days_map.get(date_range)
+        if days is not None:
+            cutoff = max_dt - pd.Timedelta(days=days)
+            sliced = df[df["shift_date"] >= cutoff]
+            if not sliced.empty:
+                df = sliced
+    return df
+
+
 @router.get("/overview")
 def get_dashboard_overview(
     plant_id: str | None = Query(None),
     line_id: str | None = Query(None),
+    date_range: str | None = Query("12m"),
     db: Session = Depends(get_db),
 ):
     seed_initial_alerts_if_empty(db)
     ds = get_datastore()
+
+    # Build strict plant -> lines mapping
+    full_mfg = ds.mfg_ops
+    all_plants = sorted(full_mfg["plant_id"].unique().tolist())
+    all_lines = sorted(full_mfg["line_id"].unique().tolist())
+    plant_lines_map = {
+        p: sorted(full_mfg[full_mfg["plant_id"] == p]["line_id"].unique().tolist())
+        for p in all_plants
+    }
+
+    # If user passed mismatched plant_id & line_id, respect plant_id and drop invalid line_id
+    effective_line = line_id
+    if plant_id and plant_id != "ALL" and line_id and line_id != "ALL":
+        if line_id not in plant_lines_map.get(plant_id, []):
+            effective_line = "ALL"
+
+    mfg = filter_mfg_scope(full_mfg, plant_id=plant_id, line_id=effective_line, date_range=date_range)
+    if mfg.empty:
+        mfg = full_mfg
 
     # Machine health & risk across 100 Microsoft PdM machines
     scored_machines = predict_machine_telemetry_batch(ds.ms_latest_features)
     machines_at_risk = int(((scored_machines["failure_probability"] >= 0.35) | (scored_machines["is_anomaly"])).sum())
     avg_machine_health = float(scored_machines["machine_health_index"].mean())
 
-    # Production efficiency, OEE, downtime, quality across MFG-005 lines (filterable by plant/line)
-    mfg = ds.mfg_ops.copy()
-    all_plants = sorted(mfg["plant_id"].unique().tolist())
-    all_lines = sorted(mfg["line_id"].unique().tolist())
-
-    if plant_id and plant_id != "ALL":
-        mfg = mfg[mfg["plant_id"] == plant_id]
-    if line_id and line_id != "ALL":
-        mfg = mfg[mfg["line_id"] == line_id]
-    if mfg.empty:
-        mfg = ds.mfg_ops
-
     recent_mfg = mfg.sort_values("shift_date").tail(360)
     avg_oee = float(recent_mfg["oee_overall"].mean())
     total_planned = int(recent_mfg["planned_production_quantity"].sum())
     total_actual = int(recent_mfg["actual_production_quantity"].sum())
     prod_efficiency = round((total_actual / max(1, total_planned)) * 100.0, 2)
-    total_downtime_hours = round(float(recent_mfg["downtime_unplanned_minutes"].sum() + recent_mfg["downtime_planned_minutes"].sum()) / 60.0, 1)
+    total_downtime_hours = round(
+        float(recent_mfg["downtime_unplanned_minutes"].sum() + recent_mfg["downtime_planned_minutes"].sum()) / 60.0,
+        1,
+    )
     avg_defect_ppm = round(float(recent_mfg["defect_rate_ppm"].mean()), 1)
 
     active_alerts = db.query(AlertRecord).filter(AlertRecord.status == "ACTIVE").all()
-    critical_alerts = sum(1 for a in active_alerts if a.severity == "CRITICAL")
-    high_alerts = sum(1 for a in active_alerts if a.severity == "HIGH")
+    if effective_line and effective_line != "ALL":
+        scoped_alerts = [a for a in active_alerts if a.production_line_id in (None, effective_line)]
+    elif plant_id and plant_id != "ALL":
+        valid_lines = set(plant_lines_map.get(plant_id, []))
+        scoped_alerts = [a for a in active_alerts if a.production_line_id is None or a.production_line_id in valid_lines]
+    else:
+        scoped_alerts = active_alerts
+
+    critical_alerts = sum(1 for a in scoped_alerts if a.severity == "CRITICAL")
+    high_alerts = sum(1 for a in scoped_alerts if a.severity == "HIGH")
 
     mat_short_ratio = float(
         ds.inventory["available_quantity"].sum() / max(1.0, ds.inventory["required_quantity"].sum())
@@ -70,11 +116,14 @@ def get_dashboard_overview(
         workforce_availability_ratio=min(1.0, wf_ratio),
     )
 
-    # Monthly production, quality & disruption trend from MFG-005
     mfg_trend = mfg.copy()
-    mfg_trend["month_key"] = pd.to_datetime(mfg_trend["shift_date"]).dt.to_period("M").astype(str)
+    mfg_trend["period_key"] = (
+        pd.to_datetime(mfg_trend["shift_date"]).dt.strftime("%Y-%m-%d")
+        if date_range in {"24h", "7d", "30d"}
+        else pd.to_datetime(mfg_trend["shift_date"]).dt.to_period("M").astype(str)
+    )
     trend_df = (
-        mfg_trend.groupby("month_key")
+        mfg_trend.groupby("period_key")
         .agg(
             planned_units=("planned_production_quantity", "sum"),
             actual_units=("actual_production_quantity", "sum"),
@@ -89,7 +138,7 @@ def get_dashboard_overview(
     )
     production_trends = [
         {
-            "period": r["month_key"],
+            "period": r["period_key"],
             "planned_units": int(r["planned_units"]),
             "actual_units": int(r["actual_units"]),
             "oee_pct": round(float(r["avg_oee"]) * 100.0, 1),
@@ -101,7 +150,6 @@ def get_dashboard_overview(
         for _, r in trend_df.iterrows()
     ]
 
-    # Machine health trends by model & age group
     health_by_model = (
         scored_machines.groupby("model")
         .agg(
@@ -121,7 +169,6 @@ def get_dashboard_overview(
         for _, r in health_by_model.iterrows()
     ]
 
-    # Downtime by line / machine (top 8 from filtered MFG-005 + PdM failure counts)
     dt_by_line = (
         mfg.groupby("line_id")
         .agg(
@@ -134,7 +181,6 @@ def get_dashboard_overview(
     )
     downtime_by_line = dt_by_line.to_dict(orient="records")
 
-    # Risk distribution across machines
     probs = scored_machines["failure_probability"]
     risk_distribution = [
         {"level": "LOW (0-29)", "count": int((probs < 0.25).sum())},
@@ -153,13 +199,22 @@ def get_dashboard_overview(
     ]
 
     return {
-        "filters": {"plants": all_plants, "lines": all_lines},
+        "filters": {
+            "plants": all_plants,
+            "lines": all_lines,
+            "plant_lines_map": plant_lines_map,
+            "applied": {
+                "plant_id": plant_id or "ALL",
+                "line_id": effective_line or "ALL",
+                "date_range": date_range or "12m",
+            },
+        },
         "kpis": {
-            "total_production_lines": int(ds.oee_summary["line_id"].nunique()),
+            "total_production_lines": int(mfg["line_id"].nunique()),
             "active_machines": int(len(scored_machines)),
             "machines_at_risk": machines_at_risk,
             "predicted_disruptions": int(recent_mfg["disruption_target"].sum()),
-            "active_disruption_alerts": len(active_alerts),
+            "active_disruption_alerts": len(scoped_alerts),
             "critical_alerts": critical_alerts,
             "high_alerts": high_alerts,
             "production_efficiency_pct": prod_efficiency,
@@ -185,15 +240,34 @@ def get_dashboard_overview(
 
 
 @router.get("/business-impact")
-def get_business_impact_overview(db: Session = Depends(get_db)):
+def get_business_impact_overview(
+    plant_id: str | None = Query(None),
+    line_id: str | None = Query(None),
+    date_range: str | None = Query("12m"),
+    db: Session = Depends(get_db),
+):
     seed_initial_alerts_if_empty(db)
     ds = get_datastore()
-    mfg = ds.mfg_ops
+    mfg = filter_mfg_scope(ds.mfg_ops, plant_id=plant_id, line_id=line_id, date_range=date_range)
+    if mfg.empty:
+        mfg = ds.mfg_ops
+
     alerts = db.query(AlertRecord).filter(AlertRecord.status != "RESOLVED").all()
+    if line_id and line_id != "ALL":
+        alerts = [a for a in alerts if a.production_line_id in (None, line_id)]
+    elif plant_id and plant_id != "ALL":
+        valid_lines = set(ds.mfg_ops[ds.mfg_ops["plant_id"] == plant_id]["line_id"].unique())
+        alerts = [a for a in alerts if a.production_line_id is None or a.production_line_id in valid_lines]
 
     total_alert_impact_usd = round(sum(float(a.estimated_financial_impact_usd) for a in alerts), 2)
     total_alert_dt_hours = round(sum(float(a.estimated_downtime_hours) for a in alerts), 1)
-    at_risk_orders = ds.orders[ds.orders["completion_status"] == "AT_RISK"]
+
+    orders = ds.orders
+    if plant_id and plant_id != "ALL":
+        orders = orders[orders["plant_id"] == plant_id]
+    if line_id and line_id != "ALL":
+        orders = orders[orders["production_line_id"] == line_id]
+    at_risk_orders = orders[orders["completion_status"] == "AT_RISK"]
     delayed_orders_value = round(
         float(((at_risk_orders["planned_quantity"] - at_risk_orders["actual_quantity"]).clip(lower=0) * at_risk_orders["unit_revenue_usd"]).sum()),
         2,
@@ -222,7 +296,7 @@ def get_business_impact_overview(db: Session = Depends(get_db)):
     return {
         "is_estimate": True,
         "assumptions": {
-            "source_scope": "Recent 360 MFG-005 shifts + Active ML Disruption Alerts + Synthetic Orders",
+            "source_scope": f"Plant={plant_id or 'ALL'}, Line={line_id or 'ALL'}, Window={date_range or '12m'}",
             "note": "Financial figures combine MFG-005 shift cost fields with transparent Business Impact Engine estimates.",
         },
         "summary": {

@@ -26,6 +26,8 @@ def test_custom_dataset_upload_list_get_delete():
         assert "volt" in body["canonical_mapping"]
         assert body["summary"]["peak_risk_score"] > 30.0
         assert len(body["recommendations"]) >= 1
+        assert len(body["data_changes_needed"]) >= 1
+        assert len(body["data_cleaning_summary"]) >= 1
 
         lst = c.get("/api/datasets")
         assert lst.status_code == 200

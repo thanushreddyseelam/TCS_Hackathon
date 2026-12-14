@@ -19,8 +19,16 @@ import { useApiData } from '../hooks/useApiData';
 import { api } from '../services/api';
 import { formatCurrency, formatNumber } from '../utils/formatters';
 
-export default function BusinessImpact({ refreshTick }) {
-  const { data, loading, error, reload } = useApiData(() => api.getBusinessImpact(), [refreshTick]);
+export default function BusinessImpact({ selectedPlant, selectedLine, dateRange, refreshTick }) {
+  const { data, loading, error, reload } = useApiData(
+    () =>
+      api.getBusinessImpact({
+        plant_id: selectedPlant !== 'ALL' ? selectedPlant : undefined,
+        line_id: selectedLine !== 'ALL' ? selectedLine : undefined,
+        date_range: dateRange,
+      }),
+    [selectedPlant, selectedLine, dateRange, refreshTick]
+  );
 
   if (loading && !data) return <LoadingState message="Calculating financial & operational impact estimates..." />;
   if (error) return <ErrorState message={error} onRetry={reload} />;
