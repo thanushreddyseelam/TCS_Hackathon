@@ -22,6 +22,7 @@ def test_dashboard_and_operational_endpoints():
     with TestClient(app) as c:
         for path in [
             "/api/dashboard/overview",
+            "/api/dashboard/business-impact",
             "/api/machines?limit=10",
             "/api/production/overview",
             "/api/predictions",
@@ -31,6 +32,7 @@ def test_dashboard_and_operational_endpoints():
             "/api/workforce",
             "/api/models/evaluation",
             "/api/simulation/scenarios",
+            "/api/datasets/catalog",
         ]:
             resp = c.get(path)
             assert resp.status_code == 200, f"Endpoint {path} failed: {resp.text}"

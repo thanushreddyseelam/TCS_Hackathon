@@ -1,9 +1,9 @@
-"""Executive Overview dashboard endpoints."""
+"""Executive Overview and Business Impact endpoints."""
 
 from __future__ import annotations
 
 import pandas as pd
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from backend.database import AlertRecord, get_db
@@ -16,7 +16,11 @@ router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"])
 
 
 @router.get("/overview")
-def get_dashboard_overview(db: Session = Depends(get_db)):
+def get_dashboard_overview(
+    plant_id: str | None = Query(None),
+    line_id: str | None = Query(None),
+    db: Session = Depends(get_db),
+):
     seed_initial_alerts_if_empty(db)
     ds = get_datastore()
 
@@ -25,13 +29,25 @@ def get_dashboard_overview(db: Session = Depends(get_db)):
     machines_at_risk = int(((scored_machines["failure_probability"] >= 0.35) | (scored_machines["is_anomaly"])).sum())
     avg_machine_health = float(scored_machines["machine_health_index"].mean())
 
-    # Production efficiency & OEE across 36 lines
-    mfg = ds.mfg_ops
-    recent_mfg = mfg.sort_values("shift_date").tail(360)  # Last ~10 shifts per line
+    # Production efficiency, OEE, downtime, quality across MFG-005 lines (filterable by plant/line)
+    mfg = ds.mfg_ops.copy()
+    all_plants = sorted(mfg["plant_id"].unique().tolist())
+    all_lines = sorted(mfg["line_id"].unique().tolist())
+
+    if plant_id and plant_id != "ALL":
+        mfg = mfg[mfg["plant_id"] == plant_id]
+    if line_id and line_id != "ALL":
+        mfg = mfg[mfg["line_id"] == line_id]
+    if mfg.empty:
+        mfg = ds.mfg_ops
+
+    recent_mfg = mfg.sort_values("shift_date").tail(360)
     avg_oee = float(recent_mfg["oee_overall"].mean())
     total_planned = int(recent_mfg["planned_production_quantity"].sum())
     total_actual = int(recent_mfg["actual_production_quantity"].sum())
     prod_efficiency = round((total_actual / max(1, total_planned)) * 100.0, 2)
+    total_downtime_hours = round(float(recent_mfg["downtime_unplanned_minutes"].sum() + recent_mfg["downtime_planned_minutes"].sum()) / 60.0, 1)
+    avg_defect_ppm = round(float(recent_mfg["defect_rate_ppm"].mean()), 1)
 
     active_alerts = db.query(AlertRecord).filter(AlertRecord.status == "ACTIVE").all()
     critical_alerts = sum(1 for a in active_alerts if a.severity == "CRITICAL")
@@ -49,12 +65,12 @@ def get_dashboard_overview(db: Session = Depends(get_db)):
         anomaly_score_norm=float(scored_machines["anomaly_score"].quantile(0.90)),
         machine_health_index=avg_machine_health,
         oee_overall=avg_oee,
-        defect_rate_ppm=float(recent_mfg["defect_rate_ppm"].mean()),
+        defect_rate_ppm=avg_defect_ppm,
         material_availability_ratio=min(1.0, mat_short_ratio),
         workforce_availability_ratio=min(1.0, wf_ratio),
     )
 
-    # Monthly production & disruption trend from MFG-005
+    # Monthly production, quality & disruption trend from MFG-005
     mfg_trend = mfg.copy()
     mfg_trend["month_key"] = pd.to_datetime(mfg_trend["shift_date"]).dt.to_period("M").astype(str)
     trend_df = (
@@ -65,6 +81,8 @@ def get_dashboard_overview(db: Session = Depends(get_db)):
             avg_oee=("oee_overall", "mean"),
             disruptions=("disruption_target", "sum"),
             downtime_hours=("downtime_unplanned_minutes", lambda s: float(s.sum()) / 60.0),
+            defect_rate_ppm=("defect_rate_ppm", "mean"),
+            first_pass_yield=("first_pass_yield_pct", "mean"),
         )
         .reset_index()
         .tail(12)
@@ -77,9 +95,44 @@ def get_dashboard_overview(db: Session = Depends(get_db)):
             "oee_pct": round(float(r["avg_oee"]) * 100.0, 1),
             "disruptions": int(r["disruptions"]),
             "downtime_hours": round(float(r["downtime_hours"]), 1),
+            "defect_rate_ppm": round(float(r["defect_rate_ppm"]), 0),
+            "first_pass_yield_pct": round(float(r["first_pass_yield"]), 2),
         }
         for _, r in trend_df.iterrows()
     ]
+
+    # Machine health trends by model & age group
+    health_by_model = (
+        scored_machines.groupby("model")
+        .agg(
+            avg_health=("machine_health_index", "mean"),
+            avg_failure_prob=("failure_probability", "mean"),
+            machine_count=("machine_id", "count"),
+        )
+        .reset_index()
+    )
+    machine_health_trends = [
+        {
+            "model": str(r["model"]),
+            "avg_health": round(float(r["avg_health"]), 1),
+            "avg_failure_prob_pct": round(float(r["avg_failure_prob"]) * 100.0, 1),
+            "machine_count": int(r["machine_count"]),
+        }
+        for _, r in health_by_model.iterrows()
+    ]
+
+    # Downtime by line / machine (top 8 from filtered MFG-005 + PdM failure counts)
+    dt_by_line = (
+        mfg.groupby("line_id")
+        .agg(
+            unplanned_hours=("downtime_unplanned_minutes", lambda s: round(float(s.sum()) / 60.0, 1)),
+            planned_hours=("downtime_planned_minutes", lambda s: round(float(s.sum()) / 60.0, 1)),
+        )
+        .reset_index()
+        .sort_values("unplanned_hours", ascending=False)
+        .head(8)
+    )
+    downtime_by_line = dt_by_line.to_dict(orient="records")
 
     # Risk distribution across machines
     probs = scored_machines["failure_probability"]
@@ -90,7 +143,6 @@ def get_dashboard_overview(db: Session = Depends(get_db)):
         {"level": "CRITICAL (80-100)", "count": int((probs >= 0.80).sum())},
     ]
 
-    # Downtime analysis from pareto
     downtime_analysis = [
         {
             "category": str(r["category"]).replace("_", " ").title(),
@@ -101,26 +153,96 @@ def get_dashboard_overview(db: Session = Depends(get_db)):
     ]
 
     return {
+        "filters": {"plants": all_plants, "lines": all_lines},
         "kpis": {
             "total_production_lines": int(ds.oee_summary["line_id"].nunique()),
             "active_machines": int(len(scored_machines)),
             "machines_at_risk": machines_at_risk,
+            "predicted_disruptions": int(recent_mfg["disruption_target"].sum()),
             "active_disruption_alerts": len(active_alerts),
             "critical_alerts": critical_alerts,
             "high_alerts": high_alerts,
             "production_efficiency_pct": prod_efficiency,
             "average_oee_pct": round(avg_oee * 100.0, 2),
             "average_machine_health": round(avg_machine_health, 1),
+            "total_downtime_hours": total_downtime_hours,
+            "defect_rate_ppm": avg_defect_ppm,
             "current_production_status": "ELEVATED_WATCH" if plant_risk["operational_risk_score"] >= 45 else "NOMINAL",
             "overall_plant_risk_score": plant_risk["operational_risk_score"],
             "overall_plant_risk_level": plant_risk["risk_level"],
         },
         "production_trends": production_trends,
+        "machine_health_trends": machine_health_trends,
+        "downtime_by_line": downtime_by_line,
         "risk_distribution": risk_distribution,
         "downtime_analysis": downtime_analysis,
         "data_provenance": {
-            "machines_source": "Microsoft PdM (real telemetry replay)",
+            "machines_source": "Microsoft PdM (telemetry replay)",
             "production_source": "MFG-005 (synthetic line performance)",
             "inventory_workforce_source": "Synthetic Operational Layer (is_synthetic=True)",
         },
+    }
+
+
+@router.get("/business-impact")
+def get_business_impact_overview(db: Session = Depends(get_db)):
+    seed_initial_alerts_if_empty(db)
+    ds = get_datastore()
+    mfg = ds.mfg_ops
+    alerts = db.query(AlertRecord).filter(AlertRecord.status != "RESOLVED").all()
+
+    total_alert_impact_usd = round(sum(float(a.estimated_financial_impact_usd) for a in alerts), 2)
+    total_alert_dt_hours = round(sum(float(a.estimated_downtime_hours) for a in alerts), 1)
+    at_risk_orders = ds.orders[ds.orders["completion_status"] == "AT_RISK"]
+    delayed_orders_value = round(
+        float(((at_risk_orders["planned_quantity"] - at_risk_orders["actual_quantity"]).clip(lower=0) * at_risk_orders["unit_revenue_usd"]).sum()),
+        2,
+    )
+
+    recent_mfg = mfg.sort_values("shift_date").tail(360)
+    potential_prod_loss_units = int((recent_mfg["planned_production_quantity"] - recent_mfg["actual_production_quantity"]).clip(lower=0).sum())
+    total_copq_usd = round(float(recent_mfg["cost_of_poor_quality_usd"].sum()), 2)
+    total_downtime_cost_usd = round(float(recent_mfg["total_downtime_cost_usd"].sum()), 2)
+    total_scrap_cost_usd = round(float(recent_mfg["scrap_cost_usd"].sum()), 2)
+    total_rework_cost_usd = round(float(recent_mfg["rework_cost_usd"].sum()), 2)
+
+    by_line = (
+        recent_mfg.groupby(["line_id", "plant_id", "product_family"])
+        .agg(
+            lost_units=("planned_production_quantity", lambda s: int((s - recent_mfg.loc[s.index, "actual_production_quantity"]).clip(lower=0).sum())),
+            downtime_hours=("downtime_unplanned_minutes", lambda s: round(float(s.sum()) / 60.0, 1)),
+            downtime_cost_usd=("total_downtime_cost_usd", lambda s: round(float(s.sum()), 2)),
+            copq_usd=("cost_of_poor_quality_usd", lambda s: round(float(s.sum()), 2)),
+        )
+        .reset_index()
+        .sort_values("downtime_cost_usd", ascending=False)
+        .head(12)
+    )
+
+    return {
+        "is_estimate": True,
+        "assumptions": {
+            "source_scope": "Recent 360 MFG-005 shifts + Active ML Disruption Alerts + Synthetic Orders",
+            "note": "Financial figures combine MFG-005 shift cost fields with transparent Business Impact Engine estimates.",
+        },
+        "summary": {
+            "potential_production_loss_units": potential_prod_loss_units,
+            "estimated_alert_downtime_hours": total_alert_dt_hours,
+            "active_alert_revenue_at_risk_usd": total_alert_impact_usd,
+            "delayed_orders_count": int(len(at_risk_orders)),
+            "delayed_orders_revenue_at_risk_usd": delayed_orders_value,
+            "quality_losses_copq_usd": total_copq_usd,
+            "downtime_cost_usd": total_downtime_cost_usd,
+            "scrap_cost_usd": total_scrap_cost_usd,
+            "rework_cost_usd": total_rework_cost_usd,
+            "affected_lines_count": int(len(by_line)),
+        },
+        "impact_breakdown": [
+            {"category": "Downtime Overhead & Loss", "amount_usd": total_downtime_cost_usd},
+            {"category": "Quality & COPQ Loss", "amount_usd": total_copq_usd},
+            {"category": "Active Alert Risk Exposure", "amount_usd": total_alert_impact_usd},
+            {"category": "Delayed Order Exposure", "amount_usd": delayed_orders_value},
+        ],
+        "affected_lines": by_line.to_dict(orient="records"),
+        "delayed_orders": at_risk_orders.head(15).to_dict(orient="records"),
     }

@@ -1,193 +1,128 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Activity,
-  AlertTriangle,
-  Boxes,
-  BrainCircuit,
-  Cpu,
-  Factory,
-  FlaskConical,
-  LayoutDashboard,
-  Lightbulb,
-  RefreshCw,
-  Sliders,
-  UploadCloud,
-} from 'lucide-react';
-import { api } from './api/client';
-import OverviewPage from './pages/OverviewPage';
-import MachinesPage from './pages/MachinesPage';
-import AlertsPage from './pages/AlertsPage';
-import RootCausePage from './pages/RootCausePage';
-import ProductionPage from './pages/ProductionPage';
-import MaterialWorkforcePage from './pages/MaterialWorkforcePage';
-import RecommendationsPage from './pages/RecommendationsPage';
-import SimulationPage from './pages/SimulationPage';
-import DemoDatasetPage from './pages/DemoDatasetPage';
-import AddDatasetPage from './pages/AddDatasetPage';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import AppLayout from './components/layout/AppLayout';
+import { api } from './services/api';
+import Alerts from './pages/Alerts';
+import BusinessImpact from './pages/BusinessImpact';
+import Dashboard from './pages/Dashboard';
+import DataManagement from './pages/DataManagement';
+import MachineHealth from './pages/MachineHealth';
+import ProductionMonitoring from './pages/ProductionMonitoring';
+import Recommendations from './pages/Recommendations';
+import RootCauseAnalysis from './pages/RootCauseAnalysis';
+import ScenarioSimulator from './pages/ScenarioSimulator';
+import Settings from './pages/Settings';
 
-const NAV_ITEMS = [
-  { id: 'overview', label: 'Executive Overview', icon: LayoutDashboard },
-  { id: 'machines', label: 'Machine Intelligence', icon: Cpu },
-  { id: 'alerts', label: 'Early Warning Center', icon: AlertTriangle },
-  { id: 'root-cause', label: 'Root Cause & XAI', icon: BrainCircuit },
-  { id: 'production', label: 'Production Intelligence', icon: Factory },
-  { id: 'resources', label: 'Material & Workforce', icon: Boxes },
-  { id: 'recommendations', label: 'AI Recommendations', icon: Lightbulb },
-  { id: 'simulation', label: 'What-If & Demo Replay', icon: Sliders },
-  { id: 'demo-pipeline', label: 'Demo Pipeline Lab', icon: FlaskConical },
-  { id: 'add-dataset', label: 'Add Dataset', icon: UploadCloud },
+const ROUTE_TITLES = [
+  { prefix: '/production', title: 'Production Monitoring' },
+  { prefix: '/machines', title: 'Machine Health' },
+  { prefix: '/alerts', title: 'Disruption Alerts' },
+  { prefix: '/root-cause', title: 'Root Cause Analysis' },
+  { prefix: '/business-impact', title: 'Business Impact' },
+  { prefix: '/recommendations', title: 'Recommendations' },
+  { prefix: '/simulator', title: 'Scenario Simulator' },
+  { prefix: '/data-management', title: 'Data Management' },
+  { prefix: '/settings', title: 'Settings' },
+  { prefix: '/', title: 'Overview' },
 ];
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('overview');
-  const [overview, setOverview] = useState(null);
-  const [autoRefresh, setAutoRefresh] = useState(true);
-  const [lastUpdated, setLastUpdated] = useState(null);
-  const [error, setError] = useState(null);
+  const location = useLocation();
+  const [selectedPlant, setSelectedPlant] = useState('ALL');
+  const [selectedLine, setSelectedLine] = useState('ALL');
+  const [dateRange, setDateRange] = useState('30d');
+  const [autoRefreshMs, setAutoRefreshMs] = useState(30000);
+  const [refreshTick, setRefreshTick] = useState(0);
 
-  const loadOverview = () => {
+  const [filterMeta, setFilterMeta] = useState({ plants: [], lines: [], activeAlerts: 0 });
+
+  const loadHeaderMeta = () => {
     api
       .getDashboardOverview()
       .then((res) => {
-        setOverview(res);
-        setLastUpdated(new Date().toLocaleTimeString());
-        setError(null);
+        setFilterMeta({
+          plants: res?.filters?.plants || [],
+          lines: res?.filters?.lines || [],
+          activeAlerts: res?.kpis?.active_disruption_alerts || 0,
+        });
       })
-      .catch((err) => setError(err.message));
+      .catch(() => {});
   };
 
   useEffect(() => {
-    loadOverview();
-  }, []);
+    loadHeaderMeta();
+  }, [refreshTick]);
 
   useEffect(() => {
-    if (!autoRefresh) return undefined;
-    const timer = setInterval(loadOverview, 15000);
-    return () => clearInterval(timer);
-  }, [autoRefresh]);
+    if (!autoRefreshMs) return undefined;
+    const id = setInterval(() => setRefreshTick((t) => t + 1), autoRefreshMs);
+    return () => clearInterval(id);
+  }, [autoRefreshMs]);
 
-  const activeAlertsCount = overview?.kpis?.active_disruption_alerts ?? 0;
+  const currentMatch = ROUTE_TITLES.find((r) =>
+    r.prefix === '/' ? location.pathname === '/' : location.pathname.startsWith(r.prefix)
+  );
+  const pageTitle = currentMatch ? currentMatch.title : 'Overview';
+
+  const triggerManualRefresh = () => setRefreshTick((t) => t + 1);
 
   return (
-    <div className="min-h-screen flex bg-slate-950 text-slate-100">
-      <aside className="w-64 shrink-0 border-r border-slate-800 bg-slate-900/70 hidden lg:flex flex-col justify-between p-4">
-        <div>
-          <div className="flex items-center gap-2.5 px-2 pb-5 border-b border-slate-800">
-            <div className="w-9 h-9 rounded-lg bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center">
-              <Activity className="w-5 h-5 text-cyan-400" />
-            </div>
-            <div>
-              <h1 className="text-sm font-bold tracking-tight text-slate-100">AegisMfg AI</h1>
-              <p className="text-[11px] text-slate-400">Early Warning Platform</p>
-            </div>
-          </div>
-
-          <nav className="mt-4 space-y-1">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => setActiveTab(item.id)}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition-colors ${
-                    isActive
-                      ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Icon className="w-4 h-4" />
-                    {item.label}
-                  </span>
-                  {item.id === 'alerts' && activeAlertsCount > 0 && (
-                    <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-rose-500/20 text-rose-300 font-semibold">
-                      {activeAlertsCount}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        <div className="border-t border-slate-800 pt-3 px-2 text-[11px] text-slate-400 space-y-1.5">
-          <div className="flex items-center gap-2 text-emerald-400 font-medium">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            Live Inference Ready
-          </div>
-          <div className="flex items-center justify-between">
-            <span>Auto-refresh (15s)</span>
-            <input
-              type="checkbox"
-              checked={autoRefresh}
-              onChange={(e) => setAutoRefresh(e.target.checked)}
-              className="accent-cyan-400"
+    <AppLayout
+      pageTitle={pageTitle}
+      plants={filterMeta.plants}
+      lines={filterMeta.lines}
+      selectedPlant={selectedPlant}
+      selectedLine={selectedLine}
+      dateRange={dateRange}
+      onPlantChange={setSelectedPlant}
+      onLineChange={setSelectedLine}
+      onDateRangeChange={setDateRange}
+      activeAlertCount={filterMeta.activeAlerts}
+      onRefresh={triggerManualRefresh}
+    >
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <Dashboard
+              selectedPlant={selectedPlant}
+              selectedLine={selectedLine}
+              refreshTick={refreshTick}
             />
-          </div>
-          {lastUpdated && <div>Synced: {lastUpdated}</div>}
-        </div>
-      </aside>
-
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="border-b border-slate-800 bg-slate-900/50 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-semibold text-slate-100">
-              {NAV_ITEMS.find((n) => n.id === activeTab)?.label}
-            </h2>
-            <p className="text-xs text-slate-400">
-              AI-Enabled Production Disruption Early Warning & Predictive Maintenance System
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <div className="flex lg:hidden overflow-x-auto gap-1">
-              {NAV_ITEMS.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => setActiveTab(item.id)}
-                  className={`px-2.5 py-1 rounded text-xs whitespace-nowrap ${
-                    activeTab === item.id
-                      ? 'bg-cyan-500/20 text-cyan-300'
-                      : 'bg-slate-800 text-slate-400'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-            <button
-              onClick={loadOverview}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 transition-colors"
-            >
-              <RefreshCw className="w-3.5 h-3.5" /> Refresh
-            </button>
-          </div>
-        </header>
-
-        <main className="flex-1 p-5 overflow-y-auto">
-          {error && (
-            <div className="mb-4 bg-rose-500/15 border border-rose-500/40 text-rose-200 px-4 py-3 rounded-xl text-xs">
-              Backend connection error: {error}. Ensure FastAPI is running on port 8000.
-            </div>
-          )}
-
-          <div key={activeTab} className="animate-fade-slide">
-            {activeTab === 'overview' && (
-              <OverviewPage overview={overview} onNavigate={setActiveTab} />
-            )}
-            {activeTab === 'machines' && <MachinesPage />}
-            {activeTab === 'alerts' && <AlertsPage onAlertsUpdated={loadOverview} />}
-            {activeTab === 'root-cause' && <RootCausePage />}
-            {activeTab === 'production' && <ProductionPage />}
-            {activeTab === 'resources' && <MaterialWorkforcePage />}
-            {activeTab === 'recommendations' && <RecommendationsPage />}
-            {activeTab === 'simulation' && <SimulationPage />}
-            {activeTab === 'demo-pipeline' && <DemoDatasetPage />}
-            {activeTab === 'add-dataset' && <AddDatasetPage />}
-          </div>
-        </main>
-      </div>
-    </div>
+          }
+        />
+        <Route
+          path="/production"
+          element={<ProductionMonitoring selectedLine={selectedLine} refreshTick={refreshTick} />}
+        />
+        <Route path="/machines" element={<MachineHealth refreshTick={refreshTick} />} />
+        <Route path="/machines/:machineId" element={<MachineHealth refreshTick={refreshTick} />} />
+        <Route
+          path="/alerts"
+          element={<Alerts refreshTick={refreshTick} onAlertsChanged={triggerManualRefresh} />}
+        />
+        <Route path="/root-cause" element={<RootCauseAnalysis refreshTick={refreshTick} />} />
+        <Route path="/business-impact" element={<BusinessImpact refreshTick={refreshTick} />} />
+        <Route path="/recommendations" element={<Recommendations refreshTick={refreshTick} />} />
+        <Route path="/simulator" element={<ScenarioSimulator />} />
+        <Route path="/data-management" element={<DataManagement refreshTick={refreshTick} />} />
+        <Route
+          path="/settings"
+          element={
+            <Settings
+              autoRefreshMs={autoRefreshMs}
+              onAutoRefreshChange={setAutoRefreshMs}
+              selectedPlant={selectedPlant}
+              selectedLine={selectedLine}
+              onResetFilters={() => {
+                setSelectedPlant('ALL');
+                setSelectedLine('ALL');
+              }}
+            />
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AppLayout>
   );
 }

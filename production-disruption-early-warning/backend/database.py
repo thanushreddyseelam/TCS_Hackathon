@@ -53,6 +53,15 @@ class PredictionLog(Base):
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
 
+class RecommendationStatusRecord(Base):
+    __tablename__ = "recommendation_statuses"
+
+    id = Column(Integer, primary_key=True, index=True)
+    action_id = Column(String(64), unique=True, index=True, nullable=False)
+    status = Column(String(24), default="Pending", nullable=False)  # Pending | In Progress | Completed
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
 def init_db() -> None:
     Base.metadata.create_all(bind=engine)
 

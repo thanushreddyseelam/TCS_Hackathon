@@ -5,32 +5,15 @@
 @layer base {
   html {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    scroll-behavior: smooth;
   }
   body {
-    @apply bg-slate-950 text-slate-100;
-    background-image:
-      radial-gradient(circle at 15% 0%, rgba(6, 182, 212, 0.08), transparent 38%),
-      radial-gradient(circle at 85% 10%, rgba(99, 102, 241, 0.07), transparent 40%);
+    background-color: #17212B;
+    color: #F1F5F9;
   }
-  .font-mono {
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  code, pre, .font-mono {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
   }
-}
-
-@keyframes fadeSlideUp {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-slide {
-  animation: fadeSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .tabular-nums {
@@ -42,12 +25,12 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
+  background: #111A23;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(51, 65, 85, 0.85);
-  border-radius: 9999px;
+  background: #354452;
+  border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(71, 85, 105, 1);
+  background: #475A6C;
 }
