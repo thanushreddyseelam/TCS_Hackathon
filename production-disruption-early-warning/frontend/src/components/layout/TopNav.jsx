@@ -19,12 +19,12 @@ export default function TopNav({
   const navigate = useNavigate();
 
   return (
-    <header className="bg-[#111A23] border-b border-[#354452] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <header className="gloss-chrome border-b border-[#354452] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={onOpenMobileMenu}
-          className="lg:hidden p-1.5 rounded bg-[#253442] border border-[#354452] text-[#F1F5F9]"
+          className="lg:hidden p-1.5 rounded gloss-control text-[#F1F5F9]"
           aria-label="Open navigation menu"
         >
           <Menu className="w-4 h-4" />
@@ -47,11 +47,11 @@ export default function TopNav({
           aria-label="Select plant"
           value={selectedPlant}
           onChange={(e) => onPlantChange(e.target.value)}
-          className="bg-[#253442] border border-[#354452] rounded px-2.5 py-1.5 text-[#F1F5F9] focus:outline-none focus:border-[#5B91C9]"
+          className="gloss-control rounded px-2.5 py-1.5 text-[#F1F5F9] focus:outline-none focus:border-[#5B91C9]"
         >
-          <option value="ALL">All Plants ({plants.length || 10})</option>
+          <option value="ALL" className="bg-[#17212B]">All Plants ({plants.length || 10})</option>
           {plants.map((p) => (
-            <option key={p} value={p}>
+            <option key={p} value={p} className="bg-[#17212B]">
               {p}
             </option>
           ))}
@@ -61,11 +61,11 @@ export default function TopNav({
           aria-label="Select production line"
           value={selectedLine}
           onChange={(e) => onLineChange(e.target.value)}
-          className="bg-[#253442] border border-[#354452] rounded px-2.5 py-1.5 text-[#F1F5F9] focus:outline-none focus:border-[#5B91C9]"
+          className="gloss-control rounded px-2.5 py-1.5 text-[#F1F5F9] focus:outline-none focus:border-[#5B91C9]"
         >
-          <option value="ALL">All Lines ({lines.length || 36})</option>
+          <option value="ALL" className="bg-[#17212B]">All Lines ({lines.length || 36})</option>
           {lines.map((l) => (
-            <option key={l} value={l}>
+            <option key={l} value={l} className="bg-[#17212B]">
               {l}
             </option>
           ))}
@@ -75,18 +75,18 @@ export default function TopNav({
           aria-label="Select date range"
           value={dateRange}
           onChange={(e) => onDateRangeChange(e.target.value)}
-          className="bg-[#253442] border border-[#354452] rounded px-2.5 py-1.5 text-[#F1F5F9] focus:outline-none focus:border-[#5B91C9]"
+          className="gloss-control rounded px-2.5 py-1.5 text-[#F1F5F9] focus:outline-none focus:border-[#5B91C9]"
         >
-          <option value="24h">Last 24 Hours</option>
-          <option value="7d">Last 7 Days</option>
-          <option value="30d">Last 30 Days</option>
-          <option value="12m">Last 12 Months</option>
+          <option value="24h" className="bg-[#17212B]">Last 24 Hours</option>
+          <option value="7d" className="bg-[#17212B]">Last 7 Days</option>
+          <option value="30d" className="bg-[#17212B]">Last 30 Days</option>
+          <option value="12m" className="bg-[#17212B]">Last 12 Months</option>
         </select>
 
         <button
           type="button"
           onClick={onRefresh}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#253442] hover:bg-[#2D3D4B] border border-[#354452] text-[#F1F5F9]"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded gloss-control text-[#F1F5F9]"
           title="Refresh operational data"
         >
           <RefreshCw className="w-3.5 h-3.5 text-[#A8B4C0]" />
@@ -96,7 +96,7 @@ export default function TopNav({
         <button
           type="button"
           onClick={() => navigate('/alerts')}
-          className="relative p-1.5 rounded bg-[#253442] hover:bg-[#2D3D4B] border border-[#354452] text-[#F1F5F9]"
+          className="relative p-1.5 rounded gloss-control text-[#F1F5F9]"
           title="View active disruption alerts"
         >
           <Bell className="w-4 h-4 text-[#A8B4C0]" />
@@ -110,7 +110,7 @@ export default function TopNav({
         <button
           type="button"
           onClick={() => navigate('/settings')}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#253442] hover:bg-[#2D3D4B] border border-[#354452] text-[#F1F5F9]"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded gloss-control text-[#F1F5F9]"
           title="Plant Operations Manager Settings"
         >
           <User className="w-3.5 h-3.5 text-[#5B91C9]" />

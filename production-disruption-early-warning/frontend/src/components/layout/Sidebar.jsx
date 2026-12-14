@@ -32,10 +32,10 @@ export default function Sidebar({ activeAlertCount = 0, mobileOpen, onClose }) {
     <aside
       className={`${
         mobileOpen ? 'fixed inset-y-0 left-0 z-40 flex' : 'hidden'
-      } lg:flex w-60 shrink-0 flex-col bg-[#111A23] border-r border-[#354452] select-none`}
+      } lg:flex w-60 shrink-0 flex-col gloss-chrome border-r border-[#354452] select-none`}
     >
       <div className="px-4 py-3.5 border-b border-[#354452] flex items-center gap-2.5">
-        <div className="w-8 h-8 rounded bg-[#253442] border border-[#354452] flex items-center justify-center">
+        <div className="w-8 h-8 rounded gloss-control flex items-center justify-center">
           <Activity className="w-4 h-4 text-[#5B91C9]" />
         </div>
         <div className="min-w-0">
@@ -48,7 +48,7 @@ export default function Sidebar({ activeAlertCount = 0, mobileOpen, onClose }) {
         </div>
       </div>
 
-      <nav className="flex-1 px-2.5 py-3 space-y-0.5 overflow-y-auto">
+      <nav className="flex-1 px-2.5 py-3 space-y-1 overflow-y-auto">
         {NAV_ROUTES.map((item) => {
           const Icon = item.icon;
           return (
@@ -58,10 +58,10 @@ export default function Sidebar({ activeAlertCount = 0, mobileOpen, onClose }) {
               end={item.to === '/'}
               onClick={onClose}
               className={({ isActive }) =>
-                `flex items-center justify-between px-3 py-2 rounded text-xs font-medium transition-colors ${
+                `flex items-center justify-between px-3 py-2 rounded text-xs font-medium transition-all ${
                   isActive
-                    ? 'bg-[#253442] text-[#F1F5F9] border-l-2 border-[#5B91C9]'
-                    : 'text-[#A8B4C0] hover:text-[#F1F5F9] hover:bg-[#17212B]'
+                    ? 'bg-gradient-to-r from-[#2D3D4B]/95 to-[#253442]/80 text-[#F1F5F9] border-l-2 border-[#5B91C9] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+                    : 'text-[#A8B4C0] hover:text-[#F1F5F9] hover:bg-[#1D2B38]/80'
                 }`
               }
             >
@@ -70,7 +70,7 @@ export default function Sidebar({ activeAlertCount = 0, mobileOpen, onClose }) {
                 <span className="truncate">{item.label}</span>
               </span>
               {item.showBadge && activeAlertCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded bg-[#C65353]/20 text-[#E58A8A] border border-[#C65353]/40 font-mono text-[10px]">
+                <span className="px-1.5 py-0.5 rounded bg-[#C65353]/25 text-[#F2A2A2] border border-[#C65353]/50 font-mono text-[10px] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
                   {activeAlertCount}
                 </span>
               )}
@@ -81,7 +81,7 @@ export default function Sidebar({ activeAlertCount = 0, mobileOpen, onClose }) {
 
       <div className="px-4 py-3 border-t border-[#354452] text-[11px] text-[#A8B4C0]">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#22A06B]" />
+          <span className="w-2 h-2 rounded-full bg-[#22A06B] shadow-[0_0_6px_rgba(34,160,107,0.7)]" />
           <span>Control Room Connected</span>
         </div>
         <div className="mt-1 font-mono text-[10px] text-[#A8B4C0]/80">

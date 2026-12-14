@@ -6,8 +6,8 @@ export default function KpiCard({
   value,
   unit = '',
   comparison,
-  trend = 'neutral', // up | down | neutral
-  trendTone = 'neutral', // good | warn | bad | neutral
+  trend = 'neutral',
+  trendTone = 'neutral',
   icon: Icon,
   onClick,
 }) {
@@ -23,16 +23,20 @@ export default function KpiCard({
   return (
     <div
       onClick={onClick}
-      className={`bg-[#253442] border border-[#354452] rounded-md p-3.5 flex flex-col justify-between ${
-        onClick ? 'cursor-pointer hover:border-[#5B91C9]' : ''
+      className={`relative overflow-hidden gloss-card rounded-md p-3.5 flex flex-col justify-between ${
+        onClick ? 'cursor-pointer hover:-translate-y-0.5' : ''
       }`}
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent"
+      />
       <div className="flex items-start justify-between gap-2">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-[#A8B4C0]">
           {title}
         </span>
         {Icon && (
-          <div className="p-1.5 rounded bg-[#2D3D4B] border border-[#354452] text-[#5B91C9]">
+          <div className="p-1.5 rounded gloss-control text-[#5B91C9]">
             <Icon className="w-4 h-4" />
           </div>
         )}

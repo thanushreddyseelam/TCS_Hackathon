@@ -3,7 +3,7 @@ import React from 'react';
 export default function IndustrialTooltip({ active, payload, label, suffix = '' }) {
   if (!active || !payload || !payload.length) return null;
   return (
-    <div className="bg-[#111A23] border border-[#354452] rounded px-3 py-2 text-xs shadow-sm">
+    <div className="bg-[#111A23]/95 backdrop-blur-md border border-[#4A6075]/70 rounded px-3 py-2 text-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_10px_24px_rgba(0,0,0,0.55)]">
       {label !== undefined && label !== null && (
         <div className="font-mono font-medium text-[#F1F5F9] border-b border-[#354452] pb-1 mb-1.5">
           {label}

@@ -8,11 +8,67 @@
   }
   body {
     background-color: #17212B;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 20% -10%, rgba(91, 145, 201, 0.16), transparent 60%),
+      radial-gradient(ellipse 60% 45% at 90% 10%, rgba(34, 160, 107, 0.08), transparent 55%),
+      linear-gradient(180deg, #17212B 0%, #121B24 100%);
+    background-attachment: fixed;
     color: #F1F5F9;
   }
   code, pre, .font-mono {
     font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
     font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .gloss-panel {
+    background: linear-gradient(165deg, rgba(45, 61, 75, 0.72) 0%, rgba(37, 52, 66, 0.86) 55%, rgba(28, 40, 52, 0.92) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(71, 92, 112, 0.55);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.11),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+      0 10px 26px -10px rgba(4, 10, 18, 0.65);
+  }
+
+  .gloss-card {
+    background: linear-gradient(160deg, rgba(47, 64, 79, 0.76) 0%, rgba(37, 52, 66, 0.88) 65%, rgba(30, 43, 55, 0.94) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(74, 96, 117, 0.55);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.13),
+      0 8px 20px -8px rgba(4, 10, 18, 0.55);
+    transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+  }
+
+  .gloss-card:hover {
+    border-color: rgba(91, 145, 201, 0.65);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 12px 26px -8px rgba(4, 10, 18, 0.7);
+  }
+
+  .gloss-chrome {
+    background: linear-gradient(180deg, rgba(21, 32, 43, 0.92) 0%, rgba(17, 26, 35, 0.96) 100%);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  .gloss-control {
+    background: linear-gradient(180deg, rgba(45, 61, 75, 0.85) 0%, rgba(35, 49, 62, 0.95) 100%);
+    border: 1px solid rgba(74, 96, 117, 0.6);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 2px 6px rgba(0, 0, 0, 0.25);
+    transition: border-color 150ms ease, background 150ms ease;
+  }
+
+  .gloss-control:hover {
+    border-color: rgba(91, 145, 201, 0.7);
   }
 }
 
@@ -32,5 +88,5 @@
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #475A6C;
+  background: #5B91C9;
 }
