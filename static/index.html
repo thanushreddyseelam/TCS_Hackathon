@@ -4,32 +4,47 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SentinelFlow — Operations Intelligence</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23007AFF'/%3E%3Cstop offset='100%25' stop-color='%235856D6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' fill='white' font-family='-apple-system,sans-serif' font-weight='700' font-size='26'%3ESF%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #f5f5f7;
+      --bg: #f2f2f7;
       --surface: #ffffff;
-      --surface-soft: #f9f9fb;
-      --track: #e8e8ed;
-      --border: rgba(0, 0, 0, 0.07);
-      --border-strong: rgba(0, 0, 0, 0.12);
+      --surface-elevated: #fbfbfd;
+      --surface-muted: #f5f5f7;
+      --track: rgba(118, 118, 128, 0.12);
+      --hairline: rgba(60, 60, 67, 0.12);
+      --hairline-strong: rgba(60, 60, 67, 0.20);
       --text: #1d1d1f;
-      --text-secondary: #6e6e73;
+      --text-secondary: #515154;
       --text-muted: #86868b;
       --blue: #007aff;
-      --blue-soft: rgba(0, 122, 255, 0.10);
+      --blue-hover: #0066d6;
+      --blue-soft: rgba(0, 122, 255, 0.08);
+      --blue-border: rgba(0, 122, 255, 0.28);
       --red: #ff3b30;
-      --red-soft: rgba(255, 59, 48, 0.10);
-      --orange: #ff9500;
+      --red-soft: rgba(255, 59, 48, 0.09);
+      --red-border: rgba(255, 59, 48, 0.26);
+      --orange: #e07a00;
       --orange-soft: rgba(255, 149, 0, 0.12);
+      --orange-border: rgba(255, 149, 0, 0.30);
       --indigo: #5856d6;
-      --indigo-soft: rgba(88, 86, 214, 0.11);
-      --green: #28a745;
-      --green-soft: rgba(52, 199, 89, 0.13);
-      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.035);
-      --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.06);
-      --radius-lg: 18px;
-      --radius-md: 13px;
+      --indigo-soft: rgba(88, 86, 214, 0.10);
+      --indigo-border: rgba(88, 86, 214, 0.28);
+      --green: #1e8e3e;
+      --green-soft: rgba(52, 199, 89, 0.12);
+      --green-border: rgba(52, 199, 89, 0.30);
+      --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 20px rgba(0, 0, 0, 0.035);
+      --card-shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.05), 0 12px 28px rgba(0, 0, 0, 0.06);
+      --radius-xl: 20px;
+      --radius-lg: 15px;
+      --radius-md: 11px;
     }
+
+    /* Lenis Recommended Smooth Scroll Baseline */
+    html.lenis, html.lenis body { height: auto; }
+    .lenis.lenis-smooth { scroll-behavior: auto !important; }
+    .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+    .lenis.lenis-stopped { overflow: hidden; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -37,21 +52,22 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.48;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
       font-variant-numeric: tabular-nums;
       min-height: 100vh;
     }
 
-    /* Frosted Apple Top Bar */
+    /* Frosted Glass Navigation Bar */
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 30;
-      background: rgba(255, 255, 255, 0.84);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      border-bottom: 1px solid var(--border);
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.80);
+      backdrop-filter: saturate(180%) blur(22px);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
+      border-bottom: 1px solid var(--hairline);
       padding: 12px 28px;
       display: flex;
       flex-wrap: wrap;
@@ -67,35 +83,38 @@
     }
 
     .brand-icon {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 10px;
-      background: linear-gradient(145deg, #007aff, #5856d6);
+      background: linear-gradient(155deg, #0a84ff, #5856d6);
       color: #fff;
       display: grid;
       place-items: center;
       font-weight: 700;
       font-size: 15px;
       letter-spacing: -0.02em;
-      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 3px 10px rgba(0, 122, 255, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
     .brand h1 {
       font-size: 17px;
       font-weight: 600;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.022em;
+      line-height: 1.2;
     }
 
     .brand p {
       font-size: 12px;
-      color: var(--text-secondary);
+      color: var(--text-muted);
+      margin-top: 1px;
     }
 
     .controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     /* Apple Segmented Control */
@@ -103,70 +122,152 @@
       display: inline-flex;
       background: var(--track);
       padding: 3px;
-      border-radius: 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
       gap: 2px;
     }
 
     .seg-btn {
-      border: none;
+      height: 30px;
+      border: 1px solid transparent;
       background: transparent;
       color: var(--text-secondary);
-      padding: 6px 13px;
+      padding: 0 13px;
       border-radius: 8px;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.16s cubic-bezier(0.25, 0.1, 0.25, 1);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .seg-btn:hover:not(.active) {
+      color: var(--text);
     }
 
     .seg-btn.active {
       background: #ffffff;
       color: var(--text);
       font-weight: 600;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+      border-color: rgba(0, 0, 0, 0.06);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10), 0 1px 1px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Custom Apple Select */
+    .select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
     }
 
     select.apple-select {
+      appearance: none;
+      -webkit-appearance: none;
+      height: 36px;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
+      font-weight: 500;
       color: var(--text);
       background: #ffffff;
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--hairline-strong);
       border-radius: 10px;
-      padding: 7px 12px;
-      max-width: 260px;
+      padding: 0 30px 0 12px;
+      width: 280px;
       outline: none;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      text-overflow: ellipsis;
     }
 
-    .pill-btn {
+    select.apple-select:hover { border-color: rgba(0, 0, 0, 0.30); }
+    select.apple-select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.16);
+    }
+
+    .select-chevron {
+      position: absolute;
+      right: 10px;
+      pointer-events: none;
+      color: var(--text-muted);
+    }
+
+    /* Tactile Apple Buttons with Hairline Borders */
+    .btn {
+      height: 36px;
       font-family: inherit;
       font-size: 13px;
       font-weight: 600;
-      border: none;
-      border-radius: 980px;
-      padding: 8px 16px;
+      letter-spacing: -0.008em;
+      border-radius: 10px;
+      padding: 0 14px;
       cursor: pointer;
-      transition: transform 0.12s ease, filter 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
       white-space: nowrap;
+      transition: all 0.15s cubic-bezier(0.25, 0.1, 0.25, 1);
+      outline: none;
     }
 
-    .pill-btn:active { transform: scale(0.98); }
-    .pill-blue { background: var(--blue); color: #fff; }
-    .pill-blue:hover { filter: brightness(1.06); }
-    .pill-blue:disabled { background: #c7c7cc; cursor: not-allowed; }
-    .pill-red { background: var(--red-soft); color: var(--red); }
-    .pill-red:hover { background: rgba(255, 59, 48, 0.16); }
-    .pill-gray { background: var(--track); color: var(--text); }
-    .pill-gray:hover { background: #dcdce2; }
+    .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .btn:active:not(:disabled) { transform: translateY(0.5px) scale(0.988); }
+
+    .btn-primary {
+      height: 38px;
+      border-radius: 980px;
+      padding: 0 18px;
+      color: #ffffff;
+      background: linear-gradient(180deg, #1b88ff 0%, #007aff 100%);
+      border: 1px solid #0066d6;
+      box-shadow: 0 1px 2px rgba(0, 122, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #2790ff 0%, #006ce6 100%);
+      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+    .btn-primary:disabled {
+      background: #e5e5ea;
+      color: #8e8e93;
+      border-color: rgba(60, 60, 67, 0.14);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-danger-soft {
+      color: #d92d20;
+      background: linear-gradient(180deg, #fff5f5 0%, #ffeceb 100%);
+      border: 1px solid var(--red-border);
+      box-shadow: 0 1px 2px rgba(255, 59, 48, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .btn-danger-soft:hover {
+      background: linear-gradient(180deg, #ffeceb 0%, #ffe0de 100%);
+      border-color: rgba(255, 59, 48, 0.42);
+    }
+
+    .btn-secondary {
+      color: var(--text);
+      background: linear-gradient(180deg, #ffffff 0%, #f5f5f7 100%);
+      border: 1px solid var(--hairline-strong);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .btn-secondary:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #ededf0 100%);
+      border-color: rgba(60, 60, 67, 0.30);
+    }
 
     .container {
       max-width: 1380px;
       margin: 0 auto;
-      padding: 22px 28px 40px;
+      padding: 22px 28px 44px;
     }
 
-    /* Summary Cards */
+    /* Executive KPI Strip */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(5, minmax(170px, 1fr));
@@ -176,10 +277,15 @@
 
     .kpi-card {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-xl);
       padding: 16px 18px;
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .kpi-card:hover {
+      box-shadow: var(--card-shadow-hover);
     }
 
     .kpi-label {
@@ -191,42 +297,42 @@
     .kpi-value {
       font-size: 27px;
       font-weight: 700;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.032em;
       margin-top: 4px;
-      color: var(--text);
+      line-height: 1.15;
     }
 
     .kpi-sub {
       font-size: 12px;
       color: var(--text-muted);
-      margin-top: 3px;
+      margin-top: 4px;
     }
 
     .c-red { color: var(--red); }
-    .c-orange { color: #d97706; }
+    .c-orange { color: var(--orange); }
     .c-blue { color: var(--blue); }
     .c-green { color: var(--green); }
 
-    /* Main 2-Column Layout */
+    /* Workspace Layout */
     .workspace {
       display: grid;
-      grid-template-columns: 390px 1fr;
+      grid-template-columns: 380px 1fr;
       gap: 18px;
       align-items: start;
     }
 
     .card {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px 20px;
-      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-xl);
+      padding: 20px 22px;
+      box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
 
     .section-head {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       margin-bottom: 14px;
     }
 
@@ -241,23 +347,30 @@
       color: var(--text-muted);
     }
 
-    /* Priority Queue Items */
+    /* Priority Queue Cards — Clean Divider Strip Instead of Nested Boxes */
     .line-item {
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      border-radius: var(--radius-md);
-      padding: 13px 14px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-elevated);
+      border-radius: var(--radius-lg);
+      padding: 14px 15px;
       margin-bottom: 10px;
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: all 0.16s cubic-bezier(0.25, 0.1, 0.25, 1);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.025);
     }
 
     .line-item:last-child { margin-bottom: 0; }
-    .line-item:hover { background: #ffffff; border-color: rgba(0, 122, 255, 0.35); }
+
+    .line-item:hover {
+      background: #ffffff;
+      border-color: rgba(0, 122, 255, 0.35);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.045);
+    }
+
     .line-item.selected {
       background: #ffffff;
-      border-color: var(--blue);
-      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.14);
+      border: 1.5px solid var(--blue);
+      box-shadow: 0 6px 20px rgba(0, 122, 255, 0.12);
     }
 
     .line-row-top {
@@ -279,53 +392,59 @@
       border-radius: 50%;
       flex-shrink: 0;
     }
-    .dot-Critical { background: var(--red); }
-    .dot-Elevated { background: var(--orange); }
-    .dot-Mitigating { background: var(--indigo); }
-    .dot-Nominal { background: #34c759; }
+    .dot-Critical { background: var(--red); box-shadow: 0 0 0 3px var(--red-soft); }
+    .dot-Elevated { background: #ff9500; box-shadow: 0 0 0 3px var(--orange-soft); }
+    .dot-Mitigating { background: var(--indigo); box-shadow: 0 0 0 3px var(--indigo-soft); }
+    .dot-Nominal { background: #34c759; box-shadow: 0 0 0 3px var(--green-soft); }
 
-    .line-name { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+    .line-name { font-size: 15px; font-weight: 600; letter-spacing: -0.012em; }
 
     .status-pill {
       font-size: 11px;
       font-weight: 600;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 980px;
+      border: 1px solid transparent;
     }
-    .pill-Critical { background: var(--red-soft); color: var(--red); }
-    .pill-Elevated { background: var(--orange-soft); color: #c77200; }
-    .pill-Mitigating { background: var(--indigo-soft); color: var(--indigo); }
-    .pill-Nominal { background: var(--green-soft); color: #1e8238; }
+    .pill-Critical { background: var(--red-soft); color: #d92d20; border-color: var(--red-border); }
+    .pill-Elevated { background: var(--orange-soft); color: #b55e00; border-color: var(--orange-border); }
+    .pill-Mitigating { background: var(--indigo-soft); color: var(--indigo); border-color: var(--indigo-border); }
+    .pill-Nominal { background: var(--green-soft); color: #197a34; border-color: var(--green-border); }
 
     .line-summary {
       font-size: 12.5px;
       color: var(--text-secondary);
-      margin-top: 4px;
+      margin-top: 5px;
     }
 
     .mini-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 10px;
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(60, 60, 67, 0.08);
     }
 
     .mini-stat {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 6px 8px;
+      padding-right: 8px;
+    }
+    .mini-stat + .mini-stat {
+      padding-left: 10px;
+      border-left: 1px solid rgba(60, 60, 67, 0.08);
     }
 
-    .mini-stat span { display: block; font-size: 10.5px; color: var(--text-muted); }
-    .mini-stat strong { font-size: 13px; font-weight: 600; }
+    .mini-stat span { display: block; font-size: 11px; color: var(--text-muted); }
+    .mini-stat strong { font-size: 13.5px; font-weight: 600; }
 
     .priority-note {
-      margin-top: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(60, 60, 67, 0.06);
       font-size: 11.5px;
       color: var(--text-muted);
       display: flex;
       justify-content: space-between;
+      align-items: center;
     }
     .impact-tag { color: var(--blue); font-weight: 600; }
 
@@ -336,7 +455,7 @@
       align-items: flex-start;
       gap: 16px;
       padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--hairline);
     }
 
     .detail-top-info { flex: 1 1 auto; min-width: 0; }
@@ -347,45 +466,47 @@
       flex-wrap: wrap;
     }
     .detail-title h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.025em; }
-    .detail-meta { font-size: 13px; color: var(--text-secondary); margin-top: 3px; }
+    .detail-meta { font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; }
 
     .role-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      gap: 12px;
       margin-top: 16px;
     }
 
     .metric-tile {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      border: 1px solid var(--hairline);
       border-radius: var(--radius-md);
-      padding: 11px 13px;
+      padding: 12px 14px;
     }
     .metric-tile span { display: block; font-size: 11.5px; color: var(--text-secondary); }
-    .metric-tile strong { display: block; font-size: 17px; font-weight: 700; margin-top: 2px; letter-spacing: -0.02em; }
+    .metric-tile strong { display: block; font-size: 18px; font-weight: 700; margin-top: 3px; letter-spacing: -0.02em; }
 
     .callout {
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      padding: 15px 17px;
       margin-top: 14px;
+      border: 1px solid transparent;
     }
-    .callout-blue { background: var(--blue-soft); }
-    .callout-red { background: var(--red-soft); }
+    .callout-blue { background: var(--blue-soft); border-color: var(--blue-border); }
+    .callout-red { background: var(--red-soft); border-color: var(--red-border); }
     .callout-title {
-      font-size: 12px;
-      font-weight: 600;
-      margin-bottom: 4px;
-      letter-spacing: 0.01em;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
     }
     .callout-blue .callout-title { color: #005ecb; }
     .callout-red .callout-title { color: #c92a22; }
-    .callout p { font-size: 14px; color: var(--text); }
+    .callout p { font-size: 13.5px; color: var(--text); line-height: 1.5; }
 
-    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .chip {
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--hairline);
       border-radius: 980px;
       padding: 3px 10px;
       font-size: 11.5px;
@@ -396,10 +517,10 @@
     /* 3-Dataset Model Agreement Strip */
     .model-strip {
       margin-top: 14px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 13px 15px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
     }
     .model-strip-title {
       font-size: 12px;
@@ -410,16 +531,16 @@
     .model-bars {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
+      gap: 14px;
     }
     .m-bar-head {
       display: flex;
       justify-content: space-between;
       font-size: 11.5px;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
     .m-bar-track {
-      height: 6px;
+      height: 7px;
       background: var(--track);
       border-radius: 980px;
       overflow: hidden;
@@ -427,55 +548,57 @@
     .m-bar-fill {
       height: 100%;
       border-radius: 980px;
-      background: var(--blue);
+      transition: width 0.4s ease;
     }
 
     .two-col {
       display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
+      grid-template-columns: 1.08fr 0.92fr;
       gap: 14px;
       margin-top: 14px;
     }
 
     .inner-box {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 14px 15px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
     }
     .inner-box h4 {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 600;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
     .inner-sub {
       font-size: 12.5px;
       color: var(--blue);
       font-weight: 500;
-      margin-bottom: 10px;
+      margin-bottom: 11px;
     }
 
     .step-list {
       list-style: none;
       display: grid;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .step-list li {
       display: flex;
       gap: 10px;
       align-items: flex-start;
       background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 11px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
       font-size: 13px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
     }
     .step-num {
-      width: 20px;
-      height: 20px;
+      width: 21px;
+      height: 21px;
       border-radius: 50%;
       background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
       color: var(--blue);
       font-size: 11.5px;
       font-weight: 700;
@@ -485,26 +608,43 @@
       margin-top: 1px;
     }
 
-    .log-bubble {
+    .log-list {
       background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 9px 11px;
-      margin-bottom: 8px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .log-row {
+      padding: 10px 12px;
       font-size: 13px;
+    }
+    .log-row + .log-row {
+      border-top: 1px solid rgba(60, 60, 67, 0.08);
     }
     .log-meta {
       font-size: 11px;
       font-weight: 600;
-      color: var(--text-secondary);
+      color: var(--text-muted);
       margin-bottom: 2px;
     }
 
     /* Audit Table */
     .audit-card { margin-top: 18px; }
+    .table-wrap {
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #ffffff;
+    }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    th { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); }
+    th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid rgba(60, 60, 67, 0.08); }
+    th {
+      background: var(--surface-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    tbody tr:hover { background: var(--surface-elevated); }
     tr:last-child td { border-bottom: none; }
 
     /* Apple Sheet Modal */
@@ -512,8 +652,9 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.32);
-      backdrop-filter: blur(6px);
+      background: rgba(0, 0, 0, 0.34);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       z-index: 50;
       align-items: center;
       justify-content: center;
@@ -522,8 +663,9 @@
     .modal-backdrop.open { display: flex; }
     .modal-sheet {
       background: #ffffff;
+      border: 1px solid var(--hairline-strong);
       border-radius: 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24);
       max-width: 980px;
       width: 100%;
       max-height: 88vh;
@@ -538,10 +680,10 @@
       margin: 14px 0 18px;
     }
     .dataset-card {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      border: 1px solid var(--hairline);
       border-radius: 14px;
-      padding: 13px 14px;
+      padding: 14px 15px;
     }
     .dataset-card h5 { font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
     .dataset-stat { font-size: 22px; font-weight: 700; color: var(--blue); letter-spacing: -0.02em; }
@@ -551,8 +693,9 @@
       position: fixed;
       bottom: 22px;
       right: 24px;
-      background: rgba(29, 29, 31, 0.92);
+      background: rgba(29, 29, 31, 0.94);
       backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       color: #ffffff;
       padding: 11px 18px;
       border-radius: 980px;
@@ -560,13 +703,14 @@
       font-weight: 500;
       display: none;
       z-index: 60;
-      box-shadow: var(--shadow-md);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
     }
 
     @media (max-width: 1100px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
       .workspace { grid-template-columns: 1fr; }
       .two-col, .dataset-grid, .model-bars { grid-template-columns: 1fr; }
+      select.apple-select { width: 220px; }
     }
   </style>
 </head>
@@ -576,21 +720,38 @@
       <div class="brand-icon">SF</div>
       <div>
         <h1>SentinelFlow</h1>
-        <p>Predictive Plant Operations • Trained on Microsoft PdM, UCI AI4I &amp; MFG005</p>
+        <p>Predictive Plant Operations • Microsoft PdM, UCI AI4I &amp; MFG005</p>
       </div>
     </div>
 
     <div class="controls">
-      <div class="segmented" id="roleTabs">
+      <div class="segmented" id="roleTabs" role="tablist">
         <button class="seg-btn active" data-role="plant_manager">Plant Manager</button>
         <button class="seg-btn" data-role="shift_supervisor">Shift Supervisor</button>
         <button class="seg-btn" data-role="maintenance_team">Maintenance Team</button>
       </div>
 
-      <select class="apple-select" id="presetSelect" aria-label="Disruption Scenario"></select>
-      <button class="pill-btn pill-red" id="injectBtn">Simulate Issue</button>
-      <button class="pill-btn pill-gray" id="pipelineBtn">Models &amp; Datasets</button>
-      <button class="pill-btn pill-gray" id="resetBtn">Reset</button>
+      <div class="select-wrap">
+        <select class="apple-select" id="presetSelect" aria-label="Disruption Scenario"></select>
+        <svg class="select-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <button class="btn btn-danger-soft" id="injectBtn">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M8.8 1.5L3 9h4.5l-.8 5.5L13 7H8.5l.3-5.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        Simulate Issue
+      </button>
+
+      <button class="btn btn-secondary" id="pipelineBtn">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M2 5l6-3 6 3-6 3-6-3zM2 8l6 3 6-3M2 11l6 3 6-3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Models &amp; Datasets
+      </button>
+
+      <button class="btn btn-secondary" id="resetBtn">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M13.5 8a5.5 5.5 0 11-1.6-3.9M13.5 2.5v2.8h-2.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Reset
+      </button>
     </div>
   </header>
 
@@ -601,7 +762,7 @@
       <div class="card">
         <div class="section-head">
           <span class="section-title">Priority Queue</span>
-          <span class="section-hint">Sorted by money at risk</span>
+          <span class="section-hint">Ranked by money at risk</span>
         </div>
         <div id="lineQueue"></div>
       </div>
@@ -609,36 +770,38 @@
       <div class="card" id="detailPanel"></div>
     </section>
 
-    <section class="card audit-card">
+    <section class="card audit-card" id="auditSection">
       <div class="section-head">
         <span class="section-title">Action History</span>
         <span class="section-hint" id="ticketCountLabel">No actions logged yet</span>
       </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Ticket</th>
-            <th>Time</th>
-            <th>Production Line</th>
-            <th>Role</th>
-            <th>Action Taken</th>
-            <th>Downtime Saved</th>
-            <th>Money Saved</th>
-          </tr>
-        </thead>
-        <tbody id="ticketTableBody"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ticket</th>
+              <th>Time</th>
+              <th>Production Line</th>
+              <th>Role</th>
+              <th>Action Taken</th>
+              <th>Downtime Saved</th>
+              <th>Money Saved</th>
+            </tr>
+          </thead>
+          <tbody id="ticketTableBody"></tbody>
+        </table>
+      </div>
     </section>
   </main>
 
   <div class="modal-backdrop" id="pipelineModal">
-    <div class="modal-sheet">
-      <div class="section-head" style="margin-bottom: 10px;">
+    <div class="modal-sheet" data-lenis-prevent>
+      <div class="section-head" style="margin-bottom: 12px;">
         <div>
           <h2 style="font-size: 20px; font-weight: 700; letter-spacing: -0.02em;">Real Datasets, Preprocessing &amp; Model Accuracy</h2>
           <p style="font-size: 13px; color: var(--text-secondary);">Random Forest models trained and evaluated on 3 public manufacturing datasets</p>
         </div>
-        <button class="pill-btn pill-gray" id="closeModalBtn">Done</button>
+        <button class="btn btn-secondary" id="closeModalBtn">Done</button>
       </div>
       <div id="pipelineModalBody"></div>
     </div>
@@ -646,7 +809,24 @@
 
   <div class="toast" id="toast"></div>
 
+  <script src="/static/vendor/lenis.min.js"></script>
   <script>
+    // Initialize Lenis Smooth Scroll
+    let lenis = null;
+    if (typeof Lenis !== "undefined") {
+      lenis = new Lenis({
+        duration: 1.15,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        wheelMultiplier: 0.95
+      });
+      function raf(time) {
+        lenis.raf(time);
+        requestAnimationFrame(raf);
+      }
+      requestAnimationFrame(raf);
+    }
+
     let state = null;
     let selectedLineId = null;
     let activeRole = "plant_manager";
@@ -750,27 +930,53 @@
     }
 
     function buildSparklineSVG(series) {
-      const w = 440, h = 112, pad = 14;
+      const w = 460, h = 130, padX = 14, padY = 16;
       const temps = series.map(s => s.temp_c);
       const vibs = series.map(s => s.vibration_mms);
-      const norm = (arr) => {
+
+      const getCoords = (arr) => {
         const min = Math.min(...arr), max = Math.max(...arr);
         const span = Math.max(0.01, max - min);
         return arr.map((v, i) => {
-          const x = pad + (i / Math.max(1, arr.length - 1)) * (w - 2 * pad);
-          const y = h - pad - ((v - min) / span) * (h - 2 * pad);
-          return `${x.toFixed(1)},${y.toFixed(1)}`;
-        }).join(" ");
+          const x = padX + (i / Math.max(1, arr.length - 1)) * (w - 2 * padX);
+          const y = h - padY - ((v - min) / span) * (h - 2 * padY);
+          return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
+        });
       };
+
+      const tPts = getCoords(temps);
+      const vPts = getCoords(vibs);
+      const toLine = (pts) => pts.map(p => `${p.x},${p.y}`).join(" ");
+      const toArea = (pts) => `${padX},${h - padY} ${toLine(pts)} ${w - padX},${h - padY}`;
+      const tLast = tPts[tPts.length - 1];
+      const vLast = vPts[vPts.length - 1];
+
       return `
-        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:112px;background:#ffffff;border-radius:11px;border:1px solid var(--border);">
-          <polyline fill="none" stroke="#ff3b30" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${norm(temps)}" />
-          <polyline fill="none" stroke="#007aff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${norm(vibs)}" />
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:130px;background:#ffffff;border-radius:12px;border:1px solid var(--hairline);">
+          <defs>
+            <linearGradient id="gradTemp" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ff3b30" stop-opacity="0.16"/>
+              <stop offset="100%" stop-color="#ff3b30" stop-opacity="0.0"/>
+            </linearGradient>
+            <linearGradient id="gradVib" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#007aff" stop-opacity="0.14"/>
+              <stop offset="100%" stop-color="#007aff" stop-opacity="0.0"/>
+            </linearGradient>
+          </defs>
+          <line x1="${padX}" y1="${padY}" x2="${w - padX}" y2="${padY}" stroke="rgba(60,60,67,0.08)" stroke-dasharray="3 3" />
+          <line x1="${padX}" y1="${h / 2}" x2="${w - padX}" y2="${h / 2}" stroke="rgba(60,60,67,0.08)" stroke-dasharray="3 3" />
+          <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="rgba(60,60,67,0.10)" />
+          <polygon fill="url(#gradTemp)" points="${toArea(tPts)}" />
+          <polygon fill="url(#gradVib)" points="${toArea(vPts)}" />
+          <polyline fill="none" stroke="#ff3b30" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${toLine(tPts)}" />
+          <polyline fill="none" stroke="#007aff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${toLine(vPts)}" />
+          <circle cx="${tLast.x}" cy="${tLast.y}" r="3.8" fill="#ff3b30" stroke="#ffffff" stroke-width="1.5" />
+          <circle cx="${vLast.x}" cy="${vLast.y}" r="3.8" fill="#007aff" stroke="#ffffff" stroke-width="1.5" />
         </svg>
-        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-secondary);margin-top:6px;">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-secondary);margin-top:7px;">
           <span><span style="color:#ff3b30;">●</span> Process Temp (${temps[temps.length - 1]}°C)</span>
           <span><span style="color:#007aff;">●</span> Vibration (${vibs[vibs.length - 1]})</span>
-          <span>${series.length} recent readings</span>
+          <span>${series.length} intervals</span>
         </div>
       `;
     }
@@ -810,9 +1016,13 @@
       const bar = (label, pct) => `
         <div>
           <div class="m-bar-head"><span style="color:var(--text-secondary);">${label}</span><strong>${pct}%</strong></div>
-          <div class="m-bar-track"><div class="m-bar-fill" style="width:${Math.min(100, pct)}%;background:${pct >= 65 ? 'var(--red)' : (pct >= 35 ? 'var(--orange)' : 'var(--blue)')};"></div></div>
+          <div class="m-bar-track"><div class="m-bar-fill" style="width:${Math.min(100, pct)}%;background:${pct >= 65 ? 'var(--red)' : (pct >= 35 ? '#ff9500' : 'var(--blue)')};"></div></div>
         </div>
       `;
+
+      const btnIcon = isMitigating
+        ? `<svg viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+        : `<svg viewBox="0 0 16 16" fill="none"><path d="M8 2l5 2.2v3.8c0 3.3-2.1 5.6-5 6.5-2.9-.9-5-3.2-5-6.5V4.2L8 2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
 
       document.getElementById("detailPanel").innerHTML = `
         <div class="detail-top">
@@ -821,9 +1031,11 @@
               <h2>${imp.line_name}</h2>
               <span class="status-pill pill-${imp.severity}">${statusLabel}</span>
             </div>
-            <div class="detail-meta">${imp.process_type} • ${imp.customer_order_id} • ${imp.formula_breakdown}</div>
+            <div class="detail-meta">${imp.process_type} • ${imp.customer_order_id}</div>
+            <div class="detail-meta" style="color:var(--text-muted);">${imp.formula_breakdown}</div>
           </div>
-          <button class="pill-btn pill-blue" onclick="escalateLine('${item.line_id}')" ${isMitigating || imp.severity === 'Nominal' ? 'disabled' : ''}>
+          <button class="btn btn-primary" onclick="escalateLine('${item.line_id}')" ${isMitigating || imp.severity === 'Nominal' ? 'disabled' : ''}>
+            ${btnIcon}
             ${isMitigating ? 'Mitigation Active' : (imp.severity === 'Nominal' ? 'Running Smoothly' : roleMeta.button_text)}
           </button>
         </div>
@@ -831,18 +1043,18 @@
         <div class="role-strip">${roleMetrics}</div>
 
         <div class="callout callout-blue">
-          <div class="callout-title">WHAT IS HAPPENING &amp; WHY</div>
+          <div class="callout-title">What Is Happening &amp; Why</div>
           <p>${reas.root_cause_synthesis}</p>
           <div class="tag-row">${reas.evidence_tags.map(t => `<span class="chip">${t}</span>`).join("")}</div>
         </div>
 
         <div class="callout callout-red">
-          <div class="callout-title">WHAT HAPPENS NEXT IF IGNORED (~${pred.estimated_ttd_hours}h window)</div>
+          <div class="callout-title">What Happens Next If Ignored (~${pred.estimated_ttd_hours}h window)</div>
           <p>${reas.predicted_cascade}</p>
         </div>
 
         <div class="model-strip">
-          <div class="model-strip-title">Multi-Dataset Risk Agreement (How the 3 trained models + operator notes scored this line)</div>
+          <div class="model-strip-title">Multi-Dataset Risk Agreement (3 Trained Real-Data Models + Floor Notes)</div>
           <div class="model-bars">
             ${bar("Microsoft PdM (24h)", mb.microsoft_pdm_pct)}
             ${bar("UCI AI4I (Physics)", mb.uci_ai4i_pct)}
@@ -865,20 +1077,22 @@
 
           <div class="inner-box">
             <h4>Floor Logs &amp; Supply Context</h4>
-            <div class="inner-sub" style="color:var(--text-secondary);">Cleaned signals from shop floor</div>
-            ${sig.recent_notes.map(n => `
-              <div class="log-bubble">
-                <div class="log-meta">${n.author_role} • ${n.timestamp}</div>
-                <div>${n.note_text}</div>
+            <div class="inner-sub" style="color:var(--text-secondary);">Preprocessed signals from shop floor</div>
+            <div class="log-list">
+              ${sig.recent_notes.map(n => `
+                <div class="log-row">
+                  <div class="log-meta">${n.author_role} • ${n.timestamp}</div>
+                  <div>${n.note_text}</div>
+                </div>
+              `).join("")}
+              <div class="log-row">
+                <div class="log-meta">Standardized Quality Status</div>
+                <div><strong>${sig.downtime_category}</strong> • Scrap ${sig.scrap_rate_pct}% • OEE Perf ${Math.round(sig.oee_performance * 100)}%</div>
               </div>
-            `).join("")}
-            <div class="log-bubble" style="margin-top:10px;">
-              <div class="log-meta">Standardized Quality Status</div>
-              <div><strong>${sig.downtime_category}</strong> • Scrap ${sig.scrap_rate_pct}% • OEE Perf ${Math.round(sig.oee_performance * 100)}%</div>
-            </div>
-            <div class="log-bubble">
-              <div class="log-meta">Parts &amp; Material Buffer</div>
-              <div>${sig.spare_part_name}: <strong>${sig.spare_part_stock} left</strong> • Supplier delay: <strong>${sig.supplier_delay_hours}h</strong></div>
+              <div class="log-row">
+                <div class="log-meta">Parts &amp; Material Buffer</div>
+                <div>${sig.spare_part_name}: <strong>${sig.spare_part_stock} left</strong> • Supplier delay: <strong>${sig.supplier_delay_hours}h</strong></div>
+              </div>
             </div>
           </div>
         </div>
@@ -893,7 +1107,7 @@
 
       const tbody = document.getElementById("ticketTableBody");
       if (count === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="color:var(--text-muted);text-align:center;padding:18px;">Select any line above and click the blue action button to log a mitigation ticket.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="color:var(--text-muted);text-align:center;padding:22px;">Select any line above and click the blue action button to log a mitigation ticket.</td></tr>`;
         return;
       }
       tbody.innerHTML = state.escalations.map(t => `
@@ -901,7 +1115,7 @@
           <td><strong>${t.ticket_id}</strong></td>
           <td>${t.timestamp}</td>
           <td>${t.line_name}</td>
-          <td>${t.role}</td>
+          <td><span class="chip">${t.role}</span></td>
           <td>${t.action_taken}</td>
           <td class="c-blue"><strong>+${t.downtime_avoided_h}h</strong></td>
           <td class="c-green"><strong>${fmtINR(t.cost_saved_inr)}</strong></td>
@@ -940,7 +1154,7 @@
         </div>
 
         <div class="callout callout-blue" style="margin-top:0;margin-bottom:16px;">
-          <div class="callout-title">WHY MULTI-SIGNAL BEATS STANDARD THRESHOLDS</div>
+          <div class="callout-title">Why Multi-Signal Beats Standard Thresholds</div>
           <p>A single-sensor vibration rule achieves only <strong>${pdm.single_sensor_baseline_acc_pct}%</strong> accuracy on Microsoft PdM. Combining telemetry + error logs + maintenance age jumps accuracy to <strong>${pdm.accuracy_pct}%</strong> (<strong>+${pdm.accuracy_gain_pct}% gain</strong>).</p>
         </div>
 
@@ -955,23 +1169,27 @@
         <div class="two-col">
           <div class="inner-box">
             <h4>Before vs After Cleaning Examples</h4>
-            <table>
-              <thead><tr><th>Raw Messy Value</th><th>Cleaned Standard Value</th></tr></thead>
-              <tbody>
-                ${a.timestamp_samples.slice(0, 3).map(s => `<tr><td>${s.raw}</td><td class="c-blue">${s.clean}</td></tr>`).join("")}
-                ${a.downtime_samples.slice(0, 4).map(d => `<tr><td>${d.raw}</td><td class="c-green">${d.standardized}</td></tr>`).join("")}
-              </tbody>
-            </table>
+            <div class="table-wrap" style="margin-top:8px;">
+              <table>
+                <thead><tr><th>Raw Messy Value</th><th>Cleaned Standard Value</th></tr></thead>
+                <tbody>
+                  ${a.timestamp_samples.slice(0, 3).map(s => `<tr><td>${s.raw}</td><td class="c-blue">${s.clean}</td></tr>`).join("")}
+                  ${a.downtime_samples.slice(0, 4).map(d => `<tr><td>${d.raw}</td><td class="c-green">${d.standardized}</td></tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
           </div>
           <div class="inner-box">
             <h4>Top Predictive Drivers (PdM + AI4I)</h4>
-            <table>
-              <thead><tr><th>Feature Signal</th><th>Dataset</th><th>Importance</th></tr></thead>
-              <tbody>
-                ${pdm.top_features.slice(0, 4).map(f => `<tr><td>${f.feature}</td><td>Microsoft PdM</td><td><strong>${f.importance_pct}%</strong></td></tr>`).join("")}
-                ${ai.top_features.slice(0, 3).map(f => `<tr><td>${f.feature}</td><td>UCI AI4I</td><td><strong>${f.importance_pct}%</strong></td></tr>`).join("")}
-              </tbody>
-            </table>
+            <div class="table-wrap" style="margin-top:8px;">
+              <table>
+                <thead><tr><th>Feature Signal</th><th>Dataset</th><th>Importance</th></tr></thead>
+                <tbody>
+                  ${pdm.top_features.slice(0, 4).map(f => `<tr><td>${f.feature}</td><td>Microsoft PdM</td><td><strong>${f.importance_pct}%</strong></td></tr>`).join("")}
+                  ${ai.top_features.slice(0, 3).map(f => `<tr><td>${f.feature}</td><td>UCI AI4I</td><td><strong>${f.importance_pct}%</strong></td></tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       `;
@@ -1000,6 +1218,9 @@
       state = data.dashboard;
       renderAll();
       showToast(`Ticket ${data.ticket.ticket_id} logged — ${data.ticket.line_name} is now Mitigating.`);
+      if (lenis) {
+        lenis.scrollTo("#auditSection", { offset: -80 });
+      }
     };
 
     document.getElementById("roleTabs").addEventListener("click", (e) => {
@@ -1032,15 +1253,18 @@
       selectedLineId = state.lines[0]?.line_id || null;
       renderAll();
       showToast("Reset to initial plant state.");
+      if (lenis) lenis.scrollTo(0);
     });
 
     document.getElementById("pipelineBtn").addEventListener("click", () => {
       renderPipelineModal();
       document.getElementById("pipelineModal").classList.add("open");
+      if (lenis) lenis.stop();
     });
 
     document.getElementById("closeModalBtn").addEventListener("click", () => {
       document.getElementById("pipelineModal").classList.remove("open");
+      if (lenis) lenis.start();
     });
 
     fetchDashboard();

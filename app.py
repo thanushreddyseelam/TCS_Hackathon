@@ -9,6 +9,7 @@ import uuid
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 import pandas as pd
 
@@ -60,12 +61,23 @@ class PlantDecisionStore:
         prob_rank_map = {p["line_id"]: idx + 1 for idx, p in enumerate(prob_sorted)}
 
         enriched: list[dict[str, Any]] = []
+        healthy_lines = [
+            str(r["line_id"])
+            for _, r in features_df.iterrows()
+            if pred_by_line[str(r["line_id"])]["disruption_probability"] < 0.35
+        ]
         for _, row in features_df.iterrows():
             row_dict = row.to_dict()
             line_id = str(row_dict["line_id"])
             pred = pred_by_line[line_id]
             status = self.mitigation_state.get(line_id, "Active")
             impact = score_business_impact(row_dict, pred, mitigation_status=status)
+            fallback_candidates = [lid for lid in healthy_lines if lid != line_id]
+            row_dict["backup_line_hint"] = (
+                f"healthy {fallback_candidates[0].replace('_', ' ').title().replace('Line ', 'Line ')}"
+                if fallback_candidates
+                else "standby sub-assembly cell"
+            )
             reasoning = generate_line_reasoning(row_dict, pred, impact, use_live_llm=False)
 
             enriched.append(
@@ -209,6 +221,7 @@ class PlantDecisionStore:
 
 
 app = FastAPI(title="SentinelFlow AI — Predictive Manufacturing DSS", version="2.0.0")
+app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 store = PlantDecisionStore()
 
 

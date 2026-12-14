@@ -156,7 +156,7 @@ def _build_deterministic_reasoning(line_row: dict[str, Any], pred: dict[str, Any
                 ),
                 "recommended_actions": [
                     f"Approve ₹{impact['overtime_cost_4h_inr']:,.0f} standby shift buffer to protect delivery (saves ~₹{impact['potential_savings_inr']/100000:.2f}L).",
-                    f"Shift urgent order volume to {'standby sub-assembly cell' if line_row['line_id'] == 'LINE_D' else 'healthy Line D'} if stoppage exceeds {ttd}h.",
+                    f"Shift urgent order volume to {line_row.get('backup_line_hint', 'standby sub-assembly cell')} if stoppage exceeds {ttd}h.",
                     "Expedite emergency spare courier now (local crib stock is 0)." if stock == 0 else "Confirm priority dispatch slot once floor clears.",
                 ],
             },
