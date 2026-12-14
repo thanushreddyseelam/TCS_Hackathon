@@ -1853,7 +1853,8 @@
 
     if (typeof barba !== "undefined") {
       barba.init({
-        prevent: ({ el }) => el && el.hasAttribute("download"),
+        preventRunning: true,
+        prevent: ({ el }) => el && (el.hasAttribute("download") || el.pathname === window.location.pathname),
         transitions: [
           {
             name: "sentinelflow-slide-blur",
@@ -1864,7 +1865,7 @@
                     { opacity: 1, transform: "translateY(0px) scale(1)", filter: "blur(0px)" },
                     { opacity: 0, transform: "translateY(-10px) scale(0.992)", filter: "blur(4px)" },
                   ],
-                  { duration: 180, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" }
+                  { duration: 170, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" }
                 ).finished;
               }
             },
@@ -1877,19 +1878,17 @@
             enter(data) {
               if (lenis) lenis.scrollTo(0, { immediate: true });
               if (data.next.container.animate) {
-                return data.next.container.animate(
+                const anim = data.next.container.animate(
                   [
                     { opacity: 0, transform: "translateY(14px) scale(0.992)", filter: "blur(5px)" },
                     { opacity: 1, transform: "translateY(0px) scale(1)", filter: "blur(0px)" },
                   ],
-                  { duration: 300, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
-                ).finished;
+                  { duration: 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+                );
+                return anim.finished.then(() => anim.cancel());
               }
             },
-            afterEnter(data) {
-              data.next.container.style.transform = "";
-              data.next.container.style.filter = "";
-              data.next.container.style.opacity = "";
+            afterEnter() {
               setTimeout(() => Object.values(charts).forEach(c => c && c.resize && c.resize()), 30);
             },
           },
