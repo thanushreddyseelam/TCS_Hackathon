@@ -93,6 +93,32 @@ def test_api_dashboard_escalate_and_inject_flow() -> None:
         assert page.status_code == 200
         assert f'data-barba-namespace="{ns}"' in page.text
 
+    # Test time progression dynamically updates explanations & steps
+    adv_res = client.post("/api/advance-time")
+    assert adv_res.status_code == 200
+    assert adv_res.json()["sim_time"] == "13:30 IST"
+
+    # Test applying custom/edited dataset rows to live Command Center
+    apply_res = client.post(
+        "/api/apply-dataset-to-plant",
+        json={
+            "rows": [
+                {
+                    "timestamp": "14/12/2026 02:00 PM",
+                    "line_id": "LINE_D",
+                    "temp_c": 46.2,
+                    "vibration_mms": 62.5,
+                    "torque_nm": 71.0,
+                    "raw_buffer_hours": 0.9,
+                    "downtime_code": "mech_fail",
+                }
+            ]
+        },
+    )
+    assert apply_res.status_code == 200
+    app_lines = {l["line_id"]: l for l in apply_res.json()["dashboard"]["lines"]}
+    assert app_lines["LINE_D"]["prediction"]["disruption_probability_pct"] >= 35.0
+
     # Test built-in sample dataset analyzer
     sample_res = client.post("/api/analyze-sample-dataset", json={"sample_id": "messy_telemetry"})
     assert sample_res.status_code == 200

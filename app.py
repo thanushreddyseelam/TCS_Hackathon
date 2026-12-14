@@ -54,6 +54,10 @@ class SampleDatasetRequest(BaseModel):
     sample_id: str = "messy_telemetry"
 
 
+class ApplyDatasetRequest(BaseModel):
+    rows: list[dict[str, Any]]
+
+
 class PlantDecisionStore:
     """In-memory state manager coordinating preprocessing, 3-dataset ML inference, impact, and escalations."""
 
@@ -86,7 +90,8 @@ class PlantDecisionStore:
         self.reset()
 
     def reset(self) -> None:
-        self.raw_tables = generate_live_plant_tables()
+        self.sim_time = datetime(2026, 12, 14, 13, 15, 0, tzinfo=IST_TZ)
+        self.raw_tables = generate_live_plant_tables(base_time=self.sim_time)
         self.mitigation_state: dict[str, str] = {}
         self.escalations: list[dict[str, Any]] = []
         self.injected_events: list[str] = []
@@ -302,8 +307,163 @@ class PlantDecisionStore:
         self._recompute()
         return {"line_id": req.line_id, "dashboard": self.get_dashboard()}
 
+    def advance_time(self, minutes: int = 15) -> dict[str, Any]:
+        """Advance plant simulation clock by +15 mins; unmitigated issues worsen, mitigated lines recover."""
+        self.sim_time = self.sim_time + timedelta(minutes=minutes)
+        ts_str = self.sim_time.strftime("%d/%m/%Y %I:%M %p")
+        rng = pd.Series([0.0])  # deterministic small step
+
+        new_t_rows = []
+        new_q_rows = []
+        for item in self.enriched_lines:
+            lid = item["line_id"]
+            sev = item["impact"]["severity"]
+            latest_t = self.cleaned_tables["machine_telemetry"][
+                self.cleaned_tables["machine_telemetry"]["line_id"] == lid
+            ].iloc[-1]
+            latest_q = self.cleaned_tables["quality_defect_logs"][
+                self.cleaned_tables["quality_defect_logs"]["line_id"] == lid
+            ].iloc[-1]
+
+            if sev == "Mitigating":
+                temp_d, vib_d, torque_d, press_d, scrap_d, err_d = -0.8, -1.9, -2.5, 2.5, -0.45, -1
+                buf_d = 0.2
+            elif sev in {"Critical", "Elevated"}:
+                temp_d, vib_d, torque_d, press_d, scrap_d, err_d = 0.7, 1.8, 2.1, -1.8, 0.35, 1
+                buf_d = -0.25
+            else:
+                temp_d, vib_d, torque_d, press_d, scrap_d, err_d = 0.1, 0.2, 0.3, -0.2, 0.02, 0
+                buf_d = -0.1
+
+            new_t_rows.append(
+                {
+                    "timestamp": ts_str,
+                    "line_id": lid,
+                    "air_temp_c": round(float(latest_t["air_temp_c"]) + temp_d * 0.5, 2),
+                    "process_temp_c": round(max(32.0, float(latest_t["process_temp_c"]) + temp_d), 2),
+                    "rpm": round(float(latest_t["rpm"]) - (12.0 if sev in {"Critical", "Elevated"} else 0.0), 1),
+                    "torque_nm": round(max(30.0, float(latest_t["torque_nm"]) + torque_d), 2),
+                    "tool_wear_min": round(float(latest_t["tool_wear_min"]) + (6.0 if sev != "Mitigating" else 0.0), 1),
+                    "type_code": float(latest_t["type_code"]),
+                    "volt": round(float(latest_t["volt"]) + (1.5 if sev == "Critical" else 0.0), 2),
+                    "pressure": round(max(55.0, float(latest_t["pressure"]) + press_d), 2),
+                    "vibration": round(max(34.0, float(latest_t["vibration"]) + vib_d), 2),
+                    "cycle_time_s": round(max(20.0, float(latest_t["cycle_time_s"]) + (0.9 if sev in {"Critical", "Elevated"} else -0.4)), 2),
+                    "error1_24h": max(0, int(latest_t["error1_24h"]) + err_d),
+                    "error2_24h": int(latest_t["error2_24h"]),
+                    "error3_24h": int(latest_t["error3_24h"]),
+                    "error4_24h": int(latest_t["error4_24h"]),
+                    "error5_24h": int(latest_t["error5_24h"]),
+                    "days_since_maint": float(latest_t["days_since_maint"]),
+                    "machine_age": float(latest_t["machine_age"]),
+                    "model_code": float(latest_t["model_code"]),
+                }
+            )
+            new_q_rows.append(
+                {
+                    "timestamp": ts_str,
+                    "line_id": lid,
+                    "scrap_rate_pct": round(max(0.3, float(latest_q["scrap_rate_pct"]) + scrap_d), 2),
+                    "dimensional_variance_mm": float(latest_q["dimensional_variance_mm"]),
+                    "raw_downtime_code": str(latest_q["raw_downtime_code"]),
+                }
+            )
+            inv_mask = self.raw_tables["material_inventory"]["line_id"] == lid
+            cur_buf = float(self.raw_tables["material_inventory"].loc[inv_mask, "raw_buffer_hours"].iloc[-1])
+            self.raw_tables["material_inventory"].loc[inv_mask, "raw_buffer_hours"] = round(max(0.2, cur_buf + buf_d), 2)
+
+        self.raw_tables["machine_telemetry"] = pd.concat(
+            [self.raw_tables["machine_telemetry"], pd.DataFrame(new_t_rows)], ignore_index=True
+        )
+        self.raw_tables["quality_defect_logs"] = pd.concat(
+            [self.raw_tables["quality_defect_logs"], pd.DataFrame(new_q_rows)], ignore_index=True
+        )
+        self._recompute()
+        return {"sim_time": self.sim_time.strftime("%H:%M IST"), "dashboard": self.get_dashboard()}
+
+    def apply_dataset_rows(self, rows: list[dict[str, Any]]) -> dict[str, Any]:
+        """Push user-added or user-edited CSV rows directly into the live plant monitor."""
+        if not rows:
+            raise HTTPException(status_code=400, detail="No rows provided to apply.")
+
+        valid_lines = ["LINE_A", "LINE_B", "LINE_C", "LINE_D"]
+        now_ist = self.sim_time + timedelta(minutes=5)
+        self.sim_time = now_ist
+        applied = 0
+
+        for idx, row in enumerate(rows[-12:]):
+            raw_lid = str(row.get("line_id", "")).strip().upper()
+            lid = raw_lid if raw_lid in valid_lines else valid_lines[idx % 4]
+            latest_t = self.cleaned_tables["machine_telemetry"][
+                self.cleaned_tables["machine_telemetry"]["line_id"] == lid
+            ].iloc[-1]
+
+            def _num(keys: tuple[str, ...], fallback: float) -> float:
+                for k in keys:
+                    if k in row and row[k] not in (None, "", "nan"):
+                        try:
+                            return float(row[k])
+                        except (ValueError, TypeError):
+                            pass
+                return fallback
+
+            proc_t = _num(("temp_c", "process_temp_c", "Process temperature [K]"), float(latest_t["process_temp_c"]))
+            if proc_t > 200:
+                proc_t -= 273.15  # auto-convert Kelvin from AI4I CSVs!
+            vib = _num(("vibration_mms", "vibration", "Vibration"), float(latest_t["vibration"]))
+            torque = _num(("torque_nm", "Torque [Nm]"), float(latest_t["torque_nm"]))
+            rpm = _num(("rpm", "Rotational speed [rpm]"), float(latest_t["rpm"]))
+
+            new_t = {
+                "timestamp": str(row.get("timestamp") or now_ist.strftime("%d/%m/%Y %I:%M %p")),
+                "line_id": lid,
+                "air_temp_c": round(proc_t - 10.2, 2),
+                "process_temp_c": round(proc_t, 2),
+                "rpm": round(rpm, 1),
+                "torque_nm": round(torque, 2),
+                "tool_wear_min": _num(("tool_wear_min", "Tool wear [min]"), float(latest_t["tool_wear_min"])),
+                "type_code": float(latest_t["type_code"]),
+                "volt": float(latest_t["volt"]),
+                "pressure": float(latest_t["pressure"]),
+                "vibration": round(vib, 2),
+                "cycle_time_s": float(latest_t["cycle_time_s"]),
+                "error1_24h": int(latest_t["error1_24h"]) + (1 if vib >= 48.0 else 0),
+                "error2_24h": int(latest_t["error2_24h"]) + (1 if proc_t >= 41.0 else 0),
+                "error3_24h": int(latest_t["error3_24h"]),
+                "error4_24h": int(latest_t["error4_24h"]),
+                "error5_24h": int(latest_t["error5_24h"]),
+                "days_since_maint": float(latest_t["days_since_maint"]),
+                "machine_age": float(latest_t["machine_age"]),
+                "model_code": float(latest_t["model_code"]),
+            }
+            self.raw_tables["machine_telemetry"] = pd.concat(
+                [self.raw_tables["machine_telemetry"], pd.DataFrame([new_t])], ignore_index=True
+            )
+
+            if "raw_buffer_hours" in row and row["raw_buffer_hours"] not in (None, ""):
+                inv_mask = self.raw_tables["material_inventory"]["line_id"] == lid
+                self.raw_tables["material_inventory"].loc[inv_mask, "raw_buffer_hours"] = float(row["raw_buffer_hours"])
+
+            if "downtime_code" in row and str(row["downtime_code"]).strip():
+                new_q = {
+                    "timestamp": now_ist.strftime("%d/%m/%Y %I:%M %p"),
+                    "line_id": lid,
+                    "scrap_rate_pct": 4.2 if "fail" in str(row["downtime_code"]).lower() else 1.5,
+                    "dimensional_variance_mm": 0.14 if "fail" in str(row["downtime_code"]).lower() else 0.05,
+                    "raw_downtime_code": str(row["downtime_code"]),
+                }
+                self.raw_tables["quality_defect_logs"] = pd.concat(
+                    [self.raw_tables["quality_defect_logs"], pd.DataFrame([new_q])], ignore_index=True
+                )
+            self.mitigation_state[lid] = "Active"
+            applied += 1
+
+        self._recompute()
+        return {"applied_rows": applied, "dashboard": self.get_dashboard()}
+
     def get_dashboard(self) -> dict[str, Any]:
         return {
+            "sim_time": self.sim_time.strftime("%H:%M IST"),
             "kpis": self.kpis,
             "lines": self.enriched_lines,
             "model_metrics": self.model_metrics,
@@ -375,6 +535,16 @@ def post_inject_disruption(req: InjectDisruptionRequest) -> dict[str, Any]:
 @app.post("/api/what-if")
 def post_what_if(req: WhatIfRequest) -> dict[str, Any]:
     return store.apply_what_if(req)
+
+
+@app.post("/api/advance-time")
+def post_advance_time() -> dict[str, Any]:
+    return store.advance_time(minutes=15)
+
+
+@app.post("/api/apply-dataset-to-plant")
+def post_apply_dataset_to_plant(req: ApplyDatasetRequest) -> dict[str, Any]:
+    return store.apply_dataset_rows(req.rows)
 
 
 @app.post("/api/reset")
