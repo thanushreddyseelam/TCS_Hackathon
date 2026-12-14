@@ -14,6 +14,7 @@ from pydantic import BaseModel
 import pandas as pd
 
 from src.data_generator import LIVE_DISRUPTION_PRESETS, generate_live_plant_tables
+from src.dataset_analyzer import analyze_uploaded_csv, get_sample_csv_payload
 from src.impact_engine import compute_plant_kpis, score_business_impact
 from src.ml_engine import MultiDatasetRiskEngine
 from src.preprocessing import preprocess_plant_tables
@@ -42,6 +43,15 @@ class WhatIfRequest(BaseModel):
     raw_buffer_hours: float
     supplier_delay_hours: float
     operator_note: str = ""
+
+
+class DatasetUploadRequest(BaseModel):
+    filename: str = "uploaded_dataset.csv"
+    csv_text: str
+
+
+class SampleDatasetRequest(BaseModel):
+    sample_id: str = "messy_telemetry"
 
 
 class PlantDecisionStore:
@@ -342,6 +352,11 @@ def serve_models_ui() -> HTMLResponse:
     return _render_page("models")
 
 
+@app.get("/dataset", response_class=HTMLResponse)
+def serve_dataset_ui() -> HTMLResponse:
+    return _render_page("dataset")
+
+
 @app.get("/api/dashboard")
 def get_dashboard() -> dict[str, Any]:
     return store.get_dashboard()
@@ -375,6 +390,20 @@ def get_pipeline_health() -> dict[str, Any]:
         "model_metrics": store.model_metrics,
         "dataset_stats": store.dataset_stats,
     }
+
+
+@app.post("/api/analyze-dataset")
+def post_analyze_dataset(req: DatasetUploadRequest) -> dict[str, Any]:
+    try:
+        return analyze_uploaded_csv(filename=req.filename, csv_text=req.csv_text)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/analyze-sample-dataset")
+def post_analyze_sample_dataset(req: SampleDatasetRequest) -> dict[str, Any]:
+    filename, csv_text = get_sample_csv_payload(req.sample_id)
+    return analyze_uploaded_csv(filename=filename, csv_text=csv_text)
 
 
 if __name__ == "__main__":

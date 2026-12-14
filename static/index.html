@@ -583,6 +583,40 @@
     .dataset-stat { font-size: 26px; font-weight: 700; color: var(--cyan); letter-spacing: -0.03em; }
     .dataset-sub { font-size: 11.5px; color: var(--text-secondary); margin-top: 4px; }
 
+    /* Dataset Upload & Analyzer Styles */
+    .upload-zone {
+      border: 1.5px dashed rgba(10, 132, 255, 0.45);
+      background: linear-gradient(180deg, rgba(10, 132, 255, 0.08), rgba(255, 255, 255, 0.02));
+      border-radius: var(--radius-xl);
+      padding: 22px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      transition: all 0.18s ease;
+    }
+    .upload-zone.dragover {
+      border-color: var(--cyan);
+      background: rgba(10, 132, 255, 0.16);
+      transform: scale(1.005);
+    }
+    .rec-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
+    .rec-card {
+      background: var(--glass);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--glass-shadow);
+    }
+    .rec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+    .rec-cat { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cyan); }
+    .rec-title { font-size: 14.5px; font-weight: 700; color: #ffffff; margin-bottom: 4px; letter-spacing: -0.015em; }
+    .rec-detail { font-size: 11.5px; color: var(--text-secondary); line-height: 1.48; }
+    @media (max-width: 1120px) { .rec-grid { grid-template-columns: 1fr; } }
+
     .toast {
       position: fixed; bottom: 20px; right: 24px;
       background: rgba(20, 20, 28, 0.85); backdrop-filter: saturate(180%) blur(20px);
@@ -642,6 +676,13 @@
               Models &amp; Data
             </span>
             <span class="nav-badge">98.8%</span>
+          </a>
+          <a class="nav-btn" href="/dataset" data-view="dataset" style="text-decoration:none;">
+            <span class="nav-btn-left">
+              <svg viewBox="0 0 16 16" fill="none"><path d="M8 10.5v-7M5 6.5L8 3.5l3 3M3 13h10" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Upload Dataset
+            </span>
+            <span class="nav-badge">CSV Lab</span>
           </a>
         </nav>
       </div>
@@ -886,6 +927,28 @@
         <div class="view-pane" id="view-models">
           <div id="modelsPageBody"></div>
         </div>
+
+        <!-- VIEW 5: CUSTOM DATASET UPLOAD & HEALTHY / ABNORMAL ANALYZER -->
+        <div class="view-pane" id="view-dataset">
+          <div class="upload-zone" id="csvDropZone">
+            <div>
+              <h3 style="font-size:20px;font-weight:700;color:#ffffff;letter-spacing:-0.02em;">Upload Manufacturing CSV Dataset</h3>
+              <p style="font-size:12px;color:var(--text-secondary);margin-top:4px;">Drop any telemetry, AI4I, OEE, or sensor CSV here. SentinelFlow automatically cleans timestamps &amp; codes, splits <strong>Healthy vs Abnormal</strong> rows, and generates dataset recommendations.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input type="file" id="csvFileInput" accept=".csv,text/csv" aria-label="Choose CSV file to analyze" style="display:none;" />
+              <button class="btn btn-primary" id="pickCsvBtn">
+                <svg viewBox="0 0 16 16" fill="none"><path d="M8 10.5v-7M5 6.5L8 3.5l3 3M3 13h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Choose CSV File
+              </button>
+              <button class="btn btn-secondary" onclick="loadSampleDataset('messy_telemetry')">Sample: Messy Telemetry</button>
+              <button class="btn btn-secondary" onclick="loadSampleDataset('ai4i_sample')">Sample: AI4I (300)</button>
+              <button class="btn btn-secondary" onclick="loadSampleDataset('mfg005_sample')">Sample: MFG005 (250)</button>
+            </div>
+          </div>
+
+          <div id="datasetAnalyzerBody"></div>
+        </div>
         </div>
       </main>
     </div>
@@ -937,6 +1000,8 @@
     let sortAsc = false;
     let searchQuery = "";
     let whatIfTimer = null;
+    let datasetAnalysis = null;
+    let datasetSplitTab = "abnormal";
     const charts = {};
 
     const $c = (sel) => (activeContainer ? activeContainer.querySelector(sel) : document.querySelector(sel));
@@ -954,12 +1019,14 @@
       analytics: ["Visual Analytics Studio", "8 distinct interactive chart types: Heatmap, AI4I Scatter, Combo Pareto, Doughnut, Radar & more"],
       matrix: ["Operations Matrix & Audit Log", "Sortable 12-column live plant telemetry matrix, CSV export & ticket history"],
       models: ["Real Datasets, Preprocessing & ML Benchmark", "Microsoft Azure PdM (98.83%), UCI AI4I 2020 (98.25%) & HuggingFace MFG005 (88.69%)"],
+      dataset: ["Dataset Upload & Health Analyzer", "Upload any CSV to inspect Dataset Recommendations, Healthy Dataset & Abnormal Dataset splits"],
     };
     const VIEW_TO_ROUTE = {
       command: "/",
       analytics: "/analytics",
       matrix: "/matrix",
       models: "/models",
+      dataset: "/dataset",
     };
 
     const fmtINR = (val) => {
@@ -1677,6 +1744,191 @@
       });
     }
 
+    function downloadTextCsv(filename, text) {
+      const blob = new Blob([text], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      showToast(`Downloaded ${filename}`);
+    }
+
+    window.loadSampleDataset = async (sampleId) => {
+      const res = await fetch("/api/analyze-sample-dataset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sample_id: sampleId }),
+      });
+      datasetAnalysis = await res.json();
+      renderDatasetLab();
+      showToast(`Analyzed ${datasetAnalysis.summary.filename}`);
+    };
+
+    window.analyzeCsvText = async (filename, csvText) => {
+      const res = await fetch("/api/analyze-dataset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename, csv_text: csvText }),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        showToast(`Upload error: ${err.detail || "Invalid CSV"}`);
+        return;
+      }
+      datasetAnalysis = await res.json();
+      renderDatasetLab();
+      showToast(`Analyzed ${datasetAnalysis.summary.filename}`);
+    };
+
+    window.switchDatasetTab = (tab) => {
+      datasetSplitTab = tab;
+      renderDatasetLab();
+    };
+
+    function renderDatasetLab() {
+      const host = $c("#datasetAnalyzerBody");
+      if (!host) return;
+      if (!datasetAnalysis) {
+        loadSampleDataset("messy_telemetry");
+        return;
+      }
+
+      const d = datasetAnalysis;
+      const s = d.summary;
+      const recs = d.recommendations;
+      const colHits = d.column_anomaly_counts;
+      const activeRows = datasetSplitTab === "abnormal" ? d.abnormal_rows : d.healthy_rows;
+      const cols = d.preview_columns.slice(0, 9);
+      const pillForPrio = (p) => p === "Critical" ? "Critical" : (p === "High" || p === "Medium" ? "Elevated" : (p === "Optimal" ? "Nominal" : "Mitigating"));
+
+      host.innerHTML = `
+        <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px;">
+          <div class="kpi-card">
+            <div class="kpi-label">Uploaded File &amp; Quality</div>
+            <div class="kpi-value c-cyan">${s.data_quality_score}/100</div>
+            <div class="kpi-sub">${s.filename} (${s.total_rows.toLocaleString()} rows × ${s.total_columns} cols)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Healthy Dataset</div>
+            <div class="kpi-value c-green">${s.healthy_count.toLocaleString()} <span style="font-size:15px;">(${s.healthy_pct}%)</span></div>
+            <div class="kpi-sub">Rows within normal operating bounds</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Abnormal Dataset</div>
+            <div class="kpi-value c-red">${s.abnormal_count.toLocaleString()} <span style="font-size:15px;">(${s.abnormal_pct}%)</span></div>
+            <div class="kpi-sub">Flagged spikes, missing pings or failures</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Preprocessing Applied</div>
+            <div class="kpi-value c-amber">${s.missing_imputed + s.outliers_flagged}</div>
+            <div class="kpi-sub">${s.missing_imputed} imputed • ${s.outliers_flagged} anomalies • ${s.timestamps_normalized} timestamps</div>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-bottom:10px;">
+          <span class="section-title">Dataset Recommendations</span>
+          <span class="section-hint">Auto-generated data engineering, ML balance &amp; plant action insights</span>
+        </div>
+        <div class="rec-grid">
+          ${recs.map(r => `
+            <div class="rec-card">
+              <div class="rec-head">
+                <span class="rec-cat">${r.category}</span>
+                <span class="status-pill pill-${pillForPrio(r.priority)}">${r.priority}</span>
+              </div>
+              <div class="rec-title">${r.title}</div>
+              <div class="rec-detail">${r.detail}</div>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="section-head">
+              <div>
+                <div class="section-title">Healthy vs Abnormal Split (Doughnut)</div>
+                <div class="section-hint">${s.healthy_count} Healthy vs ${s.abnormal_count} Abnormal observations</div>
+              </div>
+            </div>
+            <div class="chart-box" style="height:220px;"><canvas id="dsSplitChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="section-head">
+              <div>
+                <div class="section-title">Top Abnormal Signal Drivers (Bar)</div>
+                <div class="section-hint">Columns triggering statistical/IQR deviations</div>
+              </div>
+            </div>
+            <div class="chart-box" style="height:220px;"><canvas id="dsDriversChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <span class="section-title">${datasetSplitTab === 'abnormal' ? 'Abnormal Dataset' : 'Healthy Dataset'} Preview</span>
+              <div class="segmented">
+                <button class="seg-btn ${datasetSplitTab === 'abnormal' ? 'active' : ''}" onclick="switchDatasetTab('abnormal')">Abnormal (${s.abnormal_count})</button>
+                <button class="seg-btn ${datasetSplitTab === 'healthy' ? 'active' : ''}" onclick="switchDatasetTab('healthy')">Healthy (${s.healthy_count})</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-secondary" id="dlAbnormalBtn">Download Abnormal CSV</button>
+              <button class="btn btn-secondary" id="dlHealthyBtn">Download Healthy CSV</button>
+              <button class="btn btn-primary" style="height:35px;" id="dlCleanedBtn">Download Full Cleaned CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>Anomaly %</th>
+                  <th>Detected Reasons</th>
+                  ${cols.filter(c => !['health_status','anomaly_score_pct','abnormal_reasons'].includes(c)).map(c => `<th>${c}</th>`).join("")}
+                </tr>
+              </thead>
+              <tbody>
+                ${activeRows.length === 0
+                  ? `<tr><td colspan="12" style="text-align:center;color:var(--text-muted);padding:20px;">No rows in this split.</td></tr>`
+                  : activeRows.slice(0, 40).map(row => `
+                      <tr>
+                        <td><span class="status-pill pill-${row.health_status === 'Abnormal' ? 'Critical' : 'Nominal'}">${row.health_status}</span></td>
+                        <td><strong class="${row.anomaly_score_pct >= 65 ? 'c-red' : (row.anomaly_score_pct >= 35 ? 'c-amber' : 'c-green')}">${row.anomaly_score_pct}%</strong></td>
+                        <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;color:var(--text-secondary);">${row.abnormal_reasons}</td>
+                        ${cols.filter(c => !['health_status','anomaly_score_pct','abnormal_reasons'].includes(c)).map(c => `<td>${row[c] === null || row[c] === undefined ? '—' : row[c]}</td>`).join("")}
+                      </tr>
+                    `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      const dlAb = $c("#dlAbnormalBtn"), dlHe = $c("#dlHealthyBtn"), dlCl = $c("#dlCleanedBtn");
+      if (dlAb) dlAb.onclick = () => downloadTextCsv(`abnormal_${s.filename}`, d.abnormal_csv);
+      if (dlHe) dlHe.onclick = () => downloadTextCsv(`healthy_${s.filename}`, d.healthy_csv);
+      if (dlCl) dlCl.onclick = () => downloadTextCsv(`cleaned_${s.filename}`, d.cleaned_csv);
+
+      upsertChart("dsSplit", "dsSplitChart", {
+        type: "doughnut",
+        data: {
+          labels: ["Healthy Rows", "Abnormal Rows"],
+          datasets: [{ data: [s.healthy_count, s.abnormal_count], backgroundColor: ["#30d158", "#ff453a"], borderColor: "#0e0e13", borderWidth: 3 }],
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: "62%", plugins: { legend: { position: "right", labels: { boxWidth: 11, usePointStyle: true } } } },
+      });
+
+      upsertChart("dsDrivers", "dsDriversChart", {
+        type: "bar",
+        data: {
+          labels: colHits.length ? colHits.map(x => x.column) : ["No column anomalies"],
+          datasets: [{ label: "Flagged Rows", data: colHits.length ? colHits.map(x => x.abnormal_hits) : [0], backgroundColor: "#ff9f0a", borderRadius: 5 }],
+        },
+        options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: "rgba(255,255,255,0.06)" } }, y: { grid: { display: false } } } },
+      });
+    }
+
     function renderActiveNamespace(ns) {
       renderKPIs();
       if (ns === "command") {
@@ -1689,6 +1941,8 @@
         renderMatrixAndAudit();
       } else if (ns === "models") {
         renderModelsPage();
+      } else if (ns === "dataset") {
+        renderDatasetLab();
       }
     }
 
@@ -1833,6 +2087,33 @@
           showToast("Exported sentinelflow_plant_risk_report.csv");
         });
       }
+
+      const pickBtn = root.querySelector("#pickCsvBtn");
+      const fileInp = root.querySelector("#csvFileInput");
+      const dropZone = root.querySelector("#csvDropZone");
+      if (pickBtn && fileInp) {
+        pickBtn.addEventListener("click", () => fileInp.click());
+        fileInp.addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => analyzeCsvText(file.name, reader.result);
+          reader.readAsText(file);
+        });
+      }
+      if (dropZone) {
+        dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("dragover"); });
+        dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+        dropZone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          dropZone.classList.remove("dragover");
+          const file = e.dataTransfer.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => analyzeCsvText(file.name, reader.result);
+          reader.readAsText(file);
+        });
+      }
     }
 
     document.getElementById("roleTabs").addEventListener("click", (e) => {
@@ -1882,10 +2163,18 @@
     syncActiveViewUI(initialNs, activeContainer);
     bindContainerListeners(activeContainer);
 
+    // Prevent same-URL reload clicks inside persistent sidebar
+    document.getElementById("sideNav").addEventListener("click", (e) => {
+      const link = e.target.closest("a.nav-btn");
+      if (link && link.pathname === window.location.pathname) {
+        e.preventDefault();
+      }
+    });
+
     if (typeof barba !== "undefined") {
       barba.init({
         preventRunning: true,
-        prevent: ({ el }) => el && (el.hasAttribute("download") || el.pathname === window.location.pathname),
+        prevent: ({ el }) => el && el.hasAttribute("download"),
         transitions: [
           {
             name: "sentinelflow-glass-slide",

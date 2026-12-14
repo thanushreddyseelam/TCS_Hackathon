@@ -88,7 +88,24 @@ def test_api_dashboard_escalate_and_inject_flow() -> None:
     assert reset_res.status_code == 200
     assert reset_res.json()["dashboard"]["kpis"]["tickets_logged"] == 0
 
-    for route, ns in [("/", "command"), ("/analytics", "analytics"), ("/matrix", "matrix"), ("/models", "models")]:
+    for route, ns in [("/", "command"), ("/analytics", "analytics"), ("/matrix", "matrix"), ("/models", "models"), ("/dataset", "dataset")]:
         page = client.get(route)
         assert page.status_code == 200
         assert f'data-barba-namespace="{ns}"' in page.text
+
+    # Test built-in sample dataset analyzer
+    sample_res = client.post("/api/analyze-sample-dataset", json={"sample_id": "messy_telemetry"})
+    assert sample_res.status_code == 200
+    s_data = sample_res.json()
+    assert s_data["summary"]["healthy_count"] > 0
+    assert s_data["summary"]["abnormal_count"] > 0
+    assert len(s_data["recommendations"]) >= 2
+
+    # Test custom CSV upload analyzer
+    custom_csv = "timestamp,temp_c,vibration\n2026-12-14T10:00:00Z,37.1,39.2\n2026-12-14T10:15:00Z,37.2,39.5\n2026-12-14T10:30:00Z,37.0,39.1\n2026-12-14T10:45:00Z,37.3,39.3\n2026-12-14T11:00:00Z,,95.8\n"
+    up_res = client.post("/api/analyze-dataset", json={"filename": "custom_test.csv", "csv_text": custom_csv})
+    assert up_res.status_code == 200
+    u_data = up_res.json()
+    assert u_data["summary"]["missing_imputed"] == 1
+    assert u_data["summary"]["abnormal_count"] >= 1
+    assert u_data["summary"]["healthy_count"] >= 1
