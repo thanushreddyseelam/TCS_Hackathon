@@ -372,6 +372,9 @@ def preprocess_plant_tables(
                         "timestamp": str(r["timestamp"]),
                         "temp_c": round(float(r["process_temp_c"]), 2),
                         "vibration_mms": round(float(r["vibration"]), 2),
+                        "pressure": round(float(r["pressure"]), 2),
+                        "torque_nm": round(float(r["torque_nm"]), 2),
+                        "cycle_time_s": round(float(r["cycle_time_s"]), 2),
                     }
                     for _, r in t_df.iterrows()
                 ],

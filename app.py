@@ -17,6 +17,7 @@ from src.data_generator import LIVE_DISRUPTION_PRESETS, generate_live_plant_tabl
 from src.impact_engine import compute_plant_kpis, score_business_impact
 from src.ml_engine import MultiDatasetRiskEngine
 from src.preprocessing import preprocess_plant_tables
+from src.real_data_pipeline import RAW_DIR
 from src.reasoning_engine import ROLE_PRIMARY_ACTIONS, generate_line_reasoning
 
 
@@ -41,6 +42,15 @@ class PlantDecisionStore:
         self.ml_engine = MultiDatasetRiskEngine()
         self.model_metrics = self.ml_engine.load_or_train(force_retrain=False)
         self.dataset_stats = self.ml_engine.dataset_stats
+        pareto_df = pd.read_csv(RAW_DIR / "mfg005" / "downtime_pareto.csv")
+        self.downtime_pareto = [
+            {
+                "category": str(r["category"]).replace("downtime_category_", "").replace("_", " ").title(),
+                "total_minutes": round(float(r["total_minutes"]), 1),
+                "cumulative_pct": round(float(r["cumulative_pct"]), 1),
+            }
+            for _, r in pareto_df.iterrows()
+        ]
         self.reset()
 
     def reset(self) -> None:
@@ -61,11 +71,14 @@ class PlantDecisionStore:
         prob_rank_map = {p["line_id"]: idx + 1 for idx, p in enumerate(prob_sorted)}
 
         enriched: list[dict[str, Any]] = []
-        healthy_lines = [
-            str(r["line_id"])
-            for _, r in features_df.iterrows()
-            if pred_by_line[str(r["line_id"])]["disruption_probability"] < 0.35
-        ]
+        healthy_lines = sorted(
+            [
+                str(r["line_id"])
+                for _, r in features_df.iterrows()
+                if pred_by_line[str(r["line_id"])]["disruption_probability"] < 0.35
+            ],
+            key=lambda lid: pred_by_line[lid]["disruption_probability"],
+        )
         for _, row in features_df.iterrows():
             row_dict = row.to_dict()
             line_id = str(row_dict["line_id"])
@@ -209,6 +222,7 @@ class PlantDecisionStore:
             "lines": self.enriched_lines,
             "model_metrics": self.model_metrics,
             "dataset_stats": self.dataset_stats,
+            "downtime_pareto": self.downtime_pareto,
             "preprocessing_audit": self.audit.to_dict(),
             "escalations": self.escalations,
             "role_actions": ROLE_PRIMARY_ACTIONS,
