@@ -8,33 +8,33 @@
   <style>
     :root {
       --bg: #000000;
-      --bg-elevated: #09090c;
+      --bg-elevated: #08080b;
       --surface: #0e0e13;
-      --surface-2: #15151c;
-      --surface-3: #1c1c24;
+      --surface-2: #15151d;
+      --surface-3: #1d1d27;
       --border: rgba(255, 255, 255, 0.10);
-      --border-strong: rgba(255, 255, 255, 0.19);
+      --border-strong: rgba(255, 255, 255, 0.20);
       --border-subtle: rgba(255, 255, 255, 0.06);
       --text: #f5f5f7;
       --text-secondary: #a1a1aa;
       --text-muted: #71717a;
       --blue: #0a84ff;
-      --blue-soft: rgba(10, 132, 255, 0.14);
-      --blue-border: rgba(10, 132, 255, 0.42);
+      --blue-soft: rgba(10, 132, 255, 0.15);
+      --blue-border: rgba(10, 132, 255, 0.45);
       --red: #ff453a;
       --red-soft: rgba(255, 69, 58, 0.14);
-      --red-border: rgba(255, 69, 58, 0.40);
+      --red-border: rgba(255, 69, 58, 0.42);
       --amber: #ff9f0a;
       --amber-soft: rgba(255, 159, 10, 0.14);
-      --amber-border: rgba(255, 159, 10, 0.40);
+      --amber-border: rgba(255, 159, 10, 0.42);
       --indigo: #7d7aff;
       --indigo-soft: rgba(94, 92, 230, 0.16);
-      --indigo-border: rgba(125, 122, 255, 0.42);
+      --indigo-border: rgba(125, 122, 255, 0.44);
       --green: #30d158;
       --green-soft: rgba(48, 209, 88, 0.14);
-      --green-border: rgba(48, 209, 88, 0.40);
+      --green-border: rgba(48, 209, 88, 0.42);
       --cyan: #64d2ff;
-      --shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 14px 34px rgba(0, 0, 0, 0.65);
+      --shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 16px 36px rgba(0, 0, 0, 0.7);
       --radius-xl: 18px;
       --radius-lg: 14px;
       --radius-md: 10px;
@@ -50,8 +50,8 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", sans-serif;
       background:
-        radial-gradient(1200px 500px at 15% -10%, rgba(10, 132, 255, 0.09), transparent 60%),
-        radial-gradient(1000px 480px at 85% -8%, rgba(94, 92, 230, 0.08), transparent 60%),
+        radial-gradient(1100px 460px at 14% -8%, rgba(10, 132, 255, 0.10), transparent 60%),
+        radial-gradient(960px 440px at 86% -6%, rgba(94, 92, 230, 0.09), transparent 60%),
         var(--bg);
       color: var(--text);
       line-height: 1.48;
@@ -60,21 +60,26 @@
       min-height: 100vh;
     }
 
-    /* Pitch-Black Frosted Glass Topbar */
+    /* Sticky Frosted Pitch-Black Header */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(5, 5, 8, 0.78);
+      background: rgba(4, 4, 7, 0.82);
       backdrop-filter: saturate(180%) blur(24px);
       -webkit-backdrop-filter: saturate(180%) blur(24px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 28px;
+      padding: 11px 28px;
+    }
+
+    .topbar-row {
+      max-width: 1440px;
+      margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
     .brand { display: flex; align-items: center; gap: 12px; }
@@ -93,14 +98,7 @@
       box-shadow: 0 0 22px rgba(10, 132, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
-    .brand h1 {
-      font-size: 17px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .brand h1 { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
 
     .live-pill {
       font-size: 10.5px;
@@ -110,12 +108,73 @@
       border: 1px solid var(--green-border);
       padding: 2px 8px;
       border-radius: 980px;
-      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
     }
 
     .brand p { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
 
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    /* Sub-nav Smooth Jump Bar */
+    .subnav {
+      max-width: 1440px;
+      margin: 9px auto 0;
+      padding-top: 9px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-pill {
+      height: 27px;
+      padding: 0 11px;
+      border-radius: 980px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover { color: #ffffff; background: rgba(255, 255, 255, 0.06); }
+    .nav-pill.active {
+      color: #ffffff;
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+    }
+
+    .kbd-hint { font-size: 11.5px; color: var(--text-muted); }
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 10.5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      color: var(--text-secondary);
+      margin: 0 2px;
+    }
 
     /* Dark Segmented Control */
     .segmented {
@@ -140,9 +199,7 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
-
     .seg-btn:hover:not(.active) { color: var(--text); }
-
     .seg-btn.active {
       background: var(--surface-3);
       color: #ffffff;
@@ -151,7 +208,7 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    /* Dark Custom Select */
+    /* Custom Dark Select */
     .select-wrap { position: relative; display: inline-flex; align-items: center; }
 
     select.dark-select {
@@ -166,18 +223,14 @@
       border: 1px solid var(--border-strong);
       border-radius: 10px;
       padding: 0 32px 0 12px;
-      width: 280px;
+      min-width: 268px;
       outline: none;
       cursor: pointer;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-
     select.dark-select:hover { border-color: rgba(255, 255, 255, 0.34); }
-    select.dark-select:focus {
-      border-color: var(--blue);
-      box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.25);
-    }
+    select.dark-select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.25); }
     select.dark-select option { background: #121218; color: #f5f5f7; }
 
     .select-chevron { position: absolute; right: 10px; pointer-events: none; color: var(--text-muted); }
@@ -188,7 +241,6 @@
       font-family: inherit;
       font-size: 12.5px;
       font-weight: 600;
-      letter-spacing: -0.005em;
       border-radius: 10px;
       padding: 0 14px;
       cursor: pointer;
@@ -214,7 +266,7 @@
     }
     .btn-primary:hover:not(:disabled) {
       filter: brightness(1.08);
-      box-shadow: 0 6px 24px rgba(10, 132, 255, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      box-shadow: 0 6px 24px rgba(10, 132, 255, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.38);
     }
     .btn-primary:disabled {
       background: var(--surface-2);
@@ -226,12 +278,12 @@
 
     .btn-danger {
       color: #ff6961;
-      background: linear-gradient(180deg, rgba(255, 69, 58, 0.18) 0%, rgba(255, 69, 58, 0.10) 100%);
+      background: linear-gradient(180deg, rgba(255, 69, 58, 0.20) 0%, rgba(255, 69, 58, 0.10) 100%);
       border: 1px solid var(--red-border);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
     .btn-danger:hover {
-      background: linear-gradient(180deg, rgba(255, 69, 58, 0.28) 0%, rgba(255, 69, 58, 0.16) 100%);
+      background: linear-gradient(180deg, rgba(255, 69, 58, 0.30) 0%, rgba(255, 69, 58, 0.18) 100%);
       border-color: rgba(255, 69, 58, 0.65);
     }
 
@@ -242,11 +294,12 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
     .btn-secondary:hover {
-      background: linear-gradient(180deg, #24242f 0%, #1b1b24 100%);
+      background: linear-gradient(180deg, #252531 0%, #1b1b24 100%);
       border-color: rgba(255, 255, 255, 0.34);
     }
+    .btn-sm { height: 30px; padding: 0 11px; font-size: 12px; border-radius: 8px; }
 
-    .container { max-width: 1440px; margin: 0 auto; padding: 20px 28px 48px; }
+    .container { max-width: 1440px; margin: 0 auto; padding: 20px 28px 54px; }
 
     /* KPI Strip */
     .kpi-grid {
@@ -263,14 +316,9 @@
       padding: 16px 18px;
       box-shadow: var(--shadow);
       position: relative;
-      overflow: hidden;
+      transition: border-color 0.16s ease, transform 0.16s ease;
     }
-    .kpi-card::after {
-      content: "";
-      position: absolute;
-      top: 0; left: 16px; right: 16px; height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.16), transparent);
-    }
+    .kpi-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
 
     .kpi-label { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
     .kpi-value { font-size: 27px; font-weight: 700; letter-spacing: -0.03em; margin-top: 5px; line-height: 1.15; }
@@ -282,7 +330,6 @@
     .c-green { color: var(--green); }
     .c-cyan { color: var(--cyan); }
 
-    /* Cards & Layout */
     .card {
       background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elevated) 100%);
       border: 1px solid var(--border);
@@ -291,25 +338,30 @@
       box-shadow: var(--shadow);
     }
 
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      gap: 10px;
-    }
-
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
     .section-title { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; color: #ffffff; }
     .section-hint { font-size: 12px; color: var(--text-muted); }
 
-    /* Main Workspace Grid */
-    .workspace {
-      display: grid;
-      grid-template-columns: 380px 1fr;
-      gap: 18px;
-      align-items: start;
-      margin-bottom: 18px;
+    /* Workspace */
+    .workspace { display: grid; grid-template-columns: 385px 1fr; gap: 18px; align-items: start; margin-bottom: 18px; }
+
+    /* Filter Chips */
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .filter-chip {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 980px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s ease;
     }
+    .filter-chip:hover { color: #ffffff; border-color: var(--border-strong); }
+    .filter-chip.active { background: var(--blue-soft); color: var(--cyan); border-color: var(--blue-border); font-weight: 600; }
 
     /* Queue Items */
     .line-item {
@@ -322,14 +374,11 @@
       transition: all 0.16s ease;
     }
     .line-item:last-child { margin-bottom: 0; }
-    .line-item:hover {
-      background: var(--surface-3);
-      border-color: rgba(255, 255, 255, 0.24);
-    }
+    .line-item:hover { background: var(--surface-3); border-color: rgba(255, 255, 255, 0.24); }
     .line-item.selected {
-      background: linear-gradient(180deg, rgba(10, 132, 255, 0.14) 0%, var(--surface-2) 100%);
+      background: linear-gradient(180deg, rgba(10, 132, 255, 0.15) 0%, var(--surface-2) 100%);
       border: 1.5px solid var(--blue);
-      box-shadow: 0 0 0 1px rgba(10, 132, 255, 0.25), 0 8px 24px rgba(10, 132, 255, 0.16);
+      box-shadow: 0 0 0 1px rgba(10, 132, 255, 0.25), 0 8px 24px rgba(10, 132, 255, 0.18);
     }
 
     .line-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -343,13 +392,7 @@
 
     .line-name { font-size: 15px; font-weight: 600; color: #ffffff; }
 
-    .status-pill {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 10px;
-      border-radius: 980px;
-      border: 1px solid transparent;
-    }
+    .status-pill { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 980px; border: 1px solid transparent; }
     .pill-Critical { background: var(--red-soft); color: #ff6961; border-color: var(--red-border); }
     .pill-Elevated { background: var(--amber-soft); color: #ffb340; border-color: var(--amber-border); }
     .pill-Mitigating { background: var(--indigo-soft); color: #a5a3ff; border-color: var(--indigo-border); }
@@ -385,21 +428,62 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 16px;
+      gap: 14px;
       padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
     }
-    .detail-top-info { flex: 1 1 auto; min-width: 0; }
+    .detail-top-info { flex: 1 1 340px; min-width: 0; }
     .detail-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .detail-title h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.025em; color: #ffffff; }
     .detail-meta { font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; }
+    .detail-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    .role-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-top: 16px;
+    /* Interactive What-If Studio Drawer */
+    .whatif-panel {
+      display: none;
+      margin-top: 14px;
+      background: linear-gradient(180deg, rgba(10, 132, 255, 0.08) 0%, var(--surface-2) 100%);
+      border: 1px solid var(--blue-border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
     }
+    .whatif-panel.open { display: block; }
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 12px 0;
+    }
+    .slider-box label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .slider-box label strong { color: var(--cyan); }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+    .whatif-bottom { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+    .dark-input {
+      flex: 1 1 260px;
+      height: 36px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 0 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .dark-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.22); }
+
+    .role-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
     .metric-tile {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -409,10 +493,10 @@
     .metric-tile span { display: block; font-size: 11.5px; color: var(--text-secondary); }
     .metric-tile strong { display: block; font-size: 18px; font-weight: 700; margin-top: 3px; letter-spacing: -0.02em; }
 
+    .callout-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 12px; margin-top: 14px; }
     .callout {
       border-radius: var(--radius-lg);
       padding: 14px 16px;
-      margin-top: 14px;
       border: 1px solid transparent;
     }
     .callout-blue { background: rgba(10, 132, 255, 0.09); border-color: var(--blue-border); }
@@ -420,7 +504,7 @@
     .callout-title {
       font-size: 11px;
       font-weight: 700;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
       letter-spacing: 0.05em;
       text-transform: uppercase;
     }
@@ -453,7 +537,6 @@
     .m-bar-fill { height: 100%; border-radius: 980px; transition: width 0.4s ease; }
 
     .two-col { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; margin-top: 14px; }
-
     .inner-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -489,46 +572,37 @@
       margin-top: 1px;
     }
 
-    .log-list {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-    }
+    .log-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
     .log-row { padding: 10px 12px; font-size: 13px; }
     .log-row + .log-row { border-top: 1px solid var(--border-subtle); }
     .log-meta { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 2px; }
 
-    /* 4-Chart Multi-Visualization Grid */
-    .charts-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 18px;
-      margin-bottom: 18px;
-    }
-
+    /* 4-Chart Grid */
+    .charts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 18px; }
     .chart-card {
       background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elevated) 100%);
       border: 1px solid var(--border);
       border-radius: var(--radius-xl);
       padding: 18px 20px;
       box-shadow: var(--shadow);
-    }
-
-    .chart-box {
       position: relative;
-      height: 255px;
-      width: 100%;
     }
+    .chart-box { position: relative; height: 260px; width: 100%; }
+    .doughnut-center {
+      position: absolute;
+      top: 50%;
+      left: 34%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+    }
+    .doughnut-center span { display: block; font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; }
+    .doughnut-center strong { font-size: 17px; color: #ffffff; letter-spacing: -0.02em; }
 
     /* Structured Dark Tables */
     .matrix-card { margin-bottom: 18px; }
-    .table-wrap {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      overflow-x: auto;
-      background: var(--bg-elevated);
-    }
+    .table-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .table-wrap { border: 1px solid var(--border); border-radius: var(--radius-md); overflow-x: auto; background: var(--bg-elevated); }
     table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
     th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
     th {
@@ -539,10 +613,12 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { color: #ffffff; }
     tbody tr { transition: background 0.14s ease; }
     tbody tr.clickable { cursor: pointer; }
     tbody tr:hover { background: rgba(255, 255, 255, 0.04); }
-    tbody tr.row-selected { background: rgba(10, 132, 255, 0.10); }
+    tbody tr.row-selected { background: rgba(10, 132, 255, 0.11); }
     tr:last-child td { border-bottom: none; }
 
     /* Dark Modal Sheet */
@@ -550,7 +626,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.76);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       z-index: 50;
@@ -560,24 +636,18 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-sheet {
-      background: #0d0d12;
+      background: #0c0c11;
       border: 1px solid var(--border-strong);
       border-radius: 22px;
       box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85);
-      max-width: 1040px;
+      max-width: 1080px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
       padding: 24px 26px;
     }
-
     .dataset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0 18px; }
-    .dataset-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 15px;
-    }
+    .dataset-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px 15px; }
     .dataset-card h5 { font-size: 13.5px; font-weight: 600; color: #ffffff; margin-bottom: 4px; }
     .dataset-stat { font-size: 22px; font-weight: 700; color: var(--cyan); letter-spacing: -0.02em; }
     .dataset-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
@@ -601,74 +671,88 @@
 
     @media (max-width: 1120px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .workspace, .charts-grid, .two-col, .dataset-grid, .model-bars { grid-template-columns: 1fr; }
-      select.dark-select { width: 220px; }
+      .workspace, .charts-grid, .two-col, .dataset-grid, .model-bars, .callout-grid, .slider-grid { grid-template-columns: 1fr; }
+      select.dark-select { min-width: 210px; }
+      .doughnut-center { display: none; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon">SF</div>
-      <div>
-        <h1>SentinelFlow <span class="live-pill">LIVE • 3 REAL DATASETS</span></h1>
-        <p>Predictive Plant Operations • Microsoft PdM, UCI AI4I 2020 &amp; MFG005</p>
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-icon">SF</div>
+        <div>
+          <h1>SentinelFlow <span class="live-pill"><span class="pulse-dot"></span>LIVE • 3 REAL DATASETS</span></h1>
+          <p>Predictive Plant Operations • Microsoft PdM, UCI AI4I 2020 &amp; MFG005</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="segmented" id="roleTabs" role="tablist">
+          <button class="seg-btn active" data-role="plant_manager">Plant Manager</button>
+          <button class="seg-btn" data-role="shift_supervisor">Shift Supervisor</button>
+          <button class="seg-btn" data-role="maintenance_team">Maintenance Team</button>
+        </div>
+
+        <div class="select-wrap">
+          <select class="dark-select" id="presetSelect" aria-label="Disruption Scenario"></select>
+          <svg class="select-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <button class="btn btn-danger" id="injectBtn">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M8.8 1.5L3 9h4.5l-.8 5.5L13 7H8.5l.3-5.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          Simulate Issue
+        </button>
+
+        <button class="btn btn-secondary" id="pipelineBtn">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M2 5l6-3 6 3-6 3-6-3zM2 8l6 3 6-3M2 11l6 3 6-3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Models &amp; Datasets
+        </button>
+
+        <button class="btn btn-secondary" id="resetBtn">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M13.5 8a5.5 5.5 0 11-1.6-3.9M13.5 2.5v2.8h-2.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Reset
+        </button>
       </div>
     </div>
 
-    <div class="controls">
-      <div class="segmented" id="roleTabs" role="tablist">
-        <button class="seg-btn active" data-role="plant_manager">Plant Manager</button>
-        <button class="seg-btn" data-role="shift_supervisor">Shift Supervisor</button>
-        <button class="seg-btn" data-role="maintenance_team">Maintenance Team</button>
+    <div class="subnav">
+      <div class="nav-pills" id="navPills">
+        <button class="nav-pill active" data-target="#overviewSection">Command Brief</button>
+        <button class="nav-pill" data-target="#analyticsSection">Analytics Deck (5 Charts)</button>
+        <button class="nav-pill" data-target="#matrixSection">Operations Matrix</button>
+        <button class="nav-pill" data-target="#auditSection">Audit Log</button>
       </div>
-
-      <div class="select-wrap">
-        <select class="dark-select" id="presetSelect" aria-label="Disruption Scenario"></select>
-        <svg class="select-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none">
-          <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-
-      <button class="btn btn-danger" id="injectBtn">
-        <svg viewBox="0 0 16 16" fill="none"><path d="M8.8 1.5L3 9h4.5l-.8 5.5L13 7H8.5l.3-5.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
-        Simulate Issue
-      </button>
-
-      <button class="btn btn-secondary" id="pipelineBtn">
-        <svg viewBox="0 0 16 16" fill="none"><path d="M2 5l6-3 6 3-6 3-6-3zM2 8l6 3 6-3M2 11l6 3 6-3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Models &amp; Datasets
-      </button>
-
-      <button class="btn btn-secondary" id="resetBtn">
-        <svg viewBox="0 0 16 16" fill="none"><path d="M13.5 8a5.5 5.5 0 11-1.6-3.9M13.5 2.5v2.8h-2.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Reset
-      </button>
+      <div class="kbd-hint">Shortcuts: <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span> Switch Role • <span class="kbd">W</span> What-If Studio • <span class="kbd">Esc</span> Close Modal</div>
     </div>
   </header>
 
   <main class="container">
     <section class="kpi-grid" id="kpiGrid"></section>
 
-    <section class="workspace">
+    <section class="workspace" id="overviewSection">
       <div class="card">
         <div class="section-head">
           <span class="section-title">Priority Queue</span>
           <span class="section-hint">Ranked by money at risk</span>
         </div>
+        <div class="filter-row" id="queueFilterRow"></div>
         <div id="lineQueue"></div>
       </div>
 
       <div class="card" id="detailPanel"></div>
     </section>
 
-    <!-- 4 Distinct Interactive Chart Types -->
-    <section class="charts-grid">
+    <!-- 4-Panel Analytics Deck -->
+    <section class="charts-grid" id="analyticsSection">
       <div class="chart-card">
         <div class="section-head">
           <div>
             <div class="section-title" id="telemetryChartTitle">Live Telemetry Trend</div>
-            <div class="section-hint">Dual-axis Process Temp (°C) vs Vibration across timestamps</div>
+            <div class="section-hint" id="telemetryChartSub">Dual-axis Process Temp (°C) vs Vibration across timestamps</div>
           </div>
           <div class="segmented" id="telemetryModeTabs">
             <button class="seg-btn active" data-mode="temp_vib" style="height:26px;padding:0 10px;font-size:11.5px;">Temp &amp; Vib</button>
@@ -681,7 +765,7 @@
       <div class="chart-card">
         <div class="section-head">
           <div>
-            <div class="section-title">Financial Impact Breakdown (Stacked Bar)</div>
+            <div class="section-title">Financial Impact Breakdown (Click Bar to Select Line)</div>
             <div class="section-hint">Lost Output + SLA Delay Penalty + Scrap Cost (₹ Lakhs)</div>
           </div>
         </div>
@@ -691,7 +775,7 @@
       <div class="chart-card">
         <div class="section-head">
           <div>
-            <div class="section-title" id="radarChartTitle">Multi-Signal Risk Fingerprint (Radar)</div>
+            <div class="section-title" id="radarChartTitle">Multi-Signal Risk Fingerprint</div>
             <div class="section-hint">Agreement across Microsoft PdM, AI4I, MFG005, NLP &amp; Supply</div>
           </div>
         </div>
@@ -701,26 +785,38 @@
       <div class="chart-card">
         <div class="section-head">
           <div>
-            <div class="section-title" id="mixChartTitle">Plant Exposure Share &amp; Historical Pareto</div>
-            <div class="section-hint">Switch between live line risk share &amp; real MFG005 downtime pareto</div>
+            <div class="section-title" id="mixChartTitle">Live Plant Exposure Share</div>
+            <div class="section-hint" id="mixChartSub">Active financial risk distribution across lines</div>
           </div>
           <div class="segmented" id="mixModeTabs">
             <button class="seg-btn active" data-mix="doughnut" style="height:26px;padding:0 10px;font-size:11.5px;">Risk Share</button>
             <button class="seg-btn" data-mix="pareto" style="height:26px;padding:0 10px;font-size:11.5px;">MFG005 Pareto</button>
           </div>
         </div>
-        <div class="chart-box"><canvas id="mixChart"></canvas></div>
+        <div class="chart-box">
+          <canvas id="mixChart"></canvas>
+          <div class="doughnut-center" id="doughnutCenter">
+            <span>Total Risk</span>
+            <strong id="doughnutTotalVal">₹0</strong>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Full Multi-Signal Comparison Table -->
-    <section class="card matrix-card">
+    <!-- Sortable Operations Matrix Table -->
+    <section class="card matrix-card" id="matrixSection">
       <div class="section-head">
         <div>
-          <span class="section-title">Live Production Line Telemetry &amp; Operations Table</span>
-          <span class="section-hint" style="margin-left:10px;">Click any row to inspect line diagnostics</span>
+          <span class="section-title">Live Production Line Telemetry &amp; Operations Matrix</span>
+          <span class="section-hint" style="margin-left:10px;">Click headers to sort • Click any row to inspect</span>
         </div>
-        <span class="section-hint">Preprocessed from 5 floor tables</span>
+        <div class="table-tools">
+          <input type="text" class="dark-input" id="matrixSearch" placeholder="Search line or cause..." style="flex:none;width:210px;height:32px;" />
+          <button class="btn btn-secondary btn-sm" id="exportCsvBtn">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M8 2.5v8M5 7.5L8 10.5l3-3M3 13h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Export CSV
+          </button>
+        </div>
       </div>
       <div class="table-wrap">
         <table>
@@ -729,15 +825,15 @@
               <th>Line</th>
               <th>Status</th>
               <th>Predicted Cause</th>
-              <th>Risk %</th>
-              <th>Window</th>
-              <th>Temp</th>
-              <th>Vibration</th>
-              <th>Torque</th>
-              <th>OEE Perf</th>
-              <th>Buffer</th>
-              <th>Scrap</th>
-              <th>Money at Risk</th>
+              <th class="sortable" data-sort="risk">Risk % <span id="sort-risk"></span></th>
+              <th class="sortable" data-sort="ttd">Window <span id="sort-ttd"></span></th>
+              <th class="sortable" data-sort="temp">Temp <span id="sort-temp"></span></th>
+              <th class="sortable" data-sort="vib">Vibration <span id="sort-vib"></span></th>
+              <th class="sortable" data-sort="torque">Torque <span id="sort-torque"></span></th>
+              <th class="sortable" data-sort="oee">OEE Perf <span id="sort-oee"></span></th>
+              <th class="sortable" data-sort="buffer">Buffer <span id="sort-buffer"></span></th>
+              <th class="sortable" data-sort="scrap">Scrap <span id="sort-scrap"></span></th>
+              <th class="sortable" data-sort="impact">Money at Risk <span id="sort-impact">↓</span></th>
             </tr>
           </thead>
           <tbody id="matrixTableBody"></tbody>
@@ -745,7 +841,7 @@
       </div>
     </section>
 
-    <!-- Action History Table -->
+    <!-- Audit Table -->
     <section class="card" id="auditSection">
       <div class="section-head">
         <span class="section-title">Action &amp; Mitigation Audit Log</span>
@@ -760,6 +856,7 @@
               <th>Production Line</th>
               <th>Role</th>
               <th>Action Taken</th>
+              <th>Note</th>
               <th>Downtime Saved</th>
               <th>Money Saved</th>
             </tr>
@@ -788,7 +885,6 @@
   <script src="/static/vendor/lenis.min.js"></script>
   <script src="/static/vendor/chart.umd.min.js"></script>
   <script>
-    // Lenis Smooth Scroll
     let lenis = null;
     if (typeof Lenis !== "undefined") {
       lenis = new Lenis({
@@ -804,7 +900,6 @@
       requestAnimationFrame(raf);
     }
 
-    // Chart.js Global Dark Defaults
     if (typeof Chart !== "undefined") {
       Chart.defaults.color = "#a1a1aa";
       Chart.defaults.borderColor = "rgba(255, 255, 255, 0.08)";
@@ -815,8 +910,13 @@
     let state = null;
     let selectedLineId = null;
     let activeRole = "plant_manager";
+    let severityFilter = "ALL";
     let telemetryMode = "temp_vib";
     let mixMode = "doughnut";
+    let whatIfOpen = false;
+    let sortKey = "impact";
+    let sortAsc = false;
+    let searchQuery = "";
     const charts = {};
 
     const fmtINR = (val) => {
@@ -885,9 +985,34 @@
       `;
     }
 
+    function renderFilterChips() {
+      const counts = { ALL: state.lines.length, Critical: 0, Elevated: 0, Mitigating: 0, Nominal: 0 };
+      state.lines.forEach(l => { counts[l.impact.severity] = (counts[l.impact.severity] || 0) + 1; });
+      const labels = [
+        ["ALL", `All (${counts.ALL})`],
+        ["Critical", `Critical (${counts.Critical})`],
+        ["Elevated", `Watch (${counts.Elevated})`],
+        ["Mitigating", `Mitigating (${counts.Mitigating})`],
+        ["Nominal", `Healthy (${counts.Nominal})`],
+      ];
+      document.getElementById("queueFilterRow").innerHTML = labels.map(([k, txt]) => `
+        <button class="filter-chip ${severityFilter === k ? 'active' : ''}" onclick="setFilter('${k}')">${txt}</button>
+      `).join("");
+    }
+
     function renderQueue() {
+      renderFilterChips();
+      const filtered = severityFilter === "ALL"
+        ? state.lines
+        : state.lines.filter(l => l.impact.severity === severityFilter);
+
       const q = document.getElementById("lineQueue");
-      q.innerHTML = state.lines.map(item => {
+      if (filtered.length === 0) {
+        q.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px;">No lines match "${severityFilter}".</div>`;
+        return;
+      }
+
+      q.innerHTML = filtered.map(item => {
         const imp = item.impact;
         const pred = item.prediction;
         const isSel = item.line_id === selectedLineId;
@@ -967,26 +1092,63 @@
               <h2>${imp.line_name}</h2>
               <span class="status-pill pill-${imp.severity}">${statusLabel}</span>
             </div>
-            <div class="detail-meta">${imp.process_type} • ${imp.customer_order_id}</div>
-            <div class="detail-meta" style="color:var(--text-muted);">${imp.formula_breakdown}</div>
+            <div class="detail-meta">${imp.process_type} • ${imp.customer_order_id} • ${imp.formula_breakdown}</div>
           </div>
-          <button class="btn btn-primary" onclick="escalateLine('${item.line_id}')" ${isMitigating || imp.severity === 'Nominal' ? 'disabled' : ''}>
-            ${btnIcon}
-            ${isMitigating ? 'Mitigation Active' : (imp.severity === 'Nominal' ? 'Running Smoothly' : roleMeta.button_text)}
-          </button>
+          <div class="detail-actions">
+            <button class="btn btn-secondary" onclick="toggleWhatIf()">
+              <svg viewBox="0 0 16 16" fill="none"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="6" cy="4.5" r="1.4" fill="currentColor"/><circle cx="10.5" cy="8" r="1.4" fill="currentColor"/><circle cx="5" cy="11.5" r="1.4" fill="currentColor"/></svg>
+              What-If Studio
+            </button>
+            <button class="btn btn-primary" onclick="escalateLine('${item.line_id}')" ${isMitigating || imp.severity === 'Nominal' ? 'disabled' : ''}>
+              ${btnIcon}
+              ${isMitigating ? 'Mitigation Active' : (imp.severity === 'Nominal' ? 'Running Smoothly' : roleMeta.button_text)}
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Live What-If ML Stress Simulator -->
+        <div class="whatif-panel ${whatIfOpen ? 'open' : ''}" id="whatIfPanel">
+          <div class="section-head" style="margin-bottom:6px;">
+            <span class="section-title" style="font-size:13.5px;color:var(--cyan);">Live What-If Stress Simulator — Drag Sliders &amp; Re-Score Real Models</span>
+            <span class="section-hint">Runs Microsoft PdM + UCI AI4I + MFG005 + NLP live</span>
+          </div>
+          <div class="slider-grid">
+            <div class="slider-box">
+              <label><span>Process Temp</span><strong id="valTemp">${sig.temp_c}°C</strong></label>
+              <input type="range" id="slTemp" min="32" max="48" step="0.2" value="${sig.temp_c}" oninput="document.getElementById('valTemp').textContent=this.value+'°C'" />
+            </div>
+            <div class="slider-box">
+              <label><span>Vibration</span><strong id="valVib">${sig.vibration_mms}</strong></label>
+              <input type="range" id="slVib" min="34" max="62" step="0.5" value="${sig.vibration_mms}" oninput="document.getElementById('valVib').textContent=this.value" />
+            </div>
+            <div class="slider-box">
+              <label><span>Material Buffer</span><strong id="valBuf">${sig.raw_buffer_hours}h</strong></label>
+              <input type="range" id="slBuf" min="0.2" max="12" step="0.2" value="${sig.raw_buffer_hours}" oninput="document.getElementById('valBuf').textContent=this.value+'h'" />
+            </div>
+            <div class="slider-box">
+              <label><span>Supplier Delay</span><strong id="valDelay">${sig.supplier_delay_hours}h</strong></label>
+              <input type="range" id="slDelay" min="0" max="8" step="0.2" value="${sig.supplier_delay_hours}" oninput="document.getElementById('valDelay').textContent=this.value+'h'" />
+            </div>
+          </div>
+          <div class="whatif-bottom">
+            <input type="text" class="dark-input" id="whatIfNote" placeholder="Optional floor note (e.g., hearing loud grinding noise near bearing, urgent shortage)..." />
+            <button class="btn btn-primary btn-sm" style="height:36px;border-radius:10px;padding:0 16px;" onclick="runWhatIf('${item.line_id}')">Apply Live to AI</button>
+          </div>
         </div>
 
         <div class="role-strip">${roleMetrics}</div>
 
-        <div class="callout callout-blue">
-          <div class="callout-title">What Is Happening &amp; Why</div>
-          <p>${reas.root_cause_synthesis}</p>
-          <div class="tag-row">${reas.evidence_tags.map(t => `<span class="chip">${t}</span>`).join("")}</div>
-        </div>
+        <div class="callout-grid">
+          <div class="callout callout-blue">
+            <div class="callout-title">Why This Alert Triggered</div>
+            <p>${reas.root_cause_synthesis}</p>
+            <div class="tag-row">${reas.evidence_tags.map(t => `<span class="chip">${t}</span>`).join("")}</div>
+          </div>
 
-        <div class="callout callout-red">
-          <div class="callout-title">What Happens Next If Ignored (~${pred.estimated_ttd_hours}h window)</div>
-          <p>${reas.predicted_cascade}</p>
+          <div class="callout callout-red">
+            <div class="callout-title">Impact If Ignored (~${pred.estimated_ttd_hours}h)</div>
+            <p>${reas.predicted_cascade}</p>
+          </div>
         </div>
 
         <div class="model-strip">
@@ -1008,6 +1170,9 @@
                 <li><span class="step-num">${i + 1}</span><span>${a}</span></li>
               `).join("")}
             </ul>
+            <div style="margin-top:10px;display:flex;gap:8px;align-items:center;">
+              <input type="text" class="dark-input" id="customEscNote" placeholder="Optional escalation dispatch note..." style="height:32px;font-size:12px;" ${isMitigating || imp.severity === 'Nominal' ? 'disabled' : ''} />
+            </div>
           </div>
 
           <div class="inner-box">
@@ -1046,61 +1211,24 @@
       const item = state.lines.find(l => l.line_id === selectedLineId) || state.lines[0];
       if (!item) return;
 
-      // 1. Dual-Axis Telemetry Area Line Chart
+      // 1. Telemetry Area Chart with Dynamic Subtitle
       const series = item.signals.telemetry_series;
       const labels = series.map(s => {
         const idx = s.timestamp.indexOf("T");
         return idx !== -1 ? s.timestamp.slice(idx + 1, idx + 6) : s.timestamp;
       });
       document.getElementById("telemetryChartTitle").textContent = `${item.impact.line_name} — Live Telemetry Trend`;
+      document.getElementById("telemetryChartSub").textContent = telemetryMode === "temp_vib"
+        ? "Dual-axis Process Temp (°C) vs Vibration across timestamps"
+        : "Dual-axis Mechanical Torque (Nm) vs Line Pressure across timestamps";
 
       const ds1 = telemetryMode === "temp_vib"
-        ? {
-            label: "Process Temp (°C)",
-            data: series.map(s => s.temp_c),
-            borderColor: "#ff453a",
-            backgroundColor: "rgba(255, 69, 58, 0.16)",
-            fill: true,
-            tension: 0.35,
-            borderWidth: 2.3,
-            pointRadius: 3,
-            yAxisID: "y",
-          }
-        : {
-            label: "Torque (Nm)",
-            data: series.map(s => s.torque_nm),
-            borderColor: "#ff9f0a",
-            backgroundColor: "rgba(255, 159, 10, 0.16)",
-            fill: true,
-            tension: 0.35,
-            borderWidth: 2.3,
-            pointRadius: 3,
-            yAxisID: "y",
-          };
+        ? { label: "Process Temp (°C)", data: series.map(s => s.temp_c), borderColor: "#ff453a", backgroundColor: "rgba(255,69,58,0.16)", fill: true, tension: 0.35, borderWidth: 2.3, pointRadius: 3.2, yAxisID: "y" }
+        : { label: "Torque (Nm)", data: series.map(s => s.torque_nm), borderColor: "#ff9f0a", backgroundColor: "rgba(255,159,10,0.16)", fill: true, tension: 0.35, borderWidth: 2.3, pointRadius: 3.2, yAxisID: "y" };
 
       const ds2 = telemetryMode === "temp_vib"
-        ? {
-            label: "Vibration",
-            data: series.map(s => s.vibration_mms),
-            borderColor: "#0a84ff",
-            backgroundColor: "rgba(10, 132, 255, 0.14)",
-            fill: true,
-            tension: 0.35,
-            borderWidth: 2.3,
-            pointRadius: 3,
-            yAxisID: "y1",
-          }
-        : {
-            label: "Pressure",
-            data: series.map(s => s.pressure),
-            borderColor: "#64d2ff",
-            backgroundColor: "rgba(100, 210, 255, 0.14)",
-            fill: true,
-            tension: 0.35,
-            borderWidth: 2.3,
-            pointRadius: 3,
-            yAxisID: "y1",
-          };
+        ? { label: "Vibration", data: series.map(s => s.vibration_mms), borderColor: "#0a84ff", backgroundColor: "rgba(10,132,255,0.14)", fill: true, tension: 0.35, borderWidth: 2.3, pointRadius: 3.2, yAxisID: "y1" }
+        : { label: "Pressure", data: series.map(s => s.pressure), borderColor: "#64d2ff", backgroundColor: "rgba(100,210,255,0.14)", fill: true, tension: 0.35, borderWidth: 2.3, pointRadius: 3.2, yAxisID: "y1" };
 
       upsertChart("telemetry", "telemetryChart", {
         type: "line",
@@ -1118,7 +1246,7 @@
         },
       });
 
-      // 2. Stacked Bar Chart — Financial Exposure Breakdown
+      // 2. Stacked Bar Chart (Clickable to Select Line)
       const lineNames = state.lines.map(l => l.impact.line_name.replace(" Line ", " "));
       const toLakhs = (v) => Number((v / 100000).toFixed(2));
       upsertChart("impactBar", "impactBarChart", {
@@ -1126,29 +1254,20 @@
         data: {
           labels: lineNames,
           datasets: [
-            {
-              label: "Lost Output (₹L)",
-              data: state.lines.map(l => toLakhs(l.impact.lost_output_value_inr * l.prediction.disruption_probability)),
-              backgroundColor: "rgba(10, 132, 255, 0.85)",
-              borderRadius: 4,
-            },
-            {
-              label: "SLA Penalty (₹L)",
-              data: state.lines.map(l => toLakhs(l.impact.sla_penalty_inr * l.prediction.disruption_probability)),
-              backgroundColor: "rgba(255, 69, 58, 0.88)",
-              borderRadius: 4,
-            },
-            {
-              label: "Scrap Cost (₹L)",
-              data: state.lines.map(l => toLakhs(l.impact.scrap_cost_inr * l.prediction.disruption_probability)),
-              backgroundColor: "rgba(255, 159, 10, 0.88)",
-              borderRadius: 4,
-            },
+            { label: "Lost Output (₹L)", data: state.lines.map(l => toLakhs(l.impact.lost_output_value_inr * l.prediction.disruption_probability)), backgroundColor: "rgba(10,132,255,0.85)", borderRadius: 4 },
+            { label: "SLA Penalty (₹L)", data: state.lines.map(l => toLakhs(l.impact.sla_penalty_inr * l.prediction.disruption_probability)), backgroundColor: "rgba(255,69,58,0.88)", borderRadius: 4 },
+            { label: "Scrap Cost (₹L)", data: state.lines.map(l => toLakhs(l.impact.scrap_cost_inr * l.prediction.disruption_probability)), backgroundColor: "rgba(255,159,10,0.88)", borderRadius: 4 },
           ],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          onClick: (_, elements) => {
+            if (elements.length > 0) {
+              const target = state.lines[elements[0].index];
+              if (target) selectLine(target.line_id);
+            }
+          },
           plugins: { legend: { position: "top", labels: { boxWidth: 10, usePointStyle: true } } },
           scales: {
             x: { stacked: true, grid: { display: false } },
@@ -1157,7 +1276,7 @@
         },
       });
 
-      // 3. Multi-Signal Radar Diagnostic Chart
+      // 3. 5-Signal Risk Radar
       const mb = item.prediction.model_breakdown;
       const supplyStress = Math.round(Math.max(0, Math.min(100, (3.0 - item.signals.raw_buffer_hours) / 2.5 * 100)));
       document.getElementById("radarChartTitle").textContent = `${item.impact.line_name} — 5-Signal Risk Radar`;
@@ -1166,9 +1285,9 @@
         data: {
           labels: ["Microsoft PdM", "UCI AI4I Physics", "MFG005 OEE", "Floor Notes NLP", "Supply Stress"],
           datasets: [{
-            label: `${item.impact.line_name} Risk (%)`,
+            label: `${item.impact.line_name} (%)`,
             data: [mb.microsoft_pdm_pct, mb.uci_ai4i_pct, mb.mfg005_oee_pct, mb.operator_nlp_pct, supplyStress],
-            backgroundColor: "rgba(10, 132, 255, 0.22)",
+            backgroundColor: "rgba(10,132,255,0.22)",
             borderColor: "#0a84ff",
             pointBackgroundColor: "#64d2ff",
             borderWidth: 2,
@@ -1180,8 +1299,7 @@
           plugins: { legend: { display: false } },
           scales: {
             r: {
-              min: 0,
-              max: 100,
+              min: 0, max: 100,
               ticks: { stepSize: 25, backdropColor: "transparent", color: "#71717a" },
               grid: { color: "rgba(255,255,255,0.10)" },
               angleLines: { color: "rgba(255,255,255,0.10)" },
@@ -1191,9 +1309,13 @@
         },
       });
 
-      // 4. Plant Exposure Doughnut OR MFG005 Pareto Bar Chart
+      // 4. Plant Exposure Doughnut OR MFG005 Pareto
+      const centerEl = document.getElementById("doughnutCenter");
       if (mixMode === "doughnut") {
-        document.getElementById("mixChartTitle").textContent = "Live Plant Exposure Share (Doughnut)";
+        document.getElementById("mixChartTitle").textContent = "Live Plant Exposure Share";
+        document.getElementById("mixChartSub").textContent = "Active financial risk distribution across lines";
+        centerEl.style.display = "block";
+        document.getElementById("doughnutTotalVal").textContent = fmtINR(state.kpis.projected_revenue_at_risk_inr);
         upsertChart("mix", "mixChart", {
           type: "doughnut",
           data: {
@@ -1208,12 +1330,14 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: "62%",
+            cutout: "64%",
             plugins: { legend: { position: "right", labels: { boxWidth: 11, usePointStyle: true, padding: 14 } } },
           },
         });
       } else {
-        document.getElementById("mixChartTitle").textContent = "MFG005 Historical Downtime Pareto (Minutes)";
+        document.getElementById("mixChartTitle").textContent = "MFG005 Historical Downtime Pareto";
+        document.getElementById("mixChartSub").textContent = "Real downtime minutes by root cause category (3,000 shifts)";
+        centerEl.style.display = "none";
         upsertChart("mix", "mixChart", {
           type: "bar",
           data: {
@@ -1230,18 +1354,49 @@
             responsive: true,
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
-            scales: {
-              x: { grid: { color: "rgba(255,255,255,0.06)" } },
-              y: { grid: { display: false } },
-            },
+            scales: { x: { grid: { color: "rgba(255,255,255,0.06)" } }, y: { grid: { display: false } } },
           },
         });
       }
     }
 
+    function getSortedFilteredLines() {
+      const q = searchQuery.trim().toLowerCase();
+      let list = state.lines.filter(item => {
+        if (!q) return true;
+        return item.impact.line_name.toLowerCase().includes(q) || item.prediction.predicted_cause.toLowerCase().includes(q);
+      });
+      const val = (item) => {
+        switch (sortKey) {
+          case "risk": return item.prediction.disruption_probability_pct;
+          case "ttd": return item.prediction.estimated_ttd_hours;
+          case "temp": return item.signals.temp_c;
+          case "vib": return item.signals.vibration_mms;
+          case "torque": return item.signals.torque_nm;
+          case "oee": return item.signals.oee_performance;
+          case "buffer": return item.signals.raw_buffer_hours;
+          case "scrap": return item.signals.scrap_rate_pct;
+          default: return item.impact.priority_score_inr;
+        }
+      };
+      list.sort((a, b) => sortAsc ? val(a) - val(b) : val(b) - val(a));
+      return list;
+    }
+
     function renderMatrixTable() {
+      ["risk", "ttd", "temp", "vib", "torque", "oee", "buffer", "scrap", "impact"].forEach(k => {
+        const el = document.getElementById(`sort-${k}`);
+        if (el) el.textContent = sortKey === k ? (sortAsc ? "↑" : "↓") : "";
+      });
+
+      const rows = getSortedFilteredLines();
       const tbody = document.getElementById("matrixTableBody");
-      tbody.innerHTML = state.lines.map(item => {
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;color:var(--text-muted);padding:18px;">No matching lines found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(item => {
         const s = item.signals;
         const p = item.prediction;
         const i = item.impact;
@@ -1274,7 +1429,7 @@
 
       const tbody = document.getElementById("ticketTableBody");
       if (count === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="color:var(--text-muted);text-align:center;padding:22px;">Select any line above and click the blue action button to log a mitigation ticket.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="color:var(--text-muted);text-align:center;padding:22px;">Select any line above and click the blue action button to log a mitigation ticket.</td></tr>`;
         return;
       }
       tbody.innerHTML = state.escalations.map(t => `
@@ -1284,6 +1439,7 @@
           <td>${t.line_name}</td>
           <td><span class="chip">${t.role}</span></td>
           <td>${t.action_taken}</td>
+          <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;color:var(--text-secondary);">${t.note}</td>
           <td class="c-cyan"><strong>+${t.downtime_avoided_h}h</strong></td>
           <td class="c-green"><strong>${fmtINR(t.cost_saved_inr)}</strong></td>
         </tr>
@@ -1304,7 +1460,7 @@
             <h5>1. Microsoft Azure PdM</h5>
             <div class="dataset-stat">${pdm.accuracy_pct}% Acc</div>
             <div class="dataset-sub">ROC-AUC <strong>${pdm.roc_auc}</strong> • F1 <strong>${pdm.f1_score_pct}%</strong> • Cause Acc <strong>${pdm.cause_accuracy_pct}%</strong></div>
-            <div class="dataset-sub">${ds.pdm.raw_telemetry_rows.toLocaleString()} telemetry hrs + ${ds.pdm.raw_error_logs.toLocaleString()} errors → ${ds.pdm.windowed_samples.toLocaleString()} 24h windows</div>
+            <div class="dataset-sub">${ds.pdm.raw_telemetry_rows.toLocaleString()} telemetry hrs + ${ds.pdm.raw_error_logs.toLocaleString()} errors → ${ds.pdm.windowed_samples.toLocaleString()} windows</div>
           </div>
           <div class="dataset-card">
             <h5>2. UCI AI4I 2020</h5>
@@ -1320,9 +1476,17 @@
           </div>
         </div>
 
-        <div class="callout callout-blue" style="margin-top:0;margin-bottom:16px;">
-          <div class="callout-title">Why Multi-Signal Beats Standard Thresholds</div>
-          <p>A single-sensor vibration rule achieves only <strong>${pdm.single_sensor_baseline_acc_pct}%</strong> accuracy on Microsoft PdM. Combining telemetry + error logs + maintenance age jumps accuracy to <strong>${pdm.accuracy_pct}%</strong> (<strong>+${pdm.accuracy_gain_pct}% gain</strong>).</p>
+        <div class="charts-grid" style="margin-bottom:16px;">
+          <div class="inner-box">
+            <h4>Model Accuracy &amp; ROC-AUC Comparison</h4>
+            <div class="inner-sub">Multi-Signal Random Forest vs Single-Sensor Baseline</div>
+            <div style="height:200px;"><canvas id="modalAccChart"></canvas></div>
+          </div>
+          <div class="inner-box">
+            <h4>Top Predictive Signals (Feature Importance %)</h4>
+            <div class="inner-sub">Combined Microsoft PdM + UCI AI4I physical drivers</div>
+            <div style="height:200px;"><canvas id="modalFeatChart"></canvas></div>
+          </div>
         </div>
 
         <h4 style="font-size:14px;font-weight:600;margin-bottom:8px;color:#ffffff;">Live Data Cleaning &amp; Preprocessing Audit (${a.total_raw_records} live records)</h4>
@@ -1333,33 +1497,55 @@
           <div class="metric-tile"><span>Sensor Spikes Clipped</span><strong>${a.sensor_outliers_clipped}</strong></div>
         </div>
 
-        <div class="two-col">
-          <div class="inner-box">
-            <h4>Before vs After Cleaning Examples</h4>
-            <div class="table-wrap" style="margin-top:8px;">
-              <table>
-                <thead><tr><th>Raw Messy Value</th><th>Cleaned Standard Value</th></tr></thead>
-                <tbody>
-                  ${a.timestamp_samples.slice(0, 3).map(s => `<tr><td>${s.raw}</td><td class="c-cyan">${s.clean}</td></tr>`).join("")}
-                  ${a.downtime_samples.slice(0, 4).map(d => `<tr><td>${d.raw}</td><td class="c-green">${d.standardized}</td></tr>`).join("")}
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <div class="inner-box">
-            <h4>Top Predictive Drivers (PdM + AI4I)</h4>
-            <div class="table-wrap" style="margin-top:8px;">
-              <table>
-                <thead><tr><th>Feature Signal</th><th>Dataset</th><th>Importance</th></tr></thead>
-                <tbody>
-                  ${pdm.top_features.slice(0, 4).map(f => `<tr><td>${f.feature}</td><td>Microsoft PdM</td><td><strong>${f.importance_pct}%</strong></td></tr>`).join("")}
-                  ${ai.top_features.slice(0, 3).map(f => `<tr><td>${f.feature}</td><td>UCI AI4I</td><td><strong>${f.importance_pct}%</strong></td></tr>`).join("")}
-                </tbody>
-              </table>
-            </div>
+        <div class="inner-box">
+          <h4>Before vs After Cleaning Examples</h4>
+          <div class="table-wrap" style="margin-top:8px;">
+            <table>
+              <thead><tr><th>Raw Messy Value</th><th>Cleaned Standard Value</th></tr></thead>
+              <tbody>
+                ${a.timestamp_samples.slice(0, 3).map(s => `<tr><td>${s.raw}</td><td class="c-cyan">${s.clean}</td></tr>`).join("")}
+                ${a.downtime_samples.slice(0, 4).map(d => `<tr><td>${d.raw}</td><td class="c-green">${d.standardized}</td></tr>`).join("")}
+              </tbody>
+            </table>
           </div>
         </div>
       `;
+
+      // Render 2 live charts inside the modal
+      upsertChart("modalAcc", "modalAccChart", {
+        type: "bar",
+        data: {
+          labels: ["Microsoft PdM", "UCI AI4I 2020", "MFG005 OEE", "Single-Sensor Rule"],
+          datasets: [
+            { label: "Accuracy (%)", data: [pdm.accuracy_pct, ai.accuracy_pct, mfg.accuracy_pct, pdm.single_sensor_baseline_acc_pct], backgroundColor: ["#0a84ff", "#30d158", "#7d7aff", "#ff453a"], borderRadius: 6 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { min: 50, max: 100, grid: { color: "rgba(255,255,255,0.06)" } }, x: { grid: { display: false } } },
+        },
+      });
+
+      const topCombined = [
+        ...pdm.top_features.slice(0, 4).map(f => ({ label: `PdM · ${f.feature}`, val: f.importance_pct })),
+        ...ai.top_features.slice(0, 3).map(f => ({ label: `AI4I · ${f.feature}`, val: f.importance_pct })),
+      ];
+      upsertChart("modalFeat", "modalFeatChart", {
+        type: "bar",
+        data: {
+          labels: topCombined.map(x => x.label),
+          datasets: [{ label: "Importance (%)", data: topCombined.map(x => x.val), backgroundColor: "#64d2ff", borderRadius: 5 }],
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { grid: { color: "rgba(255,255,255,0.06)" } }, y: { grid: { display: false } } },
+        },
+      });
     }
 
     function renderAll() {
@@ -1371,6 +1557,38 @@
       renderTickets();
     }
 
+    window.setFilter = (f) => {
+      severityFilter = f;
+      renderQueue();
+    };
+
+    window.toggleWhatIf = () => {
+      whatIfOpen = !whatIfOpen;
+      const p = document.getElementById("whatIfPanel");
+      if (p) p.classList.toggle("open", whatIfOpen);
+    };
+
+    window.runWhatIf = async (lineId) => {
+      const payload = {
+        line_id: lineId,
+        process_temp_c: Number(document.getElementById("slTemp").value),
+        vibration: Number(document.getElementById("slVib").value),
+        raw_buffer_hours: Number(document.getElementById("slBuf").value),
+        supplier_delay_hours: Number(document.getElementById("slDelay").value),
+        operator_note: document.getElementById("whatIfNote").value || "",
+      };
+      const res = await fetch("/api/what-if", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      state = data.dashboard;
+      selectedLineId = lineId;
+      renderAll();
+      showToast(`Live What-If applied to ${lineId} — models & rankings updated.`);
+    };
+
     window.selectLine = (lineId) => {
       selectedLineId = lineId;
       renderQueue();
@@ -1380,16 +1598,18 @@
     };
 
     window.escalateLine = async (lineId) => {
+      const noteEl = document.getElementById("customEscNote");
+      const customNote = noteEl ? noteEl.value : "";
       const res = await fetch("/api/escalate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ line_id: lineId, role: activeRole })
+        body: JSON.stringify({ line_id: lineId, role: activeRole, custom_note: customNote })
       });
       const data = await res.json();
       state = data.dashboard;
       renderAll();
       showToast(`Ticket ${data.ticket.ticket_id} logged — ${data.ticket.line_name} is now Mitigating.`);
-      if (lenis) lenis.scrollTo("#auditSection", { offset: -80 });
+      if (lenis) lenis.scrollTo("#auditSection", { offset: -105 });
     };
 
     document.getElementById("roleTabs").addEventListener("click", (e) => {
@@ -1419,6 +1639,52 @@
       renderCharts();
     });
 
+    document.getElementById("navPills").addEventListener("click", (e) => {
+      const btn = e.target.closest(".nav-pill");
+      if (!btn) return;
+      document.querySelectorAll(".nav-pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (lenis) lenis.scrollTo(btn.dataset.target, { offset: -105 });
+    });
+
+    document.querySelectorAll("th.sortable").forEach(th => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) sortAsc = !sortAsc;
+        else { sortKey = key; sortAsc = false; }
+        renderMatrixTable();
+      });
+    });
+
+    document.getElementById("matrixSearch").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderMatrixTable();
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const headers = ["Line,Status,Cause,RiskPct,WindowH,TempC,Vibration,TorqueNm,OEEPct,BufferH,ScrapPct,MoneyAtRiskINR"];
+      const lines = state.lines.map(item => [
+        `"${item.impact.line_name}"`,
+        item.impact.severity,
+        `"${item.prediction.predicted_cause}"`,
+        item.prediction.disruption_probability_pct,
+        item.prediction.estimated_ttd_hours,
+        item.signals.temp_c,
+        item.signals.vibration_mms,
+        item.signals.torque_nm,
+        Math.round(item.signals.oee_performance * 100),
+        item.signals.raw_buffer_hours,
+        item.signals.scrap_rate_pct,
+        item.impact.priority_score_inr
+      ].join(","));
+      const blob = new Blob([headers.concat(lines).join("\n")], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "sentinelflow_plant_risk_report.csv";
+      a.click();
+      showToast("Exported sentinelflow_plant_risk_report.csv");
+    });
+
     document.getElementById("injectBtn").addEventListener("click", async () => {
       const presetId = document.getElementById("presetSelect").value;
       const res = await fetch("/api/inject-disruption", {
@@ -1437,6 +1703,10 @@
       const res = await fetch("/api/reset", { method: "POST" });
       const data = await res.json();
       state = data.dashboard;
+      severityFilter = "ALL";
+      searchQuery = "";
+      whatIfOpen = false;
+      document.getElementById("matrixSearch").value = "";
       selectedLineId = state.lines[0]?.line_id || null;
       renderAll();
       showToast("Reset to initial plant state.");
@@ -1452,6 +1722,22 @@
     document.getElementById("closeModalBtn").addEventListener("click", () => {
       document.getElementById("pipelineModal").classList.remove("open");
       if (lenis) lenis.start();
+    });
+
+    // Keyboard shortcuts (1/2/3 roles, W what-if, Esc modal)
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") {
+        if (e.key === "Escape") e.target.blur();
+        return;
+      }
+      if (e.key === "1") document.querySelector('#roleTabs [data-role="plant_manager"]').click();
+      if (e.key === "2") document.querySelector('#roleTabs [data-role="shift_supervisor"]').click();
+      if (e.key === "3") document.querySelector('#roleTabs [data-role="maintenance_team"]').click();
+      if (e.key.toLowerCase() === "w") toggleWhatIf();
+      if (e.key === "Escape") {
+        document.getElementById("pipelineModal").classList.remove("open");
+        if (lenis) lenis.start();
+      }
     });
 
     fetchDashboard();

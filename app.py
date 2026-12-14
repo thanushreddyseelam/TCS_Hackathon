@@ -35,6 +35,15 @@ class InjectDisruptionRequest(BaseModel):
     preset_id: str = "supplier_film_crisis"
 
 
+class WhatIfRequest(BaseModel):
+    line_id: str
+    process_temp_c: float
+    vibration: float
+    raw_buffer_hours: float
+    supplier_delay_hours: float
+    operator_note: str = ""
+
+
 class PlantDecisionStore:
     """In-memory state manager coordinating preprocessing, 3-dataset ML inference, impact, and escalations."""
 
@@ -216,6 +225,60 @@ class PlantDecisionStore:
         self._recompute()
         return {"injected": preset["label"], "dashboard": self.get_dashboard()}
 
+    def apply_what_if(self, req: WhatIfRequest) -> dict[str, Any]:
+        target = next((item for item in self.enriched_lines if item["line_id"] == req.line_id), None)
+        if target is None:
+            raise HTTPException(status_code=404, detail=f"Unknown line_id '{req.line_id}'.")
+
+        now_ist = datetime.now(IST_TZ)
+        latest_clean = self.cleaned_tables["machine_telemetry"]
+        latest_t = latest_clean[latest_clean["line_id"] == req.line_id].iloc[-1]
+
+        new_t = {
+            "timestamp": now_ist.strftime("%d/%m/%Y %I:%M %p"),
+            "line_id": req.line_id,
+            "air_temp_c": round(float(latest_t["air_temp_c"]) + max(0.0, (req.process_temp_c - float(latest_t["process_temp_c"])) * 0.5), 2),
+            "process_temp_c": round(float(req.process_temp_c), 2),
+            "rpm": float(latest_t["rpm"]),
+            "torque_nm": round(float(latest_t["torque_nm"]) + max(0.0, (req.vibration - float(latest_t["vibration"])) * 1.1), 2),
+            "tool_wear_min": float(latest_t["tool_wear_min"]),
+            "type_code": float(latest_t["type_code"]),
+            "volt": float(latest_t["volt"]),
+            "pressure": float(latest_t["pressure"]),
+            "vibration": round(float(req.vibration), 2),
+            "cycle_time_s": float(latest_t["cycle_time_s"]),
+            "error1_24h": int(latest_t["error1_24h"]) + (1 if req.vibration >= 48.0 else 0),
+            "error2_24h": int(latest_t["error2_24h"]) + (1 if req.process_temp_c >= 41.0 else 0),
+            "error3_24h": int(latest_t["error3_24h"]),
+            "error4_24h": int(latest_t["error4_24h"]),
+            "error5_24h": int(latest_t["error5_24h"]),
+            "days_since_maint": float(latest_t["days_since_maint"]),
+            "machine_age": float(latest_t["machine_age"]),
+            "model_code": float(latest_t["model_code"]),
+        }
+        self.raw_tables["machine_telemetry"] = pd.concat(
+            [self.raw_tables["machine_telemetry"], pd.DataFrame([new_t])], ignore_index=True
+        )
+
+        inv_mask = self.raw_tables["material_inventory"]["line_id"] == req.line_id
+        self.raw_tables["material_inventory"].loc[inv_mask, "raw_buffer_hours"] = round(float(req.raw_buffer_hours), 2)
+        self.raw_tables["material_inventory"].loc[inv_mask, "supplier_delay_hours"] = round(float(req.supplier_delay_hours), 2)
+
+        if req.operator_note.strip():
+            new_note = {
+                "timestamp": str(int(now_ist.timestamp())),
+                "line_id": req.line_id,
+                "author_role": "What-If Sim",
+                "note_text": req.operator_note.strip(),
+            }
+            self.raw_tables["operator_notes"] = pd.concat(
+                [self.raw_tables["operator_notes"], pd.DataFrame([new_note])], ignore_index=True
+            )
+
+        self.mitigation_state[req.line_id] = "Active"
+        self._recompute()
+        return {"line_id": req.line_id, "dashboard": self.get_dashboard()}
+
     def get_dashboard(self) -> dict[str, Any]:
         return {
             "kpis": self.kpis,
@@ -258,6 +321,11 @@ def post_escalate(req: EscalateRequest) -> dict[str, Any]:
 @app.post("/api/inject-disruption")
 def post_inject_disruption(req: InjectDisruptionRequest) -> dict[str, Any]:
     return store.inject_disruption(preset_id=req.preset_id)
+
+
+@app.post("/api/what-if")
+def post_what_if(req: WhatIfRequest) -> dict[str, Any]:
+    return store.apply_what_if(req)
 
 
 @app.post("/api/reset")

@@ -383,7 +383,7 @@ def generate_live_plant_tables(base_time: datetime | None = None) -> dict[str, p
 
 LIVE_DISRUPTION_PRESETS: dict[str, dict[str, Any]] = {
     "thermal_coolant_surge": {
-        "label": "Line A: Thermal Dissipation Surge & Low Pressure",
+        "label": "Line A · Thermal Surge & Low Pressure",
         "line_id": "LINE_A",
         "air_temp_delta": 5.8,
         "process_temp_delta": 4.2,
@@ -408,7 +408,7 @@ LIVE_DISRUPTION_PRESETS: dict[str, dict[str, Any]] = {
         "note_text": "ALERT: Coolant pressure dropped sharply; cell sealer overheating and thermal alarm triggered",
     },
     "supplier_film_crisis": {
-        "label": "Line B: Export Supply Cutoff & Tensioner Jam",
+        "label": "Line B · Export Supply Cutoff & Jam",
         "line_id": "LINE_B",
         "air_temp_delta": 3.5,
         "process_temp_delta": 2.8,
@@ -433,7 +433,7 @@ LIVE_DISRUPTION_PRESETS: dict[str, dict[str, Any]] = {
         "note_text": "URGENT: Vendor shipment stuck 5.2h; blister foil down to 30 mins and carton feeder jamming repeatedly",
     },
     "weld_robot_drift": {
-        "label": "Line D: Welding Electrode Wear & Overstrain Spike",
+        "label": "Line D · Electrode Wear & Overstrain",
         "line_id": "LINE_D",
         "air_temp_delta": 6.4,
         "process_temp_delta": 4.9,

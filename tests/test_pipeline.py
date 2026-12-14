@@ -68,6 +68,22 @@ def test_api_dashboard_escalate_and_inject_flow() -> None:
     assert inj_lines["LINE_D"]["prediction"]["disruption_probability_pct"] >= 55.0
     assert inj_lines["LINE_D"]["impact"]["severity"] in {"Critical", "Elevated"}
 
+    # Test live What-If Stress Simulator endpoint on Line D
+    wif_res = client.post(
+        "/api/what-if",
+        json={
+            "line_id": "LINE_D",
+            "process_temp_c": 44.5,
+            "vibration": 56.0,
+            "raw_buffer_hours": 1.0,
+            "supplier_delay_hours": 4.0,
+            "operator_note": "Loud grinding noise near bearing and urgent shortage",
+        },
+    )
+    assert wif_res.status_code == 200
+    wif_lines = {l["line_id"]: l for l in wif_res.json()["dashboard"]["lines"]}
+    assert wif_lines["LINE_D"]["prediction"]["disruption_probability_pct"] >= 50.0
+
     reset_res = client.post("/api/reset")
     assert reset_res.status_code == 200
     assert reset_res.json()["dashboard"]["kpis"]["tickets_logged"] == 0
