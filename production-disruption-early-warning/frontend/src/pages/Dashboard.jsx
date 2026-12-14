@@ -64,6 +64,25 @@ export default function Dashboard({ selectedPlant, selectedLine, dateRange, refr
 
   return (
     <div className="space-y-4">
+      <div className="gloss-panel rounded px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[#F1F5F9]">
+          <span>
+            <strong className="text-[#5B91C9]">Quick Summary:</strong> Avg OEE is{' '}
+            <strong className="font-mono">{kpis.average_oee_pct}%</strong> across{' '}
+            <strong className="font-mono">{kpis.total_production_lines}</strong> line(s).
+          </span>
+          <span>
+            <strong className="font-mono text-[#D99A32]">{kpis.machines_at_risk}</strong> of{' '}
+            <strong className="font-mono">{kpis.active_machines}</strong> machines need a check.
+          </span>
+          <span>
+            <strong className="font-mono text-[#C65353]">{kpis.active_disruption_alerts}</strong> active alerts (Plant Risk:{' '}
+            <strong className="font-mono">{kpis.overall_plant_risk_score}/100</strong>).
+          </span>
+        </div>
+        <StatusBadge value={kpis.overall_plant_risk_level} />
+      </div>
+
       {/* 7 Required KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3">
         <KpiCard

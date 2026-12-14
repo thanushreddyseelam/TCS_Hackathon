@@ -6,7 +6,7 @@ import json
 from datetime import datetime, timezone
 import pandas as pd
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 
 from backend.config import settings
 from backend.services.custom_dataset_service import (
@@ -120,6 +120,16 @@ async def upload_dataset(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=422, detail=f"Failed to parse or analyze CSV: {exc}") from exc
+
+
+@router.get("/{dataset_id}/cleaned-csv")
+def download_cleaned_dataset(dataset_id: str):
+    import re
+    safe_id = re.sub(r"[^a-zA-Z0-9_-]", "", dataset_id)
+    cleaned_path = settings.data_dir / "uploads" / safe_id / "cleaned.csv"
+    if not cleaned_path.exists():
+        raise HTTPException(status_code=404, detail=f"Cleaned CSV for '{dataset_id}' not found")
+    return FileResponse(path=cleaned_path, media_type="text/csv", filename=f"{safe_id}_cleaned.csv")
 
 
 @router.get("/{dataset_id}")

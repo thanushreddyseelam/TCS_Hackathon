@@ -95,12 +95,12 @@ def build_data_change_recommendations(
         changes.append(
             {
                 "severity": "REQUIRED",
-                "column": "<entire row>",
-                "issue": f"{dups} exact duplicate row(s) detected in uploaded CSV.",
-                "recommended_change": "Deduplicate source export before ingestion (auto-removed in cleaned output).",
+                "column": "All Rows",
+                "issue": f"{dups} duplicate row(s) found in your file.",
+                "recommended_change": "Remove duplicate rows before export (already cleaned by our system).",
             }
         )
-        auto_applied.append(f"Removed {dups} duplicate row(s) cleanly.")
+        auto_applied.append(f"Removed {dups} duplicate row(s).")
 
     for prof in inspection.get("column_profiles", []):
         col = prof["name"]
@@ -115,11 +115,11 @@ def build_data_change_recommendations(
                 {
                     "severity": "REQUIRED" if miss_pct >= 15.0 else "RECOMMENDED",
                     "column": col,
-                    "issue": f"{miss_cnt} missing value(s) ({miss_pct}% of rows).",
+                    "issue": f"{miss_cnt} blank/missing values ({miss_pct}%).",
                     "recommended_change": (
-                        f"Add a '{col}_missing' indicator and impute by group median rather than filling with 0."
+                        f"Do not fill blanks with 0. Add a '{col}_missing' flag and fill using line median."
                         if miss_pct >= 15.0
-                        else f"Impute '{col}' using forward-fill (time-series) or group median."
+                        else f"Fill missing '{col}' values using previous reading or median."
                     ),
                 }
             )
@@ -128,8 +128,8 @@ def build_data_change_recommendations(
                 {
                     "severity": "REQUIRED",
                     "column": col,
-                    "issue": f"{inv_ts} unparseable or invalid timestamp value(s).",
-                    "recommended_change": f"Standardize '{col}' to ISO-8601 format (YYYY-MM-DDTHH:MM:SS).",
+                    "issue": f"{inv_ts} wrong or unreadable date/time values.",
+                    "recommended_change": f"Use standard date format (YYYY-MM-DD HH:MM:SS) in '{col}'.",
                 }
             )
         if out_cnt > 0:
@@ -137,8 +137,8 @@ def build_data_change_recommendations(
                 {
                     "severity": "RECOMMENDED",
                     "column": col,
-                    "issue": f"{out_cnt} statistical IQR outlier(s) detected (range {prof.get('min')} to {prof.get('max')}).",
-                    "recommended_change": f"Verify sensor calibration for extreme '{col}' spikes; preserve raw values with an outlier flag.",
+                    "issue": f"{out_cnt} extreme/unusual value(s) detected (range {prof.get('min')} to {prof.get('max')}).",
+                    "recommended_change": f"Check if '{col}' sensor had a spike or wrong unit; keep raw value with a flag.",
                 }
             )
         if uniq <= 1 and len(df_raw) > 3:
@@ -146,8 +146,8 @@ def build_data_change_recommendations(
                 {
                     "severity": "INFO",
                     "column": col,
-                    "issue": f"Constant / zero-variance column ({uniq} unique value).",
-                    "recommended_change": f"Drop '{col}' from ML feature sets or verify sensor/export filter.",
+                    "issue": f"All rows have the same value in '{col}' ({uniq} unique).",
+                    "recommended_change": f"Remove '{col}' for ML training as a constant column adds no signal.",
                 }
             )
 
@@ -156,8 +156,8 @@ def build_data_change_recommendations(
             {
                 "severity": "REQUIRED",
                 "column": "machine_id / line_id",
-                "issue": "No machine, line, or asset identifier column was detected.",
-                "recommended_change": "Include a 'machine_id' or 'production_line_id' column for asset-level tracking.",
+                "issue": "No machine ID or line ID column found.",
+                "recommended_change": "Add a 'machine_id' or 'production_line_id' column so each asset is tracked.",
             }
         )
     if "timestamp" not in col_map:
@@ -165,8 +165,8 @@ def build_data_change_recommendations(
             {
                 "severity": "RECOMMENDED",
                 "column": "datetime / timestamp",
-                "issue": "No timestamp column detected; chronological ordering & lead-time tracking limited.",
-                "recommended_change": "Add an ISO-8601 'datetime' or 'timestamp' column.",
+                "issue": "No date/time column found.",
+                "recommended_change": "Add a 'datetime' column to see trends and early warnings over time.",
             }
         )
     else:
@@ -177,13 +177,12 @@ def build_data_change_recommendations(
                 {
                     "severity": "RECOMMENDED",
                     "column": ts_col,
-                    "issue": "Records are not chronologically sorted in the raw file.",
-                    "recommended_change": f"Sort '{ts_col}' ascending before rolling-window feature extraction (auto-sorted during upload).",
+                    "issue": "Dates are not in order (oldest to newest).",
+                    "recommended_change": f"Sort '{ts_col}' from oldest to newest (auto-sorted by our system).",
                 }
             )
-            auto_applied.append(f"Sorted records chronologically by '{ts_col}'.")
+            auto_applied.append(f"Sorted rows by '{ts_col}' from oldest to newest.")
 
-    # Unit checks (e.g., Celsius vs Kelvin, OEE 0-100 vs 0-1)
     if "process_temperature_k" in col_map:
         tcol = col_map["process_temperature_k"]
         tvals = pd.to_numeric(df_clean[tcol], errors="coerce").dropna()
@@ -192,11 +191,11 @@ def build_data_change_recommendations(
                 {
                     "severity": "INFO",
                     "column": tcol,
-                    "issue": f"Values appear to be in Celsius (median {tvals.median():.1f}°C) rather than Kelvin.",
-                    "recommended_change": "Convert °C to Kelvin (+273.15) to match AI4I thermodynamic features (auto-converted for scoring).",
+                    "issue": f"Temperature looks like °C (median {tvals.median():.1f}°C) instead of Kelvin.",
+                    "recommended_change": "Convert °C to Kelvin (+273.15) for ML models (auto-converted here).",
                 }
             )
-            auto_applied.append(f"Auto-converted '{tcol}' from Celsius to Kelvin (+273.15) for ML scoring.")
+            auto_applied.append(f"Converted '{tcol}' from °C to Kelvin for scoring.")
 
     if "oee_overall" in col_map:
         ocol = col_map["oee_overall"]
@@ -206,24 +205,24 @@ def build_data_change_recommendations(
                 {
                     "severity": "INFO",
                     "column": ocol,
-                    "issue": f"OEE appears to be scaled 0–100% (max {ovals.max():.1f}) instead of 0–1 ratio.",
-                    "recommended_change": "Normalize OEE to [0, 1] ratio for canonical integration (auto-normalized during scoring).",
+                    "issue": f"OEE is in 0-100% format (max {ovals.max():.1f}) instead of 0-1.",
+                    "recommended_change": "Divide by 100 for standard 0-1 scale (auto-adjusted here).",
                 }
             )
-            auto_applied.append(f"Normalized '{ocol}' from percentage to [0, 1] ratio.")
+            auto_applied.append(f"Normalized '{ocol}' from % to 0-1 scale.")
 
     missing_ml_hints = []
     if not all(k in col_map for k in ["volt", "rotate", "pressure", "vibration"]):
-        missing_ml_hints.append("volt, rotate, pressure, vibration (Microsoft PdM telemetry model)")
+        missing_ml_hints.append("volt, rotate, pressure, vibration (for machine failure ML)")
     if not all(k in col_map for k in ["material_available_pct", "available_workforce", "planned_workforce"]):
-        missing_ml_hints.append("material_available_pct, available_workforce, planned_workforce (Supply & Shift risk)")
+        missing_ml_hints.append("material_available_pct, available_workforce, planned_workforce (for stock & staff alerts)")
     if missing_ml_hints:
         changes.append(
             {
                 "severity": "INFO",
-                "column": "Optional Enrichment",
-                "issue": "Some canonical KPI/sensor fields are absent from this CSV.",
-                "recommended_change": "To unlock full multi-model coverage, consider adding: " + "; ".join(missing_ml_hints),
+                "column": "Optional Columns",
+                "issue": "Some extra sensor or plant columns are missing.",
+                "recommended_change": "Add these if available: " + "; ".join(missing_ml_hints),
             }
         )
 
@@ -231,14 +230,14 @@ def build_data_change_recommendations(
         changes.append(
             {
                 "severity": "INFO",
-                "column": "<all columns>",
-                "issue": "Schema, timestamps, missingness, and value ranges passed all checks.",
-                "recommended_change": "No structural changes required; dataset is ready for monitoring.",
+                "column": "All Columns",
+                "issue": "No missing values, no duplicates, and clean format.",
+                "recommended_change": "Data is clean and ready for analysis.",
             }
         )
 
     if not auto_applied:
-        auto_applied.append("Validated CSV encoding, delimiter, types, and preserved raw records.")
+        auto_applied.append("Checked encoding, separator, duplicates, and kept raw data safe.")
 
     return changes, auto_applied
 
@@ -461,12 +460,19 @@ def analyze_uploaded_csv(
         col_map=col_map,
     )
 
+    plain_summary = [
+        f"Checked {len(scored_rows)} rows and {inspection['column_count']} columns using {ml_mode}.",
+        f"Highest risk found: {peak_risk}/100 ({peak_level}); {risk_counts['HIGH'] + risk_counts['CRITICAL']} high-risk row(s) and {int(sum(1 for r in scored_rows if r['anomaly_flag']))} sensor anomaly row(s).",
+        f"Top issue to fix first: {top_risk_rows[0]['entity_id']} ({top_risk_rows[0]['top_driver']})" if top_risk_rows else "All rows are within normal limits.",
+    ]
+
     result = {
         "dataset_id": dataset_id,
         "dataset_name": dataset_name,
         "uploaded_at": datetime.now(timezone.utc).isoformat(),
         "is_synthetic": is_synthetic,
         "ml_scoring_engine": ml_mode,
+        "plain_summary": plain_summary,
         "inspection": {
             "row_count": inspection["row_count"],
             "column_count": inspection["column_count"],

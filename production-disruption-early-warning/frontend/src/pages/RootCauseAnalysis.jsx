@@ -195,10 +195,10 @@ export default function RootCauseAnalysis({ refreshTick }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div className="bg-[#17212B] border border-[#354452] rounded p-2.5 space-y-1">
                   <div className="text-[11px] font-semibold uppercase text-[#D99A32]">
-                    Model-Identified Contributing Factors
+                    Model Signals (Likely Reasons)
                   </div>
                   {(rc?.probable_contributing_factors || []).length === 0 ? (
-                    <p className="text-[#A8B4C0]">No elevated drivers detected.</p>
+                    <p className="text-[#A8B4C0]">No high-risk signals found.</p>
                   ) : (
                     rc.probable_contributing_factors.map((f, idx) => (
                       <div key={idx} className="text-[#F1F5F9]">
@@ -210,10 +210,10 @@ export default function RootCauseAnalysis({ refreshTick }) {
 
                 <div className="bg-[#17212B] border border-[#354452] rounded p-2.5 space-y-1">
                   <div className="text-[11px] font-semibold uppercase text-[#C65353]">
-                    Confirmed Operational Threshold Breaches
+                    Confirmed Limit Breaches
                   </div>
                   {(rc?.verified_threshold_breaches || []).length === 0 ? (
-                    <p className="text-[#A8B4C0]">No verified physical threshold breaches.</p>
+                    <p className="text-[#A8B4C0]">All limits within normal range.</p>
                   ) : (
                     rc.verified_threshold_breaches.map((b, idx) => (
                       <div key={idx} className="flex items-start gap-1 text-[#F1F5F9]">

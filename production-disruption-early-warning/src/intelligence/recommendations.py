@@ -1,4 +1,4 @@
-"""Phase 6D: Deterministic Operational & Safety Recommendation Engine."""
+"""Phase 6D: Deterministic Operational & Safety Recommendation Engine (clear, actionable guidance)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ def generate_recommendations(
     risk_level: str,
     probable_factors: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    """Generate prioritized preventive recommendations based on verified rules and risk drivers."""
+    """Generate prioritized preventive actions based on verified rules and risk drivers."""
     recs: list[dict[str, Any]] = []
     categories = {f.get("category") for f in probable_factors}
 
@@ -20,13 +20,13 @@ def generate_recommendations(
                 "action_id": f"REC-{entity_id}-MNT",
                 "category": "Machine & Maintenance",
                 "priority": "CRITICAL" if risk_level == "CRITICAL" else "HIGH",
-                "title": "Schedule immediate preventive inspection & thermal/vibration check",
+                "title": "Do preventive machine check (temperature & vibration)",
                 "description": (
-                    f"Dispatch maintenance technician to inspect {entity_id} bearings, cooling loop, "
-                    "and spindle alignment before next shift changeover."
+                    f"Send maintenance technician to inspect {entity_id} bearings, cooling loop, "
+                    "and alignment before the next shift starts."
                 ),
-                "responsible_team": "Reliability & Maintenance Engineering",
-                "expected_benefit": "Reduces unplanned breakdown probability by 40-65% and prevents secondary collateral damage.",
+                "responsible_team": "Maintenance Team",
+                "expected_benefit": "Cuts sudden breakdown risk by 40-65% and avoids costly repairs.",
                 "recommended_deadline": "Within 2 hours" if risk_level == "CRITICAL" else "Within 8 hours",
             }
         )
@@ -35,15 +35,15 @@ def generate_recommendations(
         recs.append(
             {
                 "action_id": f"REC-{entity_id}-MAT",
-                "category": "Material & Supply Chain",
+                "category": "Material & Stock",
                 "priority": "HIGH",
-                "title": "Expedite critical material replenishment & check buffer stock",
+                "title": "Arrange urgent raw material stock & call supplier",
                 "description": (
-                    "Verify safety stock across adjacent lines, expedite open PO with backup supplier, "
-                    "and re-sequence non-urgent orders away from constrained SKU."
+                    "Check reserve stock on nearby lines, follow up with backup supplier for fast delivery, "
+                    "and hold low-priority orders if stock is tight."
                 ),
-                "responsible_team": "Supply Chain & Materials Planning",
-                "expected_benefit": "Prevents line starvation downtime and protects on-time OEM order fulfillment.",
+                "responsible_team": "Stores & Purchase Team",
+                "expected_benefit": "Stops line stoppage due to zero stock and protects customer delivery.",
                 "recommended_deadline": "Within 4 hours",
             }
         )
@@ -52,16 +52,16 @@ def generate_recommendations(
         recs.append(
             {
                 "action_id": f"REC-{entity_id}-WKF",
-                "category": "Workforce & Shift Planning",
+                "category": "Staff & Shift",
                 "priority": "HIGH" if risk_level in {"CRITICAL", "HIGH"} else "MEDIUM",
-                "title": "Reassign cross-trained operators & approve targeted overtime",
+                "title": "Shift multi-skilled operators & approve overtime",
                 "description": (
-                    "Activate cross-trained floaters from lower-priority cells or approve 2-hour shift overlap "
-                    "to restore minimum safe station staffing."
+                    "Move available trained workers from slow lines or approve 2 hours overtime "
+                    "so key stations have enough staff."
                 ),
-                "responsible_team": "Plant Operations & Shift Supervisors",
-                "expected_benefit": "Restores bottleneck staffing coverage and stabilizes shift throughput.",
-                "recommended_deadline": "Before next shift start",
+                "responsible_team": "Shift Supervisor & HR",
+                "expected_benefit": "Keeps bottleneck stations running smoothly without output drop.",
+                "recommended_deadline": "Before next shift",
             }
         )
 
@@ -69,16 +69,16 @@ def generate_recommendations(
         recs.append(
             {
                 "action_id": f"REC-{entity_id}-QUA",
-                "category": "Quality Assurance",
+                "category": "Quality Check",
                 "priority": "HIGH",
-                "title": "Hold suspect batch for SPC verification & verify machine calibration",
+                "title": "Check current batch quality & machine calibration",
                 "description": (
-                    "Perform immediate first-article dimensional check, inspect tool wear, and recalibrate "
-                    "process parameters before resuming full-rate production."
+                    "Hold the suspect batch for sample checking, inspect tool wear, "
+                    "and reset machine calibration before full speed."
                 ),
-                "responsible_team": "Quality Engineering & Process Control",
-                "expected_benefit": "Contains scrap/rework leakage and prevents customer quality escapes.",
-                "recommended_deadline": "Immediate (within 1 hour)",
+                "responsible_team": "Quality Control (QC) Team",
+                "expected_benefit": "Stops scrap/rework waste and prevents defective dispatch.",
+                "recommended_deadline": "Within 1 hour",
             }
         )
 
@@ -86,14 +86,14 @@ def generate_recommendations(
         recs.append(
             {
                 "action_id": f"REC-{entity_id}-DEM",
-                "category": "Production Scheduling",
+                "category": "Production Planning",
                 "priority": "MEDIUM",
-                "title": "Rebalance bottleneck load & prioritize high-SLA production orders",
+                "title": "Re-balance line load & focus on urgent orders",
                 "description": (
-                    "Shift lower-priority inventory build orders to parallel capacity and protect critical customer deadlines."
+                    "Move non-urgent stock orders to free lines and clear high-priority customer orders first."
                 ),
-                "responsible_team": "Master Production Scheduling",
-                "expected_benefit": "Protects critical SLA commitments and reduces bottleneck queue congestion.",
+                "responsible_team": "Production Planning Team",
+                "expected_benefit": "Protects on-time delivery and reduces line bottleneck jam.",
                 "recommended_deadline": "Within 12 hours",
             }
         )
@@ -102,13 +102,13 @@ def generate_recommendations(
         recs.append(
             {
                 "action_id": f"REC-{entity_id}-MON",
-                "category": "Routine Monitoring",
+                "category": "Routine Check",
                 "priority": "LOW",
-                "title": "Continue standard automated telemetry & SPC monitoring",
-                "description": f"No immediate intervention required for {entity_id}; maintain scheduled PM cadence.",
-                "responsible_team": "Control Room Operations",
-                "expected_benefit": "Maintains high OEE baseline with minimal disruption overhead.",
-                "recommended_deadline": "Next scheduled review",
+                "title": "Continue normal monitoring & scheduled checks",
+                "description": f"No urgent problem found for {entity_id}; follow regular maintenance timetable.",
+                "responsible_team": "Control Room Team",
+                "expected_benefit": "Keeps steady output without extra downtime.",
+                "recommended_deadline": "Next shift review",
             }
         )
 
