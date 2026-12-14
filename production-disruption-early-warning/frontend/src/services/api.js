@@ -62,4 +62,19 @@ export const api = {
     axios.get(`${API_BASE_URL}/datasets/sample-template`, { responseType: 'text' }).then((r) => r.data),
   getDemoPipelineOverview: () => http.get('/demo/overview'),
   getDemoScenario: (assetId) => http.get(`/demo/scenario/${encodeURIComponent(assetId)}`),
+  getAnomalyOverview: (datasetId) =>
+    http.get('/anomalies/overview', { params: datasetId ? { dataset_id: datasetId } : {} }),
+  getAnomalyMachineHistory: (datasetId, machineId) =>
+    http.get(`/anomalies/${encodeURIComponent(datasetId)}/machines/${encodeURIComponent(machineId)}`),
+  getAnomalySampleCsvText: (kind = 'abnormal') =>
+    axios.get(`${API_BASE_URL}/anomalies/sample-csv`, { params: { kind }, responseType: 'text' }).then((r) => r.data),
+  analyzeAnomalyCsv: (file, datasetName, isSynthetic = true) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (datasetName) formData.append('dataset_name', datasetName);
+    formData.append('is_synthetic', String(isSynthetic));
+    return http.post('/anomalies/analyze', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
 };

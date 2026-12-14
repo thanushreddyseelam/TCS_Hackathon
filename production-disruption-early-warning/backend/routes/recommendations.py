@@ -36,7 +36,22 @@ def list_recommendations(db: Session = Depends(get_db)):
     seen_ids = set()
     for a in alerts:
         factors = json.loads(a.contributing_factors_json or "[]")
-        actions = get_actions(a.entity_id, a.severity, factors)
+        if not factors and float(a.ml_probability or 0.0) >= 0.40:
+            factors = [
+                {
+                    "category": "ml_failure_signal",
+                    "factor": f"ML model predicts {float(a.ml_probability) * 100:.1f}% risk ({a.disruption_type})",
+                    "observed_value": round(float(a.ml_probability) * 100.0, 1),
+                    "unit": "%",
+                    "severity": a.severity,
+                }
+            ]
+        ctx = {
+            "peak_risk_score": round(float(a.operational_risk_score), 1),
+            "ml_probability": round(float(a.ml_probability), 4),
+            "estimated_downtime_hours": round(float(a.estimated_downtime_hours), 2),
+        }
+        actions = get_actions(a.entity_id, a.severity, factors, context=ctx)
         for act in actions:
             if act["action_id"] in seen_ids:
                 continue

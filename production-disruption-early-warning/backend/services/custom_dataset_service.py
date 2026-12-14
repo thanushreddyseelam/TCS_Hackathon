@@ -15,10 +15,11 @@ import pandas as pd
 from backend.config import settings
 from backend.services.data_loader import get_datastore
 from src.data.inspect import detect_encoding_and_delimiter, inspect_csv
+from src.intelligence.anomaly_timeline import analyze_dataset_anomalies
 from src.intelligence.business_impact import estimate_business_impact
 from src.intelligence.recommendations import generate_recommendations
 from src.intelligence.risk_scoring import RiskInput, calculate_risk_profile
-from src.intelligence.root_cause import analyze_root_causes
+from src.intelligence.root_cause import analyze_root_causes, compute_shap_contributions
 
 UPLOADS_DIR = settings.data_dir / "uploads"
 
@@ -26,6 +27,9 @@ COLUMN_ALIASES: dict[str, list[str]] = {
     "entity_id": [
         "machine_id", "machineid", "demo_asset_id", "line_id",
         "production_line_id", "asset_id", "equipment_id", "udi", "id",
+    ],
+    "production_line": [
+        "production_line", "production_line_id", "line_id", "line", "cell_id",
     ],
     "timestamp": ["datetime", "timestamp", "shift_date", "date", "time", "recorded_at"],
     "volt": ["volt", "voltage", "avg_voltage"],
@@ -211,18 +215,55 @@ def build_data_change_recommendations(
             )
             auto_applied.append(f"Normalized '{ocol}' from % to 0-1 scale.")
 
+    # Check impossible negative values in strictly non-negative operational columns
+    non_neg_keys = [
+        "volt", "rotate", "pressure", "vibration", "torque_nm", "tool_wear_min",
+        "downtime_minutes", "planned_quantity", "actual_quantity", "defect_count",
+        "material_available_pct", "planned_workforce", "available_workforce",
+    ]
+    for key in non_neg_keys:
+        if key in col_map:
+            cname = col_map[key]
+            vals = pd.to_numeric(df_raw[cname], errors="coerce").dropna()
+            neg_count = int((vals < 0).sum())
+            if neg_count > 0:
+                changes.append(
+                    {
+                        "severity": "REQUIRED",
+                        "column": cname,
+                        "issue": f"{neg_count} negative value(s) found (min {float(vals.min()):.2f}) in non-negative metric.",
+                        "recommended_change": f"Correct negative sensor/count entries in '{cname}' before training or reporting.",
+                    }
+                )
+
+    # Check duplicate (entity_id, timestamp) readings
+    if "entity_id" in col_map and "timestamp" in col_map:
+        ent_c, ts_c = col_map["entity_id"], col_map["timestamp"]
+        key_dups = int(df_clean.duplicated(subset=[ent_c, ts_c]).sum())
+        if key_dups > 0:
+            changes.append(
+                {
+                    "severity": "RECOMMENDED",
+                    "column": f"{ent_c} + {ts_c}",
+                    "issue": f"{key_dups} conflicting reading(s) share the same machine and timestamp.",
+                    "recommended_change": f"Aggregate or deduplicate matching ({ent_c}, {ts_c}) entries so trends stay accurate.",
+                }
+            )
+
     missing_ml_hints = []
-    if not all(k in col_map for k in ["volt", "rotate", "pressure", "vibration"]):
-        missing_ml_hints.append("volt, rotate, pressure, vibration (for machine failure ML)")
-    if not all(k in col_map for k in ["material_available_pct", "available_workforce", "planned_workforce"]):
-        missing_ml_hints.append("material_available_pct, available_workforce, planned_workforce (for stock & staff alerts)")
+    if not all(k in col_map for k in ["volt", "rotate", "pressure", "vibration"]) and not all(
+        k in col_map for k in ["process_temperature_k", "rotate", "torque_nm", "tool_wear_min"]
+    ):
+        missing_ml_hints.append("volt, rotate, pressure, vibration (or torque_nm, tool_wear_min) for machine failure ML")
+    if not any(k in col_map for k in ["material_available_pct", "available_workforce", "planned_workforce"]):
+        missing_ml_hints.append("material_available_pct, available_workforce, planned_workforce for stock & shift alerts")
     if missing_ml_hints:
         changes.append(
             {
                 "severity": "INFO",
                 "column": "Optional Columns",
-                "issue": "Some extra sensor or plant columns are missing.",
-                "recommended_change": "Add these if available: " + "; ".join(missing_ml_hints),
+                "issue": "Some extra columns can unlock deeper AI checks.",
+                "recommended_change": "Consider adding: " + "; ".join(missing_ml_hints),
             }
         )
 
@@ -281,6 +322,7 @@ def analyze_uploaded_csv(
 
     # Cap scoring batch to 5000 rows for instant interactive response while reporting full row counts
     eval_df = df_clean.head(5000).copy()
+    shap_by_row: dict[int, list[dict[str, Any]]] = {}
 
     if has_ai4i and "machine_failure_ai4i" in ds_store.models:
         ml_mode = "XGBoost (AI4I Process Model)"
@@ -309,7 +351,11 @@ def analyze_uploaded_csv(
             "heat_dissipation_risk": (proc_k - air_k) * (1400.0 / rpm),
             "wear_power_interaction": wear * (torque * rpm * (2.0 * np.pi / 60.0)) / 1000.0,
         })
-        ml_probs = ds_store.models["machine_failure_ai4i"]["model"].predict_proba(feats_df[art["features"]].to_numpy(dtype=np.float32))[:, 1]
+        X_mat = feats_df[art["features"]].to_numpy(dtype=np.float32)
+        ml_probs = art["model"].predict_proba(X_mat)[:, 1]
+        for ridx in np.argsort(-ml_probs)[:10]:
+            if ml_probs[ridx] >= 0.30:
+                shap_by_row[int(eval_df.index[ridx])] = compute_shap_contributions(art["model"], art["features"], X_mat[ridx], top_k=4)
     elif has_pdm and "machine_failure_microsoft" in ds_store.models:
         ml_mode = "RandomForest + IsolationForest (Telemetry Models)"
         art = ds_store.models["machine_failure_microsoft"]
@@ -328,7 +374,11 @@ def analyze_uploaded_csv(
             "error_count_24h": 0.0, "error_count_48h": 0.0, "hours_since_last_maint": 200.0, "age": 8.0, "model_code": 2,
         }
         X_df = pd.DataFrame({k: fdict[k] for k in art["features"]})
-        ml_probs = art["model"].predict_proba(X_df.to_numpy(dtype=np.float32))[:, 1]
+        X_mat = X_df.to_numpy(dtype=np.float32)
+        ml_probs = art["model"].predict_proba(X_mat)[:, 1]
+        for ridx in np.argsort(-ml_probs)[:10]:
+            if ml_probs[ridx] >= 0.25:
+                shap_by_row[int(eval_df.index[ridx])] = compute_shap_contributions(art["model"], art["features"], X_mat[ridx], top_k=4)
 
         X_anom = pd.DataFrame({k: fdict[k] for k in anom_art["features"]}).to_numpy(dtype=np.float32)
         X_scaled = anom_art["scaler"].transform(X_anom)
@@ -338,8 +388,11 @@ def analyze_uploaded_csv(
 
     # 3. Row-level Risk, Root Cause & Business Impact evaluation
     scored_rows: list[dict[str, Any]] = []
-    all_factors: list[dict[str, Any]] = []
+    worst_factor_by_cat: dict[str, dict[str, Any]] = {}
+    entities_by_cat: dict[str, list[str]] = {}
+    row_counts_by_cat: dict[str, int] = {}
     risk_counts = {"LOW": 0, "MEDIUM": 0, "HIGH": 0, "CRITICAL": 0}
+    sev_rank = {"CRITICAL": 3, "HIGH": 2, "MEDIUM": 1, "LOW": 0}
 
     for i, row in eval_df.iterrows():
         ent_id = str(row[col_map["entity_id"]]) if "entity_id" in col_map else f"ROW-{i+1:04d}"
@@ -350,6 +403,9 @@ def analyze_uploaded_csv(
         if temp_v is not None and temp_v < 150.0:
             temp_v += 273.15
         volt_v = _safe_float(row[col_map["volt"]], 170.0) if "volt" in col_map else None
+        press_v = _safe_float(row[col_map["pressure"]], 100.0) if "pressure" in col_map else None
+        torque_v = _safe_float(row[col_map["torque_nm"]], 40.0) if "torque_nm" in col_map else None
+        wear_v = _safe_float(row[col_map["tool_wear_min"]], 80.0) if "tool_wear_min" in col_map else None
 
         mat_raw = _safe_float(row[col_map["material_available_pct"]], 100.0) if "material_available_pct" in col_map else 100.0
         mat_ratio = mat_raw / 100.0 if mat_raw > 1.5 else mat_raw
@@ -364,7 +420,17 @@ def analyze_uploaded_csv(
             oee_v /= 100.0
 
         dt_min = _safe_float(row[col_map["downtime_minutes"]], 0.0) if "downtime_minutes" in col_map else 0.0
-        defect_ppm = _safe_float(row[col_map["defect_rate_ppm"]], 2000.0) if "defect_rate_ppm" in col_map else 2000.0
+        if "defect_rate_ppm" in col_map:
+            defect_ppm = _safe_float(row[col_map["defect_rate_ppm"]], 2000.0)
+            has_defect_col = True
+        elif "defect_count" in col_map and "actual_quantity" in col_map:
+            dcnt = _safe_float(row[col_map["defect_count"]], 0.0)
+            aqty = max(1.0, _safe_float(row[col_map["actual_quantity"]], 100.0))
+            defect_ppm = (dcnt / aqty) * 1_000_000.0
+            has_defect_col = True
+        else:
+            defect_ppm = 2000.0
+            has_defect_col = False
 
         prob = float(ml_probs[i]) if (has_ai4i or has_pdm) else min(
             0.95,
@@ -399,13 +465,35 @@ def analyze_uploaded_csv(
                 "vibration": vib_v,
                 "process_temperature_k": temp_v,
                 "volt": volt_v,
+                "pressure": press_v,
+                "torque_nm": torque_v,
+                "tool_wear_min": wear_v,
+                "downtime_minutes": dt_min if "downtime_minutes" in col_map else None,
                 "material_availability_ratio": mat_ratio if "material_available_pct" in col_map else None,
                 "workforce_availability_ratio": wf_ratio if "available_workforce" in col_map else None,
-                "defect_rate_ppm": defect_ppm if "defect_rate_ppm" in col_map else None,
+                "defect_rate_ppm": defect_ppm if has_defect_col else None,
                 "oee_overall": oee_v if "oee_overall" in col_map else None,
+                "ml_probability": prob,
             },
         )
-        all_factors.extend(rc["probable_contributing_factors"])
+        for fac in rc["probable_contributing_factors"]:
+            cat = fac["category"]
+            row_counts_by_cat[cat] = row_counts_by_cat.get(cat, 0) + 1
+            ents = entities_by_cat.setdefault(cat, [])
+            if ent_id not in ents:
+                ents.append(ent_id)
+            prev = worst_factor_by_cat.get(cat)
+            if prev is None:
+                worst_factor_by_cat[cat] = fac
+            else:
+                curr_score = (sev_rank.get(fac.get("severity", "LOW"), 0), abs(float(fac.get("observed_value") or 0.0)))
+                prev_score = (sev_rank.get(prev.get("severity", "LOW"), 0), abs(float(prev.get("observed_value") or 0.0)))
+                # For "lower is worse" ratios (material/workforce/oee), smaller observed_value is worse
+                if cat in {"material_shortage", "workforce_shortage", "production_efficiency"}:
+                    if curr_score[0] > prev_score[0] or (curr_score[0] == prev_score[0] and curr_score[1] < prev_score[1]):
+                        worst_factor_by_cat[cat] = fac
+                elif curr_score > prev_score:
+                    worst_factor_by_cat[cat] = fac
 
         impact = estimate_business_impact(
             disruption_probability=prob,
@@ -434,14 +522,22 @@ def analyze_uploaded_csv(
     peak_risk = round(float(np.max([r["risk_score"] for r in scored_rows])) if scored_rows else 0.0, 2)
     total_est_impact = round(sum(r["estimated_impact_usd"] for r in top_risk_rows[:10]), 2)
 
-    # Deduplicate probable factors for dataset-level root cause summary & recommendations
-    unique_cats: dict[str, dict[str, Any]] = {}
-    for f in all_factors:
-        if f["category"] not in unique_cats:
-            unique_cats[f["category"]] = f
-    top_factors = list(unique_cats.values())[:6]
+    top_factors = sorted(
+        worst_factor_by_cat.values(),
+        key=lambda f: (sev_rank.get(f.get("severity", "LOW"), 0), row_counts_by_cat.get(f["category"], 0)),
+        reverse=True,
+    )[:8]
     peak_level = "CRITICAL" if peak_risk >= 80 else ("HIGH" if peak_risk >= 60 else ("MEDIUM" if peak_risk >= 30 else "LOW"))
-    recommendations = generate_recommendations(dataset_name, peak_level, top_factors)
+    avg_dt = round(float(pd.to_numeric(eval_df[col_map["downtime_minutes"]], errors="coerce").mean()), 1) if "downtime_minutes" in col_map else None
+    rec_context = {
+        "rows_analyzed": len(scored_rows),
+        "peak_risk_score": peak_risk,
+        "top_entity": top_risk_rows[0]["entity_id"] if top_risk_rows else dataset_name,
+        "affected_entities_by_cat": entities_by_cat,
+        "row_counts_by_cat": row_counts_by_cat,
+        "avg_downtime_min": avg_dt,
+    }
+    recommendations = generate_recommendations(dataset_name, peak_level, top_factors, context=rec_context)
 
     # Build numeric series chart data (first 60 records, up to 3 numeric columns + risk_score)
     numeric_cols = [c for c in df_clean.columns if pd.api.types.is_numeric_dtype(df_clean[c]) and c != "_parsed_ts"][:3]
@@ -466,7 +562,17 @@ def analyze_uploaded_csv(
         f"Top issue to fix first: {top_risk_rows[0]['entity_id']} ({top_risk_rows[0]['top_driver']})" if top_risk_rows else "All rows are within normal limits.",
     ]
 
+    # 4. Run chronological anomaly & trigger-time engine on raw chronological records
+    anomaly_report = analyze_dataset_anomalies(
+        df_raw=df_clean.drop(columns=["_parsed_ts"], errors="ignore").head(5000),
+        dataset_name=dataset_name,
+        dataset_id=dataset_id,
+        ml_probs=ml_probs,
+        shap_by_row=shap_by_row,
+    )
+
     result = {
+        "engine_version": 3,
         "dataset_id": dataset_id,
         "dataset_name": dataset_name,
         "uploaded_at": datetime.now(timezone.utc).isoformat(),
@@ -503,6 +609,7 @@ def analyze_uploaded_csv(
         "top_risk_records": top_risk_rows,
         "probable_contributing_factors": top_factors,
         "recommendations": recommendations,
+        "anomaly_report": anomaly_report,
     }
     (ds_dir / "analysis.json").write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
     return result
@@ -551,10 +658,47 @@ def list_uploaded_datasets() -> list[dict[str, Any]]:
 
 def get_uploaded_dataset_analysis(dataset_id: str) -> dict[str, Any] | None:
     safe_id = re.sub(r"[^a-zA-Z0-9_-]", "", dataset_id)
-    meta_path = UPLOADS_DIR / safe_id / "analysis.json"
+    ds_dir = UPLOADS_DIR / safe_id
+    meta_path = ds_dir / "analysis.json"
     if not meta_path.exists():
         return None
-    return json.loads(meta_path.read_text(encoding="utf-8"))
+    data = json.loads(meta_path.read_text(encoding="utf-8"))
+    raw_path = ds_dir / "raw.csv"
+    if data.get("engine_version", 1) < 3 and raw_path.exists():
+        return analyze_uploaded_csv(
+            raw_path,
+            dataset_name=data.get("dataset_name", safe_id),
+            dataset_id=safe_id,
+            is_synthetic=data.get("is_synthetic", True),
+        )
+    return data
+
+
+def get_anomaly_report(dataset_id: str | None = None) -> dict[str, Any]:
+    """Return full chronological anomaly & root cause report for an uploaded or built-in dataset."""
+    if dataset_id == "builtin_demo_dataset":
+        demo_path = settings.data_dir / "reports" / "demo_pipeline" / "demo_unified_manufacturing_dataset.csv"
+        if demo_path.exists():
+            df_demo = pd.read_csv(demo_path)
+            return analyze_dataset_anomalies(df_demo, "Demo Manufacturing Dataset (DEMO-M01..M06)", "builtin_demo_dataset")
+
+    if dataset_id and dataset_id != "builtin_plant_telemetry":
+        analysis = get_uploaded_dataset_analysis(dataset_id)
+        if analysis and "anomaly_report" in analysis:
+            return analysis["anomaly_report"]
+
+    # If latest uploaded dataset exists and no built-in explicitly requested, default to newest upload or plant telemetry
+    if not dataset_id:
+        uploads = list_uploaded_datasets()
+        if uploads:
+            latest = get_uploaded_dataset_analysis(uploads[0]["dataset_id"])
+            if latest and "anomaly_report" in latest:
+                return latest["anomaly_report"]
+
+    # Fallback: analyze built-in plant recent telemetry from Microsoft PdM + operational slice
+    ds = get_datastore()
+    recent = ds.ms_telemetry.sort_values("datetime").groupby("machineID", sort=True).tail(24).reset_index(drop=True)
+    return analyze_dataset_anomalies(recent, "Plant Machine Telemetry (Latest 24h Window)", "builtin_plant_telemetry")
 
 
 def delete_uploaded_dataset(dataset_id: str) -> bool:

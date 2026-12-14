@@ -10,6 +10,7 @@ import {
   Database,
   DollarSign,
   LayoutDashboard,
+  Radar,
   Settings,
   Sliders,
 } from 'lucide-react';
@@ -18,6 +19,7 @@ export const NAV_ROUTES = [
   { to: '/', label: 'Overview', icon: LayoutDashboard },
   { to: '/production', label: 'Production Monitoring', icon: BarChart3 },
   { to: '/machines', label: 'Machine Health', icon: Cpu },
+  { to: '/anomaly-detection', label: 'Anomaly Detection', icon: Radar },
   { to: '/alerts', label: 'Disruption Alerts', icon: AlertTriangle, showBadge: true },
   { to: '/root-cause', label: 'Root Cause Analysis', icon: BrainCircuit },
   { to: '/business-impact', label: 'Business Impact', icon: DollarSign },

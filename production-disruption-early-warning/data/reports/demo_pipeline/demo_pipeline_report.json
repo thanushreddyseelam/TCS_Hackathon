@@ -517,24 +517,32 @@
           {
             "category": "machine_thermal",
             "factor": "Process temperature elevated at 317.9 K",
+            "observed_value": 317.85,
+            "unit": "K",
             "evidence_type": "threshold_breach",
             "severity": "HIGH"
           },
           {
             "category": "material_shortage",
             "factor": "Material availability at 48.0% of required quantity",
+            "observed_value": 48.0,
+            "unit": "%",
             "evidence_type": "verified_inventory_gap",
             "severity": "CRITICAL"
           },
           {
             "category": "workforce_shortage",
             "factor": "Workforce availability at 57.1% of planned shift staffing",
+            "observed_value": 57.1,
+            "unit": "%",
             "evidence_type": "verified_staffing_gap",
             "severity": "HIGH"
           },
           {
             "category": "quality_deviation",
             "factor": "Defect rate elevated at 16,878 PPM",
+            "observed_value": 16878.0,
+            "unit": "PPM",
             "evidence_type": "spc_threshold_breach",
             "severity": "MEDIUM"
           }
@@ -567,44 +575,44 @@
       },
       "recommendations": [
         {
-          "action_id": "REC-DEMO-M03-MNT",
-          "category": "Machine & Maintenance",
-          "priority": "HIGH",
-          "title": "Schedule immediate preventive inspection & thermal/vibration check",
-          "description": "Dispatch maintenance technician to inspect DEMO-M03 bearings, cooling loop, and spindle alignment before next shift changeover.",
-          "responsible_team": "Reliability & Maintenance Engineering",
-          "expected_benefit": "Reduces unplanned breakdown probability by 40-65% and prevents secondary collateral damage.",
-          "recommended_deadline": "Within 8 hours"
+          "action_id": "REC-DEMO-M03-MAT",
+          "category": "Material & Stock",
+          "priority": "CRITICAL",
+          "title": "Refill low raw material for DEMO-M03 (48.0 % left)",
+          "description": "Stock available is only 48.0 % on DEMO-M03. Transfer buffer stock from slow lines, chase supplier dispatch, and hold low-priority batches.",
+          "responsible_team": "Stores & Purchase Team",
+          "expected_benefit": "Prevents dry-run line stoppage and protects customer dispatch dates.",
+          "recommended_deadline": "Within 3 hours"
         },
         {
-          "action_id": "REC-DEMO-M03-MAT",
-          "category": "Material & Supply Chain",
+          "action_id": "REC-DEMO-M03-THM",
+          "category": "Cooling & Temperature",
           "priority": "HIGH",
-          "title": "Expedite critical material replenishment & check buffer stock",
-          "description": "Verify safety stock across adjacent lines, expedite open PO with backup supplier, and re-sequence non-urgent orders away from constrained SKU.",
-          "responsible_team": "Supply Chain & Materials Planning",
-          "expected_benefit": "Prevents line starvation downtime and protects on-time OEM order fulfillment.",
-          "recommended_deadline": "Within 4 hours"
+          "title": "Cool down DEMO-M03 (heat at 317.85 K)",
+          "description": "Process temperature reached 317.85 K on DEMO-M03. Clean cooling fans, flush coolant line, and inspect thermal sensor calibration.",
+          "responsible_team": "Maintenance Team",
+          "expected_benefit": "Brings process heat back under 312.5 K and stops thermal shutdowns.",
+          "recommended_deadline": "Within 6 hours"
         },
         {
           "action_id": "REC-DEMO-M03-WKF",
-          "category": "Workforce & Shift Planning",
+          "category": "Staff & Shift",
           "priority": "HIGH",
-          "title": "Reassign cross-trained operators & approve targeted overtime",
-          "description": "Activate cross-trained floaters from lower-priority cells or approve 2-hour shift overlap to restore minimum safe station staffing.",
-          "responsible_team": "Plant Operations & Shift Supervisors",
-          "expected_benefit": "Restores bottleneck staffing coverage and stabilizes shift throughput.",
-          "recommended_deadline": "Before next shift start"
+          "title": "Cover operator gap on DEMO-M03 (57.1 % staff)",
+          "description": "Shift staffing is at 57.1 % on DEMO-M03. Move cross-trained workers from standby cells or approve 2 hrs overtime on critical stations.",
+          "responsible_team": "Shift Supervisor & HR",
+          "expected_benefit": "Keeps bottleneck stations manned without dropping shift speed.",
+          "recommended_deadline": "Before next shift"
         },
         {
           "action_id": "REC-DEMO-M03-QUA",
-          "category": "Quality Assurance",
+          "category": "Quality Check",
           "priority": "HIGH",
-          "title": "Hold suspect batch for SPC verification & verify machine calibration",
-          "description": "Perform immediate first-article dimensional check, inspect tool wear, and recalibrate process parameters before resuming full-rate production.",
-          "responsible_team": "Quality Engineering & Process Control",
-          "expected_benefit": "Contains scrap/rework leakage and prevents customer quality escapes.",
-          "recommended_deadline": "Immediate (within 1 hour)"
+          "title": "Contain defect rise on DEMO-M03 (16878.0 PPM)",
+          "description": "Defect rate climbed to 16878.0 PPM on DEMO-M03. Quarantine recent batch for 100% check, verify jig/fixture alignment, and check raw batch spec.",
+          "responsible_team": "Quality Control (QC) Team",
+          "expected_benefit": "Stops scrap/rework losses and blocks faulty lot dispatch.",
+          "recommended_deadline": "Within 1 hour"
         }
       ],
       "telemetry_timeline": [
@@ -772,24 +780,32 @@
           {
             "category": "machine_vibration",
             "factor": "Abnormal vibration level (54.6 RMS)",
+            "observed_value": 54.6,
+            "unit": "RMS",
             "evidence_type": "threshold_breach",
             "severity": "HIGH"
           },
           {
             "category": "material_shortage",
             "factor": "Material availability at 69.0% of required quantity",
+            "observed_value": 69.0,
+            "unit": "%",
             "evidence_type": "verified_inventory_gap",
             "severity": "HIGH"
           },
           {
             "category": "workforce_shortage",
             "factor": "Workforce availability at 78.6% of planned shift staffing",
+            "observed_value": 78.6,
+            "unit": "%",
             "evidence_type": "verified_staffing_gap",
             "severity": "MEDIUM"
           },
           {
             "category": "quality_deviation",
             "factor": "Defect rate elevated at 12,801 PPM",
+            "observed_value": 12801.0,
+            "unit": "PPM",
             "evidence_type": "spc_threshold_breach",
             "severity": "MEDIUM"
           }
@@ -822,44 +838,44 @@
       },
       "recommendations": [
         {
-          "action_id": "REC-DEMO-M06-MNT",
-          "category": "Machine & Maintenance",
+          "action_id": "REC-DEMO-M06-VIB",
+          "category": "Vibration & Alignment",
           "priority": "HIGH",
-          "title": "Schedule immediate preventive inspection & thermal/vibration check",
-          "description": "Dispatch maintenance technician to inspect DEMO-M06 bearings, cooling loop, and spindle alignment before next shift changeover.",
-          "responsible_team": "Reliability & Maintenance Engineering",
-          "expected_benefit": "Reduces unplanned breakdown probability by 40-65% and prevents secondary collateral damage.",
+          "title": "Fix heavy vibration on DEMO-M06 (54.6 RMS)",
+          "description": "Vibration hit 54.6 RMS on DEMO-M06. Tighten base bolts, balance rotating shaft, and check bearing grease/wear.",
+          "responsible_team": "Maintenance Team",
+          "expected_benefit": "Cuts bearing seizure and sudden breakdown chance by 40-65%.",
           "recommended_deadline": "Within 8 hours"
         },
         {
           "action_id": "REC-DEMO-M06-MAT",
-          "category": "Material & Supply Chain",
+          "category": "Material & Stock",
           "priority": "HIGH",
-          "title": "Expedite critical material replenishment & check buffer stock",
-          "description": "Verify safety stock across adjacent lines, expedite open PO with backup supplier, and re-sequence non-urgent orders away from constrained SKU.",
-          "responsible_team": "Supply Chain & Materials Planning",
-          "expected_benefit": "Prevents line starvation downtime and protects on-time OEM order fulfillment.",
-          "recommended_deadline": "Within 4 hours"
+          "title": "Refill low raw material for DEMO-M06 (69.0 % left)",
+          "description": "Stock available is only 69.0 % on DEMO-M06. Transfer buffer stock from slow lines, chase supplier dispatch, and hold low-priority batches.",
+          "responsible_team": "Stores & Purchase Team",
+          "expected_benefit": "Prevents dry-run line stoppage and protects customer dispatch dates.",
+          "recommended_deadline": "Within 6 hours"
         },
         {
           "action_id": "REC-DEMO-M06-WKF",
-          "category": "Workforce & Shift Planning",
+          "category": "Staff & Shift",
           "priority": "MEDIUM",
-          "title": "Reassign cross-trained operators & approve targeted overtime",
-          "description": "Activate cross-trained floaters from lower-priority cells or approve 2-hour shift overlap to restore minimum safe station staffing.",
-          "responsible_team": "Plant Operations & Shift Supervisors",
-          "expected_benefit": "Restores bottleneck staffing coverage and stabilizes shift throughput.",
-          "recommended_deadline": "Before next shift start"
+          "title": "Cover operator gap on DEMO-M06 (78.6 % staff)",
+          "description": "Shift staffing is at 78.6 % on DEMO-M06. Move cross-trained workers from standby cells or approve 2 hrs overtime on critical stations.",
+          "responsible_team": "Shift Supervisor & HR",
+          "expected_benefit": "Keeps bottleneck stations manned without dropping shift speed.",
+          "recommended_deadline": "Before next shift"
         },
         {
           "action_id": "REC-DEMO-M06-QUA",
-          "category": "Quality Assurance",
-          "priority": "HIGH",
-          "title": "Hold suspect batch for SPC verification & verify machine calibration",
-          "description": "Perform immediate first-article dimensional check, inspect tool wear, and recalibrate process parameters before resuming full-rate production.",
-          "responsible_team": "Quality Engineering & Process Control",
-          "expected_benefit": "Contains scrap/rework leakage and prevents customer quality escapes.",
-          "recommended_deadline": "Immediate (within 1 hour)"
+          "category": "Quality Check",
+          "priority": "MEDIUM",
+          "title": "Contain defect rise on DEMO-M06 (12801.0 PPM)",
+          "description": "Defect rate climbed to 12801.0 PPM on DEMO-M06. Quarantine recent batch for 100% check, verify jig/fixture alignment, and check raw batch spec.",
+          "responsible_team": "Quality Control (QC) Team",
+          "expected_benefit": "Stops scrap/rework losses and blocks faulty lot dispatch.",
+          "recommended_deadline": "Within 1 hour"
         }
       ],
       "telemetry_timeline": [

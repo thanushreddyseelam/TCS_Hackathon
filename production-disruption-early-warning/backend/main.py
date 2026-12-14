@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend.config import settings
 from backend.database import SessionLocal, init_db
-from backend.routes import alerts, dashboard, datasets, demo, inventory, machines, predictions, production, recommendations, workforce
+from backend.routes import alerts, anomaly_reports, dashboard, datasets, demo, inventory, machines, predictions, production, recommendations, workforce
 from backend.services.alert_initializer import seed_initial_alerts_if_empty
 from backend.services.data_loader import get_datastore
 
@@ -47,6 +47,7 @@ app.include_router(inventory.router)
 app.include_router(workforce.router)
 app.include_router(demo.router)
 app.include_router(datasets.router)
+app.include_router(anomaly_reports.router)
 
 
 @app.get("/api/health", tags=["Health"])

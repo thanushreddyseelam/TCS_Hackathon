@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Download, FileSpreadsheet, Trash2, UploadCloud } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { CheckCircle2, Download, FileSpreadsheet, Radar, Trash2, UploadCloud } from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -18,6 +19,7 @@ import { api } from '../services/api';
 import { formatCurrency, formatNumber, formatTimestamp } from '../utils/formatters';
 
 export default function DataManagement({ refreshTick }) {
+  const navigate = useNavigate();
   const { data: catalogData, loading, error, reload } = useApiData(
     () => api.getDatasetsCatalog(),
     [refreshTick]
@@ -258,13 +260,22 @@ export default function DataManagement({ refreshTick }) {
           title={`Easy Data Analysis: ${activeUploadAnalysis.dataset_name}`}
           subtitle={`Checked by ${activeUploadAnalysis.ml_scoring_engine}`}
           action={
-            <a
-              href={`/api/datasets/${encodeURIComponent(activeUploadAnalysis.dataset_id)}/cleaned-csv`}
-              download={`${activeUploadAnalysis.dataset_id}_cleaned.csv`}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#2D3D4B] hover:bg-[#354452] border border-[#354452] text-xs font-medium text-[#F1F5F9]"
-            >
-              <Download className="w-3.5 h-3.5 text-[#22A06B]" /> Download Cleaned CSV
-            </a>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => navigate(`/anomaly-detection?datasetId=${encodeURIComponent(activeUploadAnalysis.dataset_id)}`)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#5B91C9] hover:bg-[#4A7EB3] text-xs font-medium text-[#F1F5F9]"
+              >
+                <Radar className="w-3.5 h-3.5" /> Open Anomaly Timeline
+              </button>
+              <a
+                href={`/api/datasets/${encodeURIComponent(activeUploadAnalysis.dataset_id)}/cleaned-csv`}
+                download={`${activeUploadAnalysis.dataset_id}_cleaned.csv`}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#2D3D4B] hover:bg-[#354452] border border-[#354452] text-xs font-medium text-[#F1F5F9]"
+              >
+                <Download className="w-3.5 h-3.5 text-[#22A06B]" /> Download Cleaned CSV
+              </a>
+            </div>
           }
         >
           {/* Quick Summary Strip */}

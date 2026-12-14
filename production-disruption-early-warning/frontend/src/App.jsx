@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import AppLayout from './components/layout/AppLayout';
 import { api } from './services/api';
 import Alerts from './pages/Alerts';
+import AnomalyDetection from './pages/AnomalyDetection';
 import BusinessImpact from './pages/BusinessImpact';
 import Dashboard from './pages/Dashboard';
 import DataManagement from './pages/DataManagement';
@@ -16,6 +17,7 @@ import Settings from './pages/Settings';
 const ROUTE_TITLES = [
   { prefix: '/production', title: 'Production Monitoring' },
   { prefix: '/machines', title: 'Machine Health' },
+  { prefix: '/anomaly-detection', title: 'Anomaly Detection' },
   { prefix: '/alerts', title: 'Disruption Alerts' },
   { prefix: '/root-cause', title: 'Root Cause Analysis' },
   { prefix: '/business-impact', title: 'Business Impact' },
@@ -138,6 +140,7 @@ export default function App() {
         />
         <Route path="/machines" element={<MachineHealth refreshTick={refreshTick} />} />
         <Route path="/machines/:machineId" element={<MachineHealth refreshTick={refreshTick} />} />
+        <Route path="/anomaly-detection" element={<AnomalyDetection refreshTick={refreshTick} />} />
         <Route
           path="/alerts"
           element={
