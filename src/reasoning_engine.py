@@ -39,7 +39,7 @@ ROLE_PRIMARY_ACTIONS: dict[str, dict[str, str]] = {
 
 
 def _build_deterministic_reasoning(line_row: dict[str, Any], pred: dict[str, Any], impact: dict[str, Any]) -> dict[str, Any]:
-    """Construct rich, accurate cross-signal reasoning directly from the line's live signals."""
+    """Construct clear, plain-English cross-signal reasoning from live signals and 3-model scores."""
     cause = pred["predicted_cause"]
     prob_pct = pred["disruption_probability_pct"]
     ttd = pred["estimated_ttd_hours"]
@@ -52,133 +52,132 @@ def _build_deterministic_reasoning(line_row: dict[str, Any], pred: dict[str, Any
     sup_delay = line_row["supplier_delay_hours"]
     scrap = line_row["scrap_rate_pct"]
     fatigue = line_row["operator_fatigue_idx"]
+    err_total = int(line_row.get("error_total_24h", 0))
+    days_maint = float(line_row.get("days_since_maint", 0.0))
     crew = f"{line_row['assigned_crew']}/{line_row['required_crew']}"
     keywords = line_row.get("matched_keywords", [])
     notes = line_row.get("recent_notes", [])
     latest_note = notes[-1]["note_text"] if notes else "No recent operator notes."
 
-    if prob_pct < 35.0:
+    if prob_pct < 32.0:
         return {
-            "source": "Multi-Signal Hybrid Engine (Local)",
+            "source": "Multi-Dataset AI Engine (PdM + AI4I + MFG005)",
             "root_cause_synthesis": (
-                f"All telemetry, inventory ({raw_buf}h buffer, {stock} spare kits), and operator logs indicate "
-                f"stable operation ({temp}°C, {vib} mm/s vibration, {scrap}% scrap)."
+                f"Sensors, OEE pace, and floor logs are all healthy ({temp}°C, {vib} vib, "
+                f"{raw_buf}h material buffer, {err_total} errors in 24h, last maintenance {days_maint:.0f}d ago)."
             ),
-            "predicted_cascade": "No disruption cascade projected within the next 8+ hours under current load.",
-            "evidence_tags": ["Telemetry Nominal", f"Buffer {raw_buf}h", f"Crew {crew}"],
+            "predicted_cascade": "No stoppage expected in the next 12+ hours under normal load.",
+            "evidence_tags": ["All Sensors Normal", f"{raw_buf}h Supply Buffer", f"Crew {crew}"],
             "role_views": {
                 "plant_manager": {
-                    "headline": f"On-schedule for {impact['customer_order_id']} ({impact['delivery_deadline_hours']}h SLA buffer).",
+                    "headline": f"On track for {impact['customer_order_id']} ({impact['delivery_deadline_hours']}h SLA margin).",
                     "recommended_actions": [
-                        "Keep standard shift allocation; no overtime needed.",
-                        "Use line as backup capacity if higher-risk lines require order split.",
+                        "Keep standard shift schedule — no overtime needed.",
+                        "Use this line as backup capacity if another line slows down.",
                     ],
                 },
                 "shift_supervisor": {
-                    "headline": f"Full crew ({crew}) operating at baseline cycle speed.",
+                    "headline": f"Full crew ({crew}) running smoothly at target cycle speed.",
                     "recommended_actions": [
-                        "Maintain standard 2-hour quality spot checks.",
-                        "Confirm next shift handover checklist 15 minutes early.",
+                        "Keep normal 2-hour quality checks on schedule.",
+                        "Complete standard shift handover checklist 15 mins early.",
                     ],
                 },
                 "maintenance_team": {
-                    "headline": "Routine preventive schedule only; zero anomaly flags.",
+                    "headline": f"Routine checks only (0 error alerts, maintained {days_maint:.0f} days ago).",
                     "recommended_actions": [
-                        "Continue scheduled end-of-shift lubrication check.",
-                        "Verify spare kit count remains >= 3 units.",
+                        "Perform normal end-of-shift cleaning and lubrication.",
+                        "Keep spare kit count above 3 units.",
                     ],
                 },
             },
         }
 
-    # Build dynamic cross-signal synthesis for elevated/critical lines
     signals: list[str] = []
     evidence_tags: list[str] = []
 
-    if vib >= 3.8 or temp >= 72.0:
-        signals.append(f"telemetry stress ({temp}°C, {vib} mm/s vibration)")
-        evidence_tags.append(f"Vib {vib} mm/s / {temp}°C")
-    if press <= 5.2:
-        signals.append(f"coolant pressure drop ({press} bar)")
+    if vib >= 44.0 or temp >= 40.0 or line_row.get("torque_nm", 0) >= 55.0:
+        signals.append(f"high mechanical stress ({temp}°C, {vib} vibration, {line_row.get('torque_nm', 0)} Nm torque)")
+        evidence_tags.append(f"{temp}°C / Vib {vib}")
+    if err_total >= 1:
+        signals.append(f"{err_total} controller error alert(s) in 24h ({days_maint:.0f} days since last service)")
+        evidence_tags.append(f"{err_total} Errors / {days_maint:.0f}d Maint")
+    if press <= 5.5:
+        signals.append(f"low hydraulic/coolant pressure ({press} bar)")
         evidence_tags.append(f"Pressure {press} bar")
     if stock <= 1:
-        signals.append(f"critical spare shortage ({stock} '{part_name}' left)")
+        signals.append(f"low spare stock ({stock} '{part_name}' left)")
         evidence_tags.append(f"Spare Stock: {stock}")
     if raw_buf <= 2.5 or sup_delay >= 1.5:
-        signals.append(f"material buffer at {raw_buf}h with {sup_delay}h supplier delay")
-        evidence_tags.append(f"Buffer {raw_buf}h / Delay {sup_delay}h")
-    if scrap >= 2.5 or fatigue >= 0.65:
-        signals.append(f"scrap climbing to {scrap}% alongside shift fatigue ({fatigue:.2f}) & crew {crew}")
+        signals.append(f"only {raw_buf}h raw material left with {sup_delay}h delivery delay")
+        evidence_tags.append(f"{raw_buf}h Buffer / {sup_delay}h Delay")
+    if scrap >= 2.5 or fatigue >= 0.60:
+        signals.append(f"quality scrap at {scrap}% with crew {crew}")
         evidence_tags.append(f"Scrap {scrap}% / Crew {crew}")
     if keywords:
-        signals.append(f"operator notes flagging [{', '.join(keywords[:4])}]")
-        evidence_tags.append(f"NLP Flags: {', '.join(keywords[:3])}")
+        signals.append(f"floor notes flagging [{', '.join(keywords[:3])}]")
+        evidence_tags.append(f"Note Alert: {', '.join(keywords[:2])}")
 
     if not signals:
-        signals.append(f"combined drift across cycle time (+{line_row['cycle_time_drift_pct']}%) and quality logs")
+        signals.append(f"cycle time slowing by +{line_row['cycle_time_drift_pct']}% alongside OEE drop")
 
     synthesis = (
-        f"Predicted {cause} ({prob_pct}% risk, ~{ttd}h to stoppage) driven by "
+        f"{cause} risk ({prob_pct}%, ~{ttd}h window) driven by "
         + " + ".join(signals)
-        + f'. Latest floor log: "{latest_note}"'
+        + f'. Floor log: "{latest_note}"'
     )
 
-    if cause == "Mechanical Failure":
+    if "Material" in cause:
         cascade = (
-            f"If unmitigated for {ttd}h, bearing/drive seizure will halt {impact['line_name']}, "
-            f"triggering ₹{impact['gross_exposure_inr']/100000:.2f}L loss and breaching {impact['customer_order_id']}."
+            f"Line will run out of stock in ~{min(ttd, raw_buf):.1f}h before the delayed truck arrives ({sup_delay}h), "
+            f"causing idle labor and ₹{impact['sla_penalty_per_hour_inr']/100000:.2f}L/hr SLA penalty."
         )
-    elif cause == "Material Shortage":
+    elif "OEE" in cause or "Quality" in cause:
         cascade = (
-            f"Line starves in ~{min(ttd, raw_buf):.1f}h before delayed supplier arrival ({sup_delay}h), "
-            f"causing idle crew cost and ₹{impact['sla_penalty_per_hour_inr']/100000:.2f}L/hr export SLA penalty."
-        )
-    elif cause == "Electrical/Sensor Fault":
-        cascade = (
-            f"Thermal runaway / coolant drop within {ttd}h risks controller trip and thermal scrap batch loss "
-            f"worth ₹{impact['gross_exposure_inr']/100000:.2f}L."
+            f"Rising defect rate ({scrap}%) and cycle slowdown will trigger a quality hold within ~{ttd}h, "
+            f"jeopardizing {impact['customer_order_id']}."
         )
     else:
         cascade = (
-            f"Quality drift ({scrap}% scrap) and crew fatigue will force an unscheduled calibration hold within {ttd}h, "
-            f"putting {impact['customer_order_id']} deadline at risk."
+            f"If ignored for ~{ttd}h, component wear or thermal overload will force an unplanned stop, "
+            f"risking ₹{impact['gross_exposure_inr']/100000:.2f}L in lost output and SLA penalties."
         )
 
     return {
-        "source": "Multi-Signal Hybrid Engine (Local)",
+        "source": "Multi-Dataset AI Engine (PdM + AI4I + MFG005)",
         "root_cause_synthesis": synthesis,
         "predicted_cascade": cascade,
         "evidence_tags": evidence_tags[:5],
         "role_views": {
             "plant_manager": {
                 "headline": (
-                    f"₹{impact['priority_score_inr']/100000:.2f}L weighted risk on {impact['customer_order_id']} "
-                    f"(SLA deadline: {impact['delivery_deadline_hours']}h)."
+                    f"₹{impact['priority_score_inr']/100000:.2f}L at risk on {impact['customer_order_id']} "
+                    f"(delivery due in {impact['delivery_deadline_hours']}h)."
                 ),
                 "recommended_actions": [
-                    f"Approve ₹{impact['overtime_cost_4h_inr']:,.0f} standby shift buffer to protect SLA (saves ~₹{impact['potential_savings_inr']/100000:.2f}L).",
-                    f"Reallocate urgent batch quota to {'standby sub-assembly cell' if line_row['line_id'] == 'LINE_D' else 'nominal Line D'} if stoppage exceeds {ttd}h.",
-                    "Expedite emergency procurement / courier for zero-stock critical spares." if stock == 0 else "Lock priority dispatch slot once mitigation clears.",
+                    f"Approve ₹{impact['overtime_cost_4h_inr']:,.0f} standby shift buffer to protect delivery (saves ~₹{impact['potential_savings_inr']/100000:.2f}L).",
+                    f"Shift urgent order volume to {'standby sub-assembly cell' if line_row['line_id'] == 'LINE_D' else 'healthy Line D'} if stoppage exceeds {ttd}h.",
+                    "Expedite emergency spare courier now (local crib stock is 0)." if stock == 0 else "Confirm priority dispatch slot once floor clears.",
                 ],
             },
             "shift_supervisor": {
                 "headline": (
-                    f"Crew {crew}, {raw_buf}h material buffer, cycle drift +{line_row['cycle_time_drift_pct']}%."
+                    f"Crew {crew}, {raw_buf}h material buffer, cycle slowdown +{line_row['cycle_time_drift_pct']}%."
                 ),
                 "recommended_actions": [
-                    "Slow feed rate by 10% and build upstream WIP buffer immediately.",
-                    "Rotate fatigued operators or pull 1 float technician from Line D." if line_row["assigned_crew"] < line_row["required_crew"] or fatigue >= 0.6 else "Run 15-minute in-process dimensional inspection until maintenance clears.",
-                    f"Stage alternate raw material lot before {raw_buf}h buffer depletes." if raw_buf <= 3.0 else "Log mid-shift handover calibration check.",
+                    "Slow machine feed by 10% and build upstream WIP buffer immediately.",
+                    "Move 1 float operator from Line D to cover the crew gap." if line_row["assigned_crew"] < line_row["required_crew"] else "Run 15-minute quality spot checks until maintenance clears.",
+                    f"Pull reserve material lot before {raw_buf}h buffer runs dry." if raw_buf <= 3.0 else "Complete mid-shift calibration verification.",
                 ],
             },
             "maintenance_team": {
                 "headline": (
-                    f"Probable {cause} in ~{ttd}h | Spare '{part_name}' stock: {stock}."
+                    f"{cause} predicted in ~{ttd}h | {err_total} errors in 24h | {days_maint:.0f}d since service."
                 ),
                 "recommended_actions": [
-                    f"Inspect motor/spindle & coolant circuit immediately (Temp {temp}°C, Vib {vib} mm/s, Pressure {press} bar).",
-                    f"Source emergency '{part_name}' from Plant Store B (local crib stock is {stock})." if stock <= 1 else f"Reserve 1 '{part_name}' kit at line side for rapid swap.",
-                    f"Corroborate operator report: \"{latest_note[:90]}\"",
+                    f"Inspect spindle, cooling & pressure lines immediately ({temp}°C, Vib {vib}, {press} bar).",
+                    f"Request emergency '{part_name}' from Plant Store B (local stock: {stock})." if stock <= 1 else f"Stage 1 '{part_name}' kit at line side for fast swap.",
+                    f"Verify operator report: \"{latest_note[:90]}\"",
                 ],
             },
         },

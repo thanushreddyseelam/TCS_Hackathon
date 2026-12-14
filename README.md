@@ -1,23 +1,20 @@
-# SentinelFlow AI — Predictive Multi-Signal Manufacturing Decision Support System
+# SentinelFlow — Predictive Manufacturing Decision Support System
 
-> **TCS University Hackathon MVP** — Moving beyond passive monitoring dashboards to **predictive, business-impact-prioritized decision support** with cross-signal correlation, explicit preprocessing, hybrid AI reasoning, and role-based escalation.
+> **TCS University Hackathon MVP** — Trained on 3 real public manufacturing datasets with an Apple-inspired Operations Intelligence UI.
 
-## Why This Wins
-- **Multi-Signal Correlation (5 Data Tables):** Combines machine telemetry, material inventory, shift schedules, quality defect logs, and unstructured operator/maintenance text notes.
-- **Explicit Data Preprocessing (`src/preprocessing.py`):** Normalizes heterogeneous timestamps (`DD/MM/YYYY AM/PM`, UTC `Z`, Unix epoch → ISO-8601 IST), standardizes messy downtime codes (`mech_fail`, `M-Fail`, `sup_delay`, `VoltDrop`, `ScrapSpike`), imputes missing sensor pings, clips outlier spikes (`999.0`), and exposes a live **Data Pipeline & ML Accuracy** audit modal.
-- **Business-Impact Prioritization (`src/impact_engine.py`):** Ranks alerts by `Disruption Probability × (4h Output Value + SLA Delay Penalty + Scrap Risk)` rather than raw failure probability alone — e.g., **Packaging Line B** (67.1% Material Shortage risk, ₹14.86L exposure) ranks #1 ahead of **CNC Line C** (83.9% Mechanical risk, ₹11.37L exposure) due to export SLA penalties.
-- **3 Role-Tailored Views + Live Escalation:** Switch cleanly between **Plant Manager**, **Shift Supervisor**, and **Maintenance Team**; clicking the primary action logs a ticket, transitions status `Critical → Mitigating`, and increments *Downtime Avoided* & *Cost Saved*.
-- **Offline-Safe Hybrid Reasoning & Live Disruption Injection:** Works 100% offline with zero external CDN or API dependencies (with optional `GEMINI_API_KEY` live LLM enhancement).
+## Real Datasets Used for Training & Evaluation
+1. **Microsoft Azure Predictive Maintenance (`PdM_*.csv`):** `876,100` hourly telemetry readings + `3,919` error logs + `3,286` maintenance records + `761` component failures across `100` machines → `5,984` rolling 24h windows (`data/processed/microsoft_pdm_windows.csv`).
+   - **Accuracy:** `98.83%` | **F1-Score:** `98.60%` | **ROC-AUC:** `0.9995` | **Component Cause Acc:** `98.92%`
+   - **+30.77% gain** over a single-sensor vibration threshold baseline (`68.06%`).
+2. **UCI AI4I 2020 Predictive Maintenance (`ai4i2020.csv`):** `10,000` physical process records (`Air/Process Temp`, `RPM`, `Torque`, `Tool Wear` + engineered `ΔT`, `Power`, `Wear×Torque`).
+   - **Accuracy:** `98.25%` | **F1-Score:** `74.45%` | **ROC-AUC:** `0.9791` | **Failure Mode Acc:** `98.30%`
+3. **HuggingFace `xpertsystems/mfg005-sample` (`mfg005_synthetic_line_performance.csv`):** `3,000` shift-line OEE, bottleneck utilization, defect PPM, and workforce records.
+   - **Accuracy:** `88.69%` | **F1-Score:** `84.55%` | **ROC-AUC:** `0.9453`
 
-## Verified Model Accuracy (Held-Out 20% Stratified Test Split, n = 482)
-| Metric | Multi-Signal Random Forest | Single-Sensor Baseline |
-|---|---:|---:|
-| **Disruption Accuracy** | **92.12%** | 84.65% (+7.47% gain) |
-| **F1-Score** | **89.44%** | 77.30% |
-| **ROC-AUC** | **0.9701** | — |
-| **Recall** | **93.60%** | — |
-| **Cause Classification Accuracy** | **91.91%** | — |
-| **Time-to-Disruption MAE** | **0.98 hrs** | — |
+## Key Capabilities
+- **Explicit Data Preprocessing (`src/preprocessing.py`):** Normalizes inconsistent timestamps (`DD/MM/YYYY AM/PM`, UTC `Z`, Unix epoch → ISO-8601 `+05:30`), standardizes downtime codes (`mech_fail`, `sup_delay`, `VoltDrop`, `ScrapSpike`), imputes missing pings, clips sensor spikes, and scores operator floor notes.
+- **Business-Impact Prioritization (`src/impact_engine.py`):** Ranks production lines by `Disruption Probability × (Lost Output + SLA Delay Penalty + Scrap Cost)`.
+- **Clean Apple-Inspired UI (`static/index.html`):** Light-mode SF Pro typography, frosted top bar, segmented role switcher (**Plant Manager**, **Shift Supervisor**, **Maintenance Team**), 3-dataset agreement bars, plain-English explanations, inline SVG telemetry charts, **Simulate Issue**, **Models & Datasets** modal, and **Action History** audit log.
 
 ## Quickstart
 ```bash
@@ -26,13 +23,7 @@ python app.py
 ```
 Open `http://127.0.0.1:8000` in your browser.
 
-To run the automated test suite:
+Run automated tests:
 ```bash
 python -m pytest -v
 ```
-
-## 3-Minute Demo Flow
-1. **0:00–0:30 (Problem Framing):** Passive dashboards show *what broke*; SentinelFlow predicts *what fails next, why, and what it costs*.
-2. **0:30–1:30 (Impact Priority + Role Views):** Point out why Packaging Line B ranks #1 over CNC Line C by ₹ exposure; toggle **Plant Manager → Shift Supervisor → Maintenance Team**; open **Data Pipeline & ML Accuracy** to show timestamp/downtime cleaning and 92.12% accuracy.
-3. **1:30–2:30 (Live Disruption + Escalation):** Select a scenario and click **Inject Live Disruption**, watch live preprocessing + ML re-rank the queue, then click the role action button to log a ticket and watch *Downtime Avoided* & *Cost Saved* climb.
-4. **2:30–3:00 (ROI & Scalability):** Highlight modular FastAPI backend, zero-downtime fallback, and immediate plant rollout.

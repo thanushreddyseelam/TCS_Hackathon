@@ -1,4 +1,4 @@
-"""SentinelFlow AI — FastAPI Decision Support Server."""
+"""SentinelFlow AI — FastAPI Decision Support Server (Real-Dataset Edition)."""
 
 from __future__ import annotations
 
@@ -12,13 +12,9 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 import pandas as pd
 
-from src.data_generator import (
-    LIVE_DISRUPTION_PRESETS,
-    generate_historical_dataset,
-    generate_live_plant_tables,
-)
+from src.data_generator import LIVE_DISRUPTION_PRESETS, generate_live_plant_tables
 from src.impact_engine import compute_plant_kpis, score_business_impact
-from src.ml_engine import MultiSignalRiskEngine
+from src.ml_engine import MultiDatasetRiskEngine
 from src.preprocessing import preprocess_plant_tables
 from src.reasoning_engine import ROLE_PRIMARY_ACTIONS, generate_line_reasoning
 
@@ -38,12 +34,12 @@ class InjectDisruptionRequest(BaseModel):
 
 
 class PlantDecisionStore:
-    """In-memory state manager coordinating preprocessing, ML inference, impact, and escalations."""
+    """In-memory state manager coordinating preprocessing, 3-dataset ML inference, impact, and escalations."""
 
     def __init__(self) -> None:
-        self.ml_engine = MultiSignalRiskEngine()
-        hist_df = generate_historical_dataset(n_samples=2400, seed=123)
-        self.model_metrics = self.ml_engine.train_and_evaluate(hist_df)
+        self.ml_engine = MultiDatasetRiskEngine()
+        self.model_metrics = self.ml_engine.load_or_train(force_retrain=False)
+        self.dataset_stats = self.ml_engine.dataset_stats
         self.reset()
 
     def reset(self) -> None:
@@ -60,7 +56,6 @@ class PlantDecisionStore:
         predictions = self.ml_engine.predict_lines(features_df)
         pred_by_line = {p["line_id"]: p for p in predictions}
 
-        # Rank by raw ML probability first so we can show Impact Priority Rank vs ML Risk Rank
         prob_sorted = sorted(predictions, key=lambda x: x["disruption_probability"], reverse=True)
         prob_rank_map = {p["line_id"]: idx + 1 for idx, p in enumerate(prob_sorted)}
 
@@ -84,7 +79,6 @@ class PlantDecisionStore:
                 }
             )
 
-        # Primary sort: Business Impact Priority Score (INR at Risk) descending
         enriched.sort(key=lambda item: item["impact"]["priority_score_inr"], reverse=True)
         for idx, item in enumerate(enriched):
             item["impact_priority_rank"] = idx + 1
@@ -127,44 +121,55 @@ class PlantDecisionStore:
         preset = LIVE_DISRUPTION_PRESETS[preset_id]
         line_id = preset["line_id"]
         now_ist = datetime.now(IST_TZ)
-        # Deliberately emit a messy timestamp to verify live preprocessing
-        messy_ts = now_ist.strftime("%d/%m/%Y %I:%M %p")
 
-        # Grab latest clean telemetry row for this line and apply sudden live delta
         latest_clean = self.cleaned_tables["machine_telemetry"]
-        latest_line_t = latest_clean[latest_clean["line_id"] == line_id].iloc[-1]
-        latest_line_q = self.cleaned_tables["quality_defect_logs"]
-        latest_line_q = latest_line_q[latest_line_q["line_id"] == line_id].iloc[-1]
+        latest_t = latest_clean[latest_clean["line_id"] == line_id].iloc[-1]
+        latest_q = self.cleaned_tables["quality_defect_logs"]
+        latest_q = latest_q[latest_q["line_id"] == line_id].iloc[-1]
 
         new_t = {
-            "timestamp": messy_ts,
+            "timestamp": now_ist.strftime("%d/%m/%Y %I:%M %p"),
             "line_id": line_id,
-            "temp_c": round(float(latest_line_t["temp_c"]) + preset["temp_delta"], 2),
-            "vibration_mms": round(float(latest_line_t["vibration_mms"]) + preset["vibration_delta"], 2),
-            "motor_current_a": round(float(latest_line_t["motor_current_a"]) + preset["amp_delta"], 2),
-            "cycle_time_s": round(float(latest_line_t["cycle_time_s"]) + preset["cycle_delta"], 2),
-            "coolant_pressure_bar": round(max(1.8, float(latest_line_t["coolant_pressure_bar"]) + preset["pressure_delta"]), 2),
+            "air_temp_c": round(float(latest_t["air_temp_c"]) + preset["air_temp_delta"], 2),
+            "process_temp_c": round(float(latest_t["process_temp_c"]) + preset["process_temp_delta"], 2),
+            "rpm": round(float(latest_t["rpm"]) + preset["rpm_delta"], 1),
+            "torque_nm": round(float(latest_t["torque_nm"]) + preset["torque_delta"], 2),
+            "tool_wear_min": preset["tool_wear_min"],
+            "type_code": float(latest_t["type_code"]),
+            "volt": round(float(latest_t["volt"]) + preset["volt_delta"], 2),
+            "pressure": round(max(55.0, float(latest_t["pressure"]) + preset["pressure_delta"]), 2),
+            "vibration": round(float(latest_t["vibration"]) + preset["vibration_delta"], 2),
+            "cycle_time_s": round(float(latest_t["cycle_time_s"]) + preset["cycle_delta"], 2),
+            "error1_24h": preset["errors"][0],
+            "error2_24h": preset["errors"][1],
+            "error3_24h": preset["errors"][2],
+            "error4_24h": preset["errors"][3],
+            "error5_24h": preset["errors"][4],
+            "days_since_maint": preset["days_since_maint"],
+            "machine_age": float(latest_t["machine_age"]),
+            "model_code": float(latest_t["model_code"]),
         }
         self.raw_tables["machine_telemetry"] = pd.concat(
             [self.raw_tables["machine_telemetry"], pd.DataFrame([new_t])], ignore_index=True
         )
 
-        # Update inventory & shift snapshot
         inv_mask = self.raw_tables["material_inventory"]["line_id"] == line_id
         self.raw_tables["material_inventory"].loc[inv_mask, "spare_part_stock"] = preset["spare_part_stock"]
         self.raw_tables["material_inventory"].loc[inv_mask, "raw_buffer_hours"] = preset["raw_buffer_hours"]
         self.raw_tables["material_inventory"].loc[inv_mask, "supplier_delay_hours"] = preset["supplier_delay_hours"]
-        self.raw_tables["material_inventory"].loc[inv_mask, "timestamp"] = now_ist.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        self.raw_tables["material_inventory"].loc[inv_mask, "timestamp"] = now_ist.astimezone(timezone.utc).strftime(
+            "%Y-%m-%dT%H:%M:%SZ"
+        )
 
         sh_mask = self.raw_tables["shift_schedules"]["line_id"] == line_id
         self.raw_tables["shift_schedules"].loc[sh_mask, "assigned_crew"] = preset["assigned_crew"]
-        self.raw_tables["shift_schedules"].loc[sh_mask, "operator_fatigue_idx"] = preset["operator_fatigue_idx"]
+        self.raw_tables["shift_schedules"].loc[sh_mask, "oee_performance"] = preset["oee_performance"]
 
         new_q = {
             "timestamp": now_ist.strftime("%b %d %Y %H:%M"),
             "line_id": line_id,
-            "scrap_rate_pct": round(float(latest_line_q["scrap_rate_pct"]) + preset["scrap_delta"], 2),
-            "dimensional_variance_mm": round(float(latest_line_q["dimensional_variance_mm"]) + preset["dim_var_delta"], 3),
+            "scrap_rate_pct": round(float(latest_q["scrap_rate_pct"]) + preset["scrap_delta"], 2),
+            "dimensional_variance_mm": round(float(latest_q["dimensional_variance_mm"]) + preset["dim_var_delta"], 3),
             "raw_downtime_code": preset["raw_downtime_code"],
         }
         self.raw_tables["quality_defect_logs"] = pd.concat(
@@ -181,7 +186,6 @@ class PlantDecisionStore:
             [self.raw_tables["operator_notes"], pd.DataFrame([new_note])], ignore_index=True
         )
 
-        # Reset mitigation state for the impacted line so judges see new alert turn Critical
         self.mitigation_state[line_id] = "Active"
         self.injected_events.append(preset["label"])
         self._recompute()
@@ -192,6 +196,7 @@ class PlantDecisionStore:
             "kpis": self.kpis,
             "lines": self.enriched_lines,
             "model_metrics": self.model_metrics,
+            "dataset_stats": self.dataset_stats,
             "preprocessing_audit": self.audit.to_dict(),
             "escalations": self.escalations,
             "role_actions": ROLE_PRIMARY_ACTIONS,
@@ -203,7 +208,7 @@ class PlantDecisionStore:
         }
 
 
-app = FastAPI(title="SentinelFlow AI — Predictive Manufacturing DSS", version="1.0.0")
+app = FastAPI(title="SentinelFlow AI — Predictive Manufacturing DSS", version="2.0.0")
 store = PlantDecisionStore()
 
 
@@ -239,6 +244,7 @@ def get_pipeline_health() -> dict[str, Any]:
     return {
         "preprocessing_audit": store.audit.to_dict(),
         "model_metrics": store.model_metrics,
+        "dataset_stats": store.dataset_stats,
     }
 
 

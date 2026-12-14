@@ -1,4 +1,4 @@
-"""End-to-end tests for preprocessing, ML accuracy, impact ranking, and FastAPI endpoints."""
+"""End-to-end tests for real-dataset preprocessing, ML accuracy, impact ranking, and API endpoints."""
 
 from fastapi.testclient import TestClient
 
@@ -8,12 +8,9 @@ from src.preprocessing import normalize_downtime_code, normalize_timestamp, prep
 
 
 def test_timestamp_and_downtime_normalization() -> None:
-    iso1 = normalize_timestamp("14/12/2026 09:15 AM")
-    iso2 = normalize_timestamp("2026-12-14T03:45:00Z")
-    iso3 = normalize_timestamp("Dec 14 2026 09:15")
-    assert iso1.startswith("2026-12-14T09:15:00+05:30")
-    assert iso2.startswith("2026-12-14T09:15:00+05:30")
-    assert iso3.startswith("2026-12-14T09:15:00+05:30")
+    assert normalize_timestamp("14/12/2026 09:15 AM").startswith("2026-12-14T09:15:00+05:30")
+    assert normalize_timestamp("2026-12-14T03:45:00Z").startswith("2026-12-14T09:15:00+05:30")
+    assert normalize_timestamp("Dec 14 2026 09:15").startswith("2026-12-14T09:15:00+05:30")
 
     assert normalize_downtime_code("mech_fail") == "Mechanical Failure"
     assert normalize_downtime_code("M-Fail") == "Mechanical Failure"
@@ -29,17 +26,19 @@ def test_preprocessing_cleans_outliers_and_missing() -> None:
     assert audit.lines_grouped == 4
     assert audit.missing_values_imputed >= 1
     assert audit.sensor_outliers_clipped >= 1
-    assert cleaned["machine_telemetry"]["temp_c"].isna().sum() == 0
-    assert cleaned["machine_telemetry"]["vibration_mms"].max() < 20.0
+    assert cleaned["machine_telemetry"]["process_temp_c"].isna().sum() == 0
+    assert cleaned["machine_telemetry"]["vibration"].max() < 90.0
     assert len(features_df) == 4
 
 
-def test_ml_accuracy_beats_single_sensor_baseline() -> None:
+def test_real_dataset_models_accuracy() -> None:
     metrics = store.model_metrics
-    assert metrics["accuracy_pct"] >= 90.0
-    assert metrics["roc_auc"] >= 0.94
-    assert metrics["f1_score_pct"] >= 88.0
-    assert metrics["single_sensor_baseline"]["accuracy_gain_pct"] > 5.0
+    assert metrics["pdm_model"]["accuracy_pct"] >= 95.0
+    assert metrics["pdm_model"]["roc_auc"] >= 0.98
+    assert metrics["ai4i_model"]["accuracy_pct"] >= 97.0
+    assert metrics["ai4i_model"]["roc_auc"] >= 0.96
+    assert metrics["mfg005_model"]["accuracy_pct"] >= 85.0
+    assert metrics["accuracy_gain_pct"] >= 15.0
 
 
 def test_api_dashboard_escalate_and_inject_flow() -> None:
@@ -52,11 +51,9 @@ def test_api_dashboard_escalate_and_inject_flow() -> None:
     assert len(data["lines"]) == 4
     assert data["kpis"]["tickets_logged"] == 0
 
-    # Ensure lines are sorted descending by business impact priority score
     scores = [line["impact"]["priority_score_inr"] for line in data["lines"]]
     assert scores == sorted(scores, reverse=True)
 
-    # Escalate top line as Plant Manager
     top_line_id = data["lines"][0]["line_id"]
     esc_res = client.post("/api/escalate", json={"line_id": top_line_id, "role": "plant_manager"})
     assert esc_res.status_code == 200
@@ -65,14 +62,12 @@ def test_api_dashboard_escalate_and_inject_flow() -> None:
     assert esc_data["dashboard"]["kpis"]["tickets_logged"] == 1
     assert esc_data["dashboard"]["kpis"]["projected_downtime_avoided_h"] > 0
 
-    # Inject live disruption on Line A
-    inj_res = client.post("/api/inject-disruption", json={"preset_id": "thermal_coolant_surge"})
+    inj_res = client.post("/api/inject-disruption", json={"preset_id": "weld_robot_drift"})
     assert inj_res.status_code == 200
     inj_lines = {l["line_id"]: l for l in inj_res.json()["dashboard"]["lines"]}
-    assert inj_lines["LINE_A"]["prediction"]["disruption_probability_pct"] >= 60.0
-    assert inj_lines["LINE_A"]["impact"]["severity"] in {"Critical", "Elevated"}
+    assert inj_lines["LINE_D"]["prediction"]["disruption_probability_pct"] >= 55.0
+    assert inj_lines["LINE_D"]["impact"]["severity"] in {"Critical", "Elevated"}
 
-    # Reset cleanly
     reset_res = client.post("/api/reset")
     assert reset_res.status_code == 200
     assert reset_res.json()["dashboard"]["kpis"]["tickets_logged"] == 0

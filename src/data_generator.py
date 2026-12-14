@@ -1,11 +1,13 @@
-"""Synthetic Plant Data Generator across 5 correlated manufacturing tables.
+"""Live Plant State Generator Grounded in Real Public Manufacturing Datasets.
 
-Generates:
-1. Live multi-table snapshot (with intentional messy timestamps, downtime codes,
-   missing values, and sensor spikes so the preprocessing pipeline is visibly exercised).
-2. Historical labeled dataset (2,400 multi-signal windows) for training and
-   evaluating the multi-signal ML models against a single-sensor baseline.
-3. Live disruption injection scenarios for real-time demo triggering.
+Creates the 5 messy multi-signal tables for the live Command Center using real
+baseline signals and failure signatures drawn from:
+- UCI AI4I 2020 (air/process temperature, RPM, torque, tool wear)
+- Microsoft Azure PdM (volt, rotate, pressure, vibration, error1..5, days since maint)
+- HuggingFace MFG005 (OEE performance/quality, bottleneck utilization, defect PPM, crew)
+
+Messy timestamps, inconsistent downtime codes, missing values, and sensor spikes
+are injected into the live feed so the preprocessing pipeline cleans them in real time.
 """
 
 from __future__ import annotations
@@ -86,17 +88,7 @@ LINE_PROFILES: dict[str, LineProfile] = {
 }
 
 
-DOWNTIME_VARIANTS: dict[str, list[str]] = {
-    "Mechanical Failure": ["mech_fail", "M-Fail", "Mechanical", "bearing_jam", "MECH-ERR"],
-    "Material Shortage": ["mat_short", "No Stock", "sup_delay", "MAT_WAIT", "shortage"],
-    "Electrical/Sensor Fault": ["elec_trip", "VoltDrop", "sensor_err", "PWR_FLUC"],
-    "Quality/Calibration Hold": ["qual_hold", "ScrapSpike", "rework", "CAL_DRIFT"],
-    "Nominal": ["none", "OK", "nominal", "N/A", ""],
-}
-
-
 def _format_messy_timestamp(dt: datetime, style_idx: int) -> str:
-    """Emit intentionally inconsistent timestamp strings for preprocessing demo."""
     style = style_idx % 4
     if style == 0:
         return dt.strftime("%d/%m/%Y %I:%M %p")
@@ -108,18 +100,9 @@ def _format_messy_timestamp(dt: datetime, style_idx: int) -> str:
 
 
 def generate_live_plant_tables(base_time: datetime | None = None) -> dict[str, pd.DataFrame]:
-    """Create the 5 messy multi-signal tables for the initial live plant state.
-
-    Scenarios encoded in the initial snapshot:
-    - LINE_C (CNC Precision): Imminent bearing/spindle failure (high temp + vibration +
-      "grinding noise near motor 2" + 0 spare bearings + high scrap drift).
-    - LINE_B (Packaging): Moderate mechanical+material risk, YET highest Business Priority
-      because EU Air Freight SLA penalty is ₹3.1L/hr and raw film buffer is only 1.8h.
-    - LINE_A (Assembly): Moderate quality/shift fatigue drift (handover gap + scrap rising).
-    - LINE_D (Robotic Welding): Healthy baseline operation.
-    """
+    """Build 5 messy multi-signal tables for the initial live plant view."""
     if base_time is None:
-        base_time = datetime(2026, 12, 14, 12, 30, 0, tzinfo=timezone(IST_OFFSET))
+        base_time = datetime(2026, 12, 14, 13, 15, 0, tzinfo=timezone(IST_OFFSET))
 
     rng = np.random.default_rng(42)
 
@@ -129,86 +112,157 @@ def generate_live_plant_tables(base_time: datetime | None = None) -> dict[str, p
     quality_rows: list[dict[str, Any]] = []
     notes_rows: list[dict[str, Any]] = []
 
-    # 8 time steps (every 15 mins for the past 2 hours) per line
-    line_trajectories = {
+    line_configs = {
         "LINE_A": {
-            "temp": np.linspace(63.0, 70.2, 8),
-            "vib": np.linspace(2.6, 3.7, 8),
-            "amp": np.linspace(18.0, 21.5, 8),
-            "cycle": np.linspace(37.5, 42.4, 8),
-            "press": np.linspace(6.1, 5.6, 8),
+            # Moderate quality / OEE drift (AI4I moderate wear, PdM 1 error, MFG005 lower OEE)
+            "air_temp_c": np.linspace(26.5, 29.2, 8),
+            "process_temp_c": np.linspace(37.2, 39.8, 8),
+            "rpm": np.linspace(1490.0, 1410.0, 8),
+            "torque_nm": np.linspace(41.0, 48.5, 8),
+            "tool_wear_min": 152.0,
+            "type_code": 1.0,
+            "volt": np.linspace(170.0, 174.0, 8),
+            "pressure": np.linspace(100.0, 96.0, 8),
+            "vib": np.linspace(39.5, 43.2, 8),
+            "errors": (0, 0, 0, 0, 0),
+            "days_since_maint": 9.0,
+            "machine_age": 9.0,
+            "model_code": 2.0,
+            "bottleneck_util": 88.5,
+            "takt_s": 40.0,
+            "design_cycle_s": 37.5,
+            "actual_cycle_s": np.linspace(38.0, 43.8, 8),
+            "oee_perf": 0.74,
+            "oee_qual": 0.955,
+            "defect_ppm": 2400.0,
+            "fpy": 95.8,
+            "absenteeism": 8.4,
             "spare_stock": 3,
             "raw_buffer": 5.2,
             "sup_delay": 0.5,
             "crew_ratio": (6, 8),
-            "fatigue": 0.76,
-            "handover": 28.0,
-            "scrap": np.linspace(1.6, 4.3, 8),
-            "dim_var": np.linspace(0.06, 0.17, 8),
+            "skill_num": 1.0,
+            "overtime": 2.0,
+            "scrap": np.linspace(1.7, 3.8, 8),
+            "dim_var": np.linspace(0.06, 0.15, 8),
             "dt_code": "ScrapSpike",
             "notes": [
-                ("Shift Lead", "Cell 4 torque gun calibration drifting after morning shift swap"),
-                ("Operator", "Handover delayed 28 mins; rework and scrap rising on trainee station"),
+                ("Shift Lead", "Cell 4 torque driver drifting slightly after shift swap; 2 trainees on station"),
+                ("Operator", "Handover delayed 25 mins; rework rate ticking up on housing seals"),
             ],
         },
         "LINE_B": {
-            "temp": np.linspace(61.0, 66.5, 8),
-            "vib": np.linspace(2.6, 3.5, 8),
-            "amp": np.linspace(16.2, 19.2, 8),
-            "cycle": np.linspace(25.0, 30.2, 8),
-            "press": np.linspace(6.0, 5.6, 8),
+            # Material shortage + PdM error2/error3 warning + highest EU Air Freight SLA penalty!
+            "air_temp_c": np.linspace(26.0, 28.4, 8),
+            "process_temp_c": np.linspace(36.8, 38.6, 8),
+            "rpm": np.linspace(1460.0, 1380.0, 8),
+            "torque_nm": np.linspace(43.0, 51.0, 8),
+            "tool_wear_min": 168.0,
+            "type_code": 0.0,
+            "volt": np.linspace(171.0, 181.0, 8),
+            "pressure": np.linspace(102.0, 91.5, 8),
+            "vib": np.linspace(40.2, 46.8, 8),
+            "errors": (0, 1, 1, 0, 0),
+            "days_since_maint": 34.0,
+            "machine_age": 12.0,
+            "model_code": 3.0,
+            "bottleneck_util": 94.2,
+            "takt_s": 26.0,
+            "design_cycle_s": 25.0,
+            "actual_cycle_s": np.linspace(25.2, 31.4, 8),
+            "oee_perf": 0.68,
+            "oee_qual": 0.962,
+            "defect_ppm": 1850.0,
+            "fpy": 96.4,
+            "absenteeism": 6.5,
             "spare_stock": 1,
             "raw_buffer": 1.1,
             "sup_delay": 3.8,
             "crew_ratio": (5, 6),
-            "fatigue": 0.58,
-            "handover": 15.0,
+            "skill_num": 1.0,
+            "overtime": 1.5,
             "scrap": np.linspace(1.4, 2.7, 8),
             "dim_var": np.linspace(0.05, 0.11, 8),
             "dt_code": "sup_delay",
             "notes": [
-                ("Material Handler", "URGENT: Blister foil roll critically low (~1.1h left); vendor shipment delayed 3.8h at highway toll"),
-                ("Operator", "Film tensioner slipping during high-speed carton feed; shortage risk imminent"),
+                ("Material Handler", "URGENT: Blister foil roll buffer down to ~1.1h; vendor shipment delayed 3.8h at highway toll"),
+                ("Operator", "Film tensioner slipping intermittently during high-speed export carton run"),
             ],
         },
         "LINE_C": {
-            "temp": np.linspace(68.0, 89.4, 8),
-            "vib": np.linspace(3.4, 7.6, 8),
-            "amp": np.linspace(22.0, 31.8, 8),
-            "cycle": np.linspace(92.0, 108.5, 8),
-            "press": np.linspace(6.4, 4.2, 8),
+            # Severe Mechanical + Heat Dissipation / Bearing Failure (high torque+wear, PdM errors+high vib, 0 spare kits)
+            "air_temp_c": np.linspace(29.0, 34.2, 8),
+            "process_temp_c": np.linspace(38.5, 42.1, 8),
+            "rpm": np.linspace(1390.0, 1285.0, 8),
+            "torque_nm": np.linspace(49.0, 66.5, 8),
+            "tool_wear_min": 218.0,
+            "type_code": 0.0,
+            "volt": np.linspace(174.0, 192.0, 8),
+            "pressure": np.linspace(98.0, 82.0, 8),
+            "vib": np.linspace(43.0, 54.8, 8),
+            "errors": (1, 2, 1, 0, 0),
+            "days_since_maint": 56.0,
+            "machine_age": 17.0,
+            "model_code": 3.0,
+            "bottleneck_util": 96.5,
+            "takt_s": 95.0,
+            "design_cycle_s": 92.0,
+            "actual_cycle_s": np.linspace(92.0, 111.5, 8),
+            "oee_perf": 0.63,
+            "oee_qual": 0.938,
+            "defect_ppm": 4100.0,
+            "fpy": 92.5,
+            "absenteeism": 5.0,
             "spare_stock": 0,
             "raw_buffer": 6.5,
             "sup_delay": 1.5,
             "crew_ratio": (5, 5),
-            "fatigue": 0.52,
-            "handover": 10.0,
+            "skill_num": 2.0,
+            "overtime": 3.0,
             "scrap": np.linspace(1.8, 5.1, 8),
             "dim_var": np.linspace(0.07, 0.24, 8),
             "dt_code": "mech_fail",
             "notes": [
-                ("Operator", "Hearing slight grinding noise near main spindle motor 2 under heavy cut"),
-                ("Maintenance", "Coolant pressure dropping; checked tool crib and spare bearing kit stock is at 0"),
+                ("Operator", "Hearing grinding noise near main spindle motor 2 under heavy turbine cut"),
+                ("Maintenance", "Vibration and spindle temp spiking; checked crib and spare bearing kit stock is at 0"),
             ],
         },
         "LINE_D": {
-            "temp": np.linspace(57.5, 59.2, 8),
-            "vib": np.linspace(1.8, 2.0, 8),
-            "amp": np.linspace(15.0, 15.4, 8),
-            "cycle": np.linspace(54.0, 54.6, 8),
-            "press": np.linspace(6.4, 6.3, 8),
+            # Healthy baseline across all 3 models
+            "air_temp_c": np.linspace(24.8, 25.2, 8),
+            "process_temp_c": np.linspace(35.6, 36.1, 8),
+            "rpm": np.linspace(1540.0, 1555.0, 8),
+            "torque_nm": np.linspace(36.0, 37.2, 8),
+            "tool_wear_min": 42.0,
+            "type_code": 2.0,
+            "volt": np.linspace(168.0, 170.0, 8),
+            "pressure": np.linspace(101.0, 102.0, 8),
+            "vib": np.linspace(37.5, 38.6, 8),
+            "errors": (0, 0, 0, 0, 0),
+            "days_since_maint": 4.0,
+            "machine_age": 4.0,
+            "model_code": 4.0,
+            "bottleneck_util": 72.0,
+            "takt_s": 56.0,
+            "design_cycle_s": 54.0,
+            "actual_cycle_s": np.linspace(53.8, 54.4, 8),
+            "oee_perf": 0.91,
+            "oee_qual": 0.994,
+            "defect_ppm": 320.0,
+            "fpy": 99.3,
+            "absenteeism": 1.5,
             "spare_stock": 5,
             "raw_buffer": 11.0,
             "sup_delay": 0.0,
             "crew_ratio": (6, 6),
-            "fatigue": 0.25,
-            "handover": 5.0,
+            "skill_num": 2.0,
+            "overtime": 0.0,
             "scrap": np.linspace(0.5, 0.7, 8),
             "dim_var": np.linspace(0.02, 0.03, 8),
             "dt_code": "OK",
             "notes": [
                 ("Operator", "Robotic weld tips dressed on schedule; all weld current curves nominal"),
-                ("Shift Lead", "Full crew present and buffer racks stocked for next 11 hours"),
+                ("Shift Lead", "Full skilled crew present and buffer racks stocked for next 11 hours"),
             ],
         },
     }
@@ -221,33 +275,49 @@ def generate_live_plant_tables(base_time: datetime | None = None) -> dict[str, p
     }
 
     style_counter = 0
-    for line_id, cfg in line_trajectories.items():
+    for line_id, cfg in line_configs.items():
         for step in range(8):
             ts = base_time - timedelta(minutes=15 * (7 - step))
             raw_ts = _format_messy_timestamp(ts, style_counter)
             style_counter += 1
 
-            temp_val = float(cfg["temp"][step] + rng.normal(0, 0.35))
-            vib_val = float(cfg["vib"][step] + rng.normal(0, 0.08))
-            amp_val = float(cfg["amp"][step] + rng.normal(0, 0.25))
-            cycle_val = float(cfg["cycle"][step] + rng.normal(0, 0.4))
-            press_val = float(cfg["press"][step] + rng.normal(0, 0.06))
+            proc_temp = float(cfg["process_temp_c"][step] + rng.normal(0, 0.15))
+            air_temp = float(cfg["air_temp_c"][step] + rng.normal(0, 0.12))
+            vib_val = float(cfg["vib"][step] + rng.normal(0, 0.45))
+            volt_val = float(cfg["volt"][step] + rng.normal(0, 1.2))
+            press_val = float(cfg["pressure"][step] + rng.normal(0, 0.8))
+            rpm_val = float(cfg["rpm"][step] + rng.normal(0, 8.0))
+            torque_val = float(cfg["torque_nm"][step] + rng.normal(0, 0.5))
+            cycle_val = float(cfg["actual_cycle_s"][step] + rng.normal(0, 0.35))
 
-            # Inject realistic messy sensor artifacts on earlier rows to demonstrate cleaning
+            # Inject deliberate messy anomalies on historical rows to prove preprocessing
             if line_id == "LINE_A" and step == 2:
-                temp_val = np.nan  # missing sensor ping
+                proc_temp = np.nan
             if line_id == "LINE_C" and step == 1:
-                vib_val = 999.0  # sensor spike outlier
+                vib_val = 999.0
 
             telemetry_rows.append(
                 {
                     "timestamp": raw_ts,
                     "line_id": line_id,
-                    "temp_c": round(temp_val, 2) if not np.isnan(temp_val) else np.nan,
-                    "vibration_mms": round(vib_val, 2),
-                    "motor_current_a": round(amp_val, 2),
+                    "air_temp_c": round(air_temp, 2),
+                    "process_temp_c": round(proc_temp, 2) if not np.isnan(proc_temp) else np.nan,
+                    "rpm": round(rpm_val, 1),
+                    "torque_nm": round(torque_val, 2),
+                    "tool_wear_min": cfg["tool_wear_min"],
+                    "type_code": cfg["type_code"],
+                    "volt": round(volt_val, 2),
+                    "pressure": round(press_val, 2),
+                    "vibration": round(vib_val, 2),
                     "cycle_time_s": round(cycle_val, 2),
-                    "coolant_pressure_bar": round(press_val, 2),
+                    "error1_24h": cfg["errors"][0],
+                    "error2_24h": cfg["errors"][1],
+                    "error3_24h": cfg["errors"][2],
+                    "error4_24h": cfg["errors"][3],
+                    "error5_24h": cfg["errors"][4],
+                    "days_since_maint": cfg["days_since_maint"],
+                    "machine_age": cfg["machine_age"],
+                    "model_code": cfg["model_code"],
                 }
             )
 
@@ -255,7 +325,7 @@ def generate_live_plant_tables(base_time: datetime | None = None) -> dict[str, p
                 {
                     "timestamp": _format_messy_timestamp(ts, style_counter + 1),
                     "line_id": line_id,
-                    "scrap_rate_pct": round(float(cfg["scrap"][step] + rng.normal(0, 0.08)), 2),
+                    "scrap_rate_pct": round(float(cfg["scrap"][step] + rng.normal(0, 0.06)), 2),
                     "dimensional_variance_mm": round(float(cfg["dim_var"][step] + rng.normal(0, 0.005)), 3),
                     "raw_downtime_code": cfg["dt_code"] if step >= 5 else ("M-Fail" if line_id == "LINE_C" and step == 3 else "none"),
                 }
@@ -279,8 +349,16 @@ def generate_live_plant_tables(base_time: datetime | None = None) -> dict[str, p
                 "shift_name": "Afternoon Shift B",
                 "assigned_crew": cfg["crew_ratio"][0],
                 "required_crew": cfg["crew_ratio"][1],
-                "operator_fatigue_idx": cfg["fatigue"],
-                "handover_gap_mins": cfg["handover"],
+                "operator_skill_num": cfg["skill_num"],
+                "absenteeism_rate_pct": cfg["absenteeism"],
+                "overtime_hours": cfg["overtime"],
+                "bottleneck_utilisation_pct": cfg["bottleneck_util"],
+                "takt_time_seconds": cfg["takt_s"],
+                "designed_cycle_time_seconds": cfg["design_cycle_s"],
+                "oee_performance": cfg["oee_perf"],
+                "oee_quality": cfg["oee_qual"],
+                "defect_rate_ppm": cfg["defect_ppm"],
+                "first_pass_yield_pct": cfg["fpy"],
             }
         )
 
@@ -303,191 +381,76 @@ def generate_live_plant_tables(base_time: datetime | None = None) -> dict[str, p
     }
 
 
-def generate_historical_dataset(n_samples: int = 2400, seed: int = 123) -> pd.DataFrame:
-    """Generate a realistic, non-trivial multi-signal historical dataset for ML training.
-
-    Features combine:
-    - Telemetry: temp_c, vibration_mms, motor_current_a, cycle_time_drift_pct, coolant_pressure_bar
-    - Inventory: spare_part_stock, raw_buffer_hours, supplier_delay_hours
-    - Workforce/Shift: crew_deficit_ratio, operator_fatigue_idx, handover_gap_mins
-    - Quality: scrap_rate_pct, dimensional_variance_mm
-    - Unstructured NLP signals: text_mech_score, text_mat_score, text_elec_score, text_qual_score
-
-    Targets:
-    - disrupted (0/1): whether a stoppage occurs within the next 6 hours
-    - cause_category: 0=Nominal, 1=Mechanical Failure, 2=Material Shortage,
-                      3=Electrical/Sensor Fault, 4=Quality/Calibration Hold
-    - time_to_disruption_h: hours until stoppage (0.5 to 12.0; 12.0 if nominal)
-    """
-    rng = np.random.default_rng(seed)
-
-    # Sample scenario regimes so classes are balanced and multi-signal interactions matter
-    # 0: Nominal (45%), 1: Mechanical (18%), 2: Material (14%), 3: Electrical/Thermal (12%), 4: Quality/Shift (11%)
-    regimes = rng.choice([0, 1, 2, 3, 4], size=n_samples, p=[0.45, 0.18, 0.14, 0.12, 0.11])
-
-    temp_c = rng.normal(61.0, 4.0, n_samples)
-    vibration_mms = rng.normal(2.2, 0.45, n_samples)
-    motor_current_a = rng.normal(17.5, 2.0, n_samples)
-    cycle_time_drift_pct = rng.normal(2.0, 2.5, n_samples)
-    coolant_pressure_bar = rng.normal(6.1, 0.35, n_samples)
-
-    spare_part_stock = rng.integers(2, 7, size=n_samples).astype(float)
-    raw_buffer_hours = rng.uniform(5.0, 14.0, n_samples)
-    supplier_delay_hours = rng.exponential(0.3, n_samples)
-
-    crew_deficit_ratio = rng.choice([0.0, 0.0, 0.0, 0.15], size=n_samples)
-    operator_fatigue_idx = rng.uniform(0.2, 0.55, n_samples)
-    handover_gap_mins = rng.uniform(3.0, 12.0, n_samples)
-
-    scrap_rate_pct = rng.uniform(0.4, 1.8, n_samples)
-    dimensional_variance_mm = rng.uniform(0.02, 0.07, n_samples)
-
-    text_mech_score = rng.uniform(0.0, 0.15, n_samples)
-    text_mat_score = rng.uniform(0.0, 0.15, n_samples)
-    text_elec_score = rng.uniform(0.0, 0.15, n_samples)
-    text_qual_score = rng.uniform(0.0, 0.15, n_samples)
-
-    # Apply multi-signal correlations per failure mode
-    m1 = regimes == 1  # Mechanical Failure
-    vibration_mms[m1] += rng.uniform(2.2, 5.2, m1.sum())
-    temp_c[m1] += rng.uniform(10.0, 24.0, m1.sum())
-    motor_current_a[m1] += rng.uniform(5.0, 13.0, m1.sum())
-    cycle_time_drift_pct[m1] += rng.uniform(7.0, 18.0, m1.sum())
-    spare_part_stock[m1] = rng.choice([0.0, 0.0, 1.0, 2.0], size=m1.sum())
-    text_mech_score[m1] = rng.uniform(0.45, 1.0, m1.sum())
-
-    m2 = regimes == 2  # Material Shortage
-    raw_buffer_hours[m2] = rng.uniform(0.3, 2.8, m2.sum())
-    supplier_delay_hours[m2] = rng.uniform(1.8, 6.5, m2.sum())
-    cycle_time_drift_pct[m2] += rng.uniform(4.0, 14.0, m2.sum())
-    crew_deficit_ratio[m2] = rng.choice([0.15, 0.2, 0.3], size=m2.sum())
-    text_mat_score[m2] = rng.uniform(0.45, 1.0, m2.sum())
-
-    m3 = regimes == 3  # Electrical / Thermal Fault
-    temp_c[m3] += rng.uniform(16.0, 31.0, m3.sum())
-    coolant_pressure_bar[m3] -= rng.uniform(1.3, 2.8, m3.sum())
-    motor_current_a[m3] += rng.uniform(6.0, 15.0, m3.sum())
-    text_elec_score[m3] = rng.uniform(0.45, 1.0, m3.sum())
-
-    m4 = regimes == 4  # Quality / Shift Drift
-    scrap_rate_pct[m4] = rng.uniform(2.8, 6.8, m4.sum())
-    dimensional_variance_mm[m4] = rng.uniform(0.11, 0.28, m4.sum())
-    operator_fatigue_idx[m4] = rng.uniform(0.62, 0.96, m4.sum())
-    handover_gap_mins[m4] = rng.uniform(15.0, 40.0, m4.sum())
-    crew_deficit_ratio[m4] = rng.choice([0.15, 0.25, 0.35], size=m4.sum())
-    text_qual_score[m4] = rng.uniform(0.45, 1.0, m4.sum())
-
-    # Add borderline near-miss cases in nominal regime so single-sensor threshold fails
-    # (e.g., temporary temp bump with zero operator concern and healthy stock -> NOT disrupted)
-    borderline = (regimes == 0) & (rng.random(n_samples) < 0.22)
-    temp_c[borderline] += rng.uniform(6.0, 12.0, borderline.sum())
-    vibration_mms[borderline] += rng.uniform(0.7, 1.5, borderline.sum())
-    spare_part_stock[borderline] = rng.integers(3, 7, size=borderline.sum()).astype(float)
-
-    # Latent multi-signal severity score determines ground-truth disruption + realistic boundary overlap
-    latent_risk = (
-        0.22 * np.clip((vibration_mms - 3.2) / 3.5, 0, 1.5)
-        + 0.20 * np.clip((temp_c - 69.0) / 22.0, 0, 1.5)
-        + 0.14 * np.clip((6.0 - coolant_pressure_bar) / 2.2, 0, 1.5)
-        + 0.18 * np.clip((3.0 - raw_buffer_hours) / 2.5, 0, 1.3) * np.clip(supplier_delay_hours / 2.0, 0.2, 1.5)
-        + 0.16 * np.clip((scrap_rate_pct - 2.3) / 3.5, 0, 1.5)
-        + 0.12 * np.clip(operator_fatigue_idx - 0.55, 0, 0.5) * 2.0
-        + 0.12 * np.clip((2.0 - spare_part_stock) / 2.0, 0, 1.0)
-        + 0.26 * np.maximum.reduce([text_mech_score, text_mat_score, text_elec_score, text_qual_score])
-        + rng.normal(0, 0.055, n_samples)
-    )
-
-    disrupted = (latent_risk >= 0.38).astype(int)
-    cause_category = np.where(disrupted == 1, regimes, 0)
-    # Fix rare edge case where regime=0 crossed threshold due to noise -> assign highest signal cause
-    noise_pos = (disrupted == 1) & (cause_category == 0)
-    if noise_pos.any():
-        cause_category[noise_pos] = rng.choice([1, 2, 3, 4], size=noise_pos.sum())
-
-    time_to_disruption_h = np.where(
-        disrupted == 1,
-        np.clip(8.5 - 8.2 * latent_risk + rng.normal(0, 0.35, n_samples), 0.5, 7.5),
-        np.clip(11.5 - 2.0 * latent_risk + rng.normal(0, 0.4, n_samples), 8.5, 12.0),
-    )
-
-    return pd.DataFrame(
-        {
-            "temp_c": np.round(temp_c, 2),
-            "vibration_mms": np.round(vibration_mms, 2),
-            "motor_current_a": np.round(motor_current_a, 2),
-            "cycle_time_drift_pct": np.round(cycle_time_drift_pct, 2),
-            "coolant_pressure_bar": np.round(coolant_pressure_bar, 2),
-            "spare_part_stock": spare_part_stock,
-            "raw_buffer_hours": np.round(raw_buffer_hours, 2),
-            "supplier_delay_hours": np.round(supplier_delay_hours, 2),
-            "crew_deficit_ratio": np.round(crew_deficit_ratio, 3),
-            "operator_fatigue_idx": np.round(operator_fatigue_idx, 3),
-            "handover_gap_mins": np.round(handover_gap_mins, 1),
-            "scrap_rate_pct": np.round(scrap_rate_pct, 2),
-            "dimensional_variance_mm": np.round(dimensional_variance_mm, 3),
-            "text_mech_score": np.round(text_mech_score, 3),
-            "text_mat_score": np.round(text_mat_score, 3),
-            "text_elec_score": np.round(text_elec_score, 3),
-            "text_qual_score": np.round(text_qual_score, 3),
-            "disrupted": disrupted,
-            "cause_category": cause_category,
-            "time_to_disruption_h": np.round(time_to_disruption_h, 2),
-        }
-    )
-
-
 LIVE_DISRUPTION_PRESETS: dict[str, dict[str, Any]] = {
     "thermal_coolant_surge": {
-        "label": "Line A: Sudden Thermal Surge + Coolant Drop + Handover Gap",
+        "label": "Line A: Thermal Dissipation Surge & Low Pressure",
         "line_id": "LINE_A",
-        "temp_delta": 19.5,
-        "vibration_delta": 2.4,
-        "amp_delta": 9.8,
-        "cycle_delta": 8.5,
-        "pressure_delta": -2.1,
+        "air_temp_delta": 5.8,
+        "process_temp_delta": 4.2,
+        "rpm_delta": -140.0,
+        "torque_delta": 14.5,
+        "tool_wear_min": 212.0,
+        "volt_delta": 16.0,
+        "pressure_delta": -18.0,
+        "vibration_delta": 9.5,
+        "cycle_delta": 8.0,
+        "errors": (1, 1, 1, 0, 0),
+        "days_since_maint": 44.0,
         "spare_part_stock": 0,
         "raw_buffer_hours": 3.8,
         "supplier_delay_hours": 1.5,
         "assigned_crew": 6,
-        "operator_fatigue_idx": 0.78,
-        "scrap_delta": 2.1,
+        "oee_performance": 0.58,
+        "scrap_delta": 2.4,
         "dim_var_delta": 0.09,
         "raw_downtime_code": "VoltDrop",
         "note_role": "Maintenance",
-        "note_text": "ALERT: Coolant manifold pressure dropped sharply; battery cell sealer overheating and thermal alarm triggered",
+        "note_text": "ALERT: Coolant pressure dropped sharply; cell sealer overheating and thermal alarm triggered",
     },
     "supplier_film_crisis": {
-        "label": "Line B: Export Packaging Supply Cutoff + Feeder Jam",
+        "label": "Line B: Export Supply Cutoff & Tensioner Jam",
         "line_id": "LINE_B",
-        "temp_delta": 8.0,
-        "vibration_delta": 2.1,
-        "amp_delta": 4.2,
-        "cycle_delta": 9.0,
-        "pressure_delta": -0.6,
+        "air_temp_delta": 3.5,
+        "process_temp_delta": 2.8,
+        "rpm_delta": -110.0,
+        "torque_delta": 12.0,
+        "tool_wear_min": 205.0,
+        "volt_delta": 14.0,
+        "pressure_delta": -10.0,
+        "vibration_delta": 7.5,
+        "cycle_delta": 9.5,
+        "errors": (1, 2, 1, 0, 0),
+        "days_since_maint": 48.0,
         "spare_part_stock": 0,
-        "raw_buffer_hours": 0.6,
+        "raw_buffer_hours": 0.5,
         "supplier_delay_hours": 5.2,
         "assigned_crew": 4,
-        "operator_fatigue_idx": 0.71,
-        "scrap_delta": 2.4,
+        "oee_performance": 0.54,
+        "scrap_delta": 2.6,
         "dim_var_delta": 0.08,
         "raw_downtime_code": "No Stock",
         "note_role": "Shift Lead",
-        "note_text": "URGENT: Supplier shipment stuck 5.2h; blister foil down to 35 mins and carton feeder jamming repeatedly",
+        "note_text": "URGENT: Vendor shipment stuck 5.2h; blister foil down to 30 mins and carton feeder jamming repeatedly",
     },
     "weld_robot_drift": {
-        "label": "Line D: Welding Robot Electrode Wear + Scrap Spike",
+        "label": "Line D: Welding Electrode Wear & Overstrain Spike",
         "line_id": "LINE_D",
-        "temp_delta": 21.0,
-        "vibration_delta": 3.8,
-        "amp_delta": 11.5,
-        "cycle_delta": 11.0,
-        "pressure_delta": -1.4,
+        "air_temp_delta": 6.4,
+        "process_temp_delta": 4.9,
+        "rpm_delta": -210.0,
+        "torque_delta": 26.0,
+        "tool_wear_min": 220.0,
+        "volt_delta": 19.0,
+        "pressure_delta": -15.0,
+        "vibration_delta": 12.4,
+        "cycle_delta": 12.0,
+        "errors": (1, 2, 1, 1, 0),
+        "days_since_maint": 52.0,
         "spare_part_stock": 1,
         "raw_buffer_hours": 7.0,
         "supplier_delay_hours": 0.5,
         "assigned_crew": 5,
-        "operator_fatigue_idx": 0.74,
+        "oee_performance": 0.61,
         "scrap_delta": 4.6,
         "dim_var_delta": 0.17,
         "raw_downtime_code": "bearing_jam",

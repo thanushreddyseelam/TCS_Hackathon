@@ -3,3 +3,5 @@ __pycache__/
 .pytest_cache/
 .venv/
 .env
+data/raw/ai4i2020.zip
+data/raw/microsoft_pdm/PdM_telemetry.csv

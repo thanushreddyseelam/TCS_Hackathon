@@ -3,255 +3,627 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SentinelFlow AI | Predictive Operations Command Center</title>
+  <title>SentinelFlow — Operations Intelligence</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #111a2e;
-      --surface-2: #17233c;
-      --border: #243354;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --critical: #ef4444;
-      --critical-bg: rgba(239, 68, 68, 0.14);
-      --elevated: #f59e0b;
-      --elevated-bg: rgba(245, 158, 11, 0.14);
-      --mitigating: #8b5cf6;
-      --mitigating-bg: rgba(139, 92, 246, 0.16);
-      --nominal: #10b981;
-      --nominal-bg: rgba(16, 185, 129, 0.14);
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-soft: #f9f9fb;
+      --track: #e8e8ed;
+      --border: rgba(0, 0, 0, 0.07);
+      --border-strong: rgba(0, 0, 0, 0.12);
+      --text: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --text-muted: #86868b;
+      --blue: #007aff;
+      --blue-soft: rgba(0, 122, 255, 0.10);
+      --red: #ff3b30;
+      --red-soft: rgba(255, 59, 48, 0.10);
+      --orange: #ff9500;
+      --orange-soft: rgba(255, 149, 0, 0.12);
+      --indigo: #5856d6;
+      --indigo-soft: rgba(88, 86, 214, 0.11);
+      --green: #28a745;
+      --green-soft: rgba(52, 199, 89, 0.13);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.035);
+      --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.06);
+      --radius-lg: 18px;
+      --radius-md: 13px;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
       min-height: 100vh;
     }
+
+    /* Frosted Apple Top Bar */
     .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
       gap: 12px;
-      padding: 14px 24px;
-      background: #080d19;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #007aff, #5856d6);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.25);
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Apple Segmented Control */
+    .segmented {
+      display: inline-flex;
+      background: var(--track);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    select.apple-select {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 7px 12px;
+      max-width: 260px;
+      outline: none;
+    }
+
+    .pill-btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      border-radius: 980px;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .pill-btn:active { transform: scale(0.98); }
+    .pill-blue { background: var(--blue); color: #fff; }
+    .pill-blue:hover { filter: brightness(1.06); }
+    .pill-blue:disabled { background: #c7c7cc; cursor: not-allowed; }
+    .pill-red { background: var(--red-soft); color: var(--red); }
+    .pill-red:hover { background: rgba(255, 59, 48, 0.16); }
+    .pill-gray { background: var(--track); color: var(--text); }
+    .pill-gray:hover { background: #dcdce2; }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 22px 28px 40px;
+    }
+
+    /* Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .kpi-value {
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .c-red { color: var(--red); }
+    .c-orange { color: #d97706; }
+    .c-blue { color: var(--blue); }
+    .c-green { color: var(--green); }
+
+    /* Main 2-Column Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .section-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Priority Queue Items */
+    .line-item {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .line-item:last-child { margin-bottom: 0; }
+    .line-item:hover { background: #ffffff; border-color: rgba(0, 122, 255, 0.35); }
+    .line-item.selected {
+      background: #ffffff;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.14);
+    }
+
+    .line-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .line-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-Critical { background: var(--red); }
+    .dot-Elevated { background: var(--orange); }
+    .dot-Mitigating { background: var(--indigo); }
+    .dot-Nominal { background: #34c759; }
+
+    .line-name { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 980px;
+    }
+    .pill-Critical { background: var(--red-soft); color: var(--red); }
+    .pill-Elevated { background: var(--orange-soft); color: #c77200; }
+    .pill-Mitigating { background: var(--indigo-soft); color: var(--indigo); }
+    .pill-Nominal { background: var(--green-soft); color: #1e8238; }
+
+    .line-summary {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mini-stat {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 8px;
+    }
+
+    .mini-stat span { display: block; font-size: 10.5px; color: var(--text-muted); }
+    .mini-stat strong { font-size: 13px; font-weight: 600; }
+
+    .priority-note {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    .impact-tag { color: var(--blue); font-weight: 600; }
+
+    /* Detail Panel */
+    .detail-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-badge {
-      width: 36px; height: 36px; border-radius: 9px;
-      background: linear-gradient(135deg, #0284c7, #6366f1);
-      display: grid; place-items: center; font-weight: 800; font-size: 16px; color: #fff;
-    }
-    .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.2px; }
-    .brand p { font-size: 12px; color: var(--muted); }
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    .role-tabs {
-      display: flex; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 8px; padding: 3px;
-    }
-    .role-btn {
-      background: transparent; color: var(--muted); border: none; padding: 7px 12px;
-      border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: 0.15s;
-    }
-    .role-btn.active { background: #0284c7; color: #fff; }
-    select, button {
-      font-family: inherit; font-size: 12.5px; border-radius: 8px;
-    }
-    .preset-select {
-      background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      padding: 8px 10px; max-width: 260px;
-    }
-    .btn {
-      border: none; padding: 8px 14px; font-weight: 600; cursor: pointer; transition: 0.15s;
-    }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-danger:hover { background: #b91c1c; }
-    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-secondary:hover { border-color: var(--accent); }
-    .btn-primary { background: linear-gradient(135deg, #0284c7, #4f46e5); color: #fff; }
-    .btn-primary:hover { filter: brightness(1.1); }
-    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .container { max-width: 1440px; margin: 0 auto; padding: 18px 24px 32px; }
+    .detail-top-info { flex: 1 1 auto; min-width: 0; }
+    .detail-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .detail-title h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.025em; }
+    .detail-meta { font-size: 13px; color: var(--text-secondary); margin-top: 3px; }
 
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(5, minmax(160px, 1fr));
-      gap: 14px; margin-bottom: 18px;
-    }
-    .kpi-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
-    }
-    .kpi-label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-    .kpi-val { font-size: 24px; font-weight: 800; margin-top: 4px; }
-    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-    .text-red { color: #f87171; }
-    .text-amber { color: #fbbf24; }
-    .text-green { color: #34d399; }
-    .text-blue { color: #38bdf8; }
-
-    .main-grid {
-      display: grid; grid-template-columns: 420px 1fr; gap: 18px; align-items: start;
-    }
-    .panel {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
-    }
-    .panel-header {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
-    }
-    .panel-title { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #cbd5e1; }
-
-    .line-card {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px 14px; margin-bottom: 10px; cursor: pointer; transition: 0.15s;
-    }
-    .line-card:hover { border-color: var(--accent); }
-    .line-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-    .line-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .line-name { font-weight: 700; font-size: 14.5px; }
-    .badge {
-      padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase;
-    }
-    .badge-Critical { background: var(--critical-bg); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
-    .badge-Elevated { background: var(--elevated-bg); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
-    .badge-Mitigating { background: var(--mitigating-bg); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.45); }
-    .badge-Nominal { background: var(--nominal-bg); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
-
-    .line-meta {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 9px; font-size: 12px;
-    }
-    .meta-box { background: rgba(11, 17, 32, 0.55); padding: 6px 8px; border-radius: 6px; }
-    .meta-box span { display: block; color: var(--muted); font-size: 10.5px; }
-    .rank-tag {
-      margin-top: 8px; font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between;
+    .role-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
     }
 
-    .detail-header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px;
-      padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    .metric-tile {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
     }
-    .detail-header > div { flex: 1 1 320px; min-width: 0; }
-    .detail-header > button { flex-shrink: 0; white-space: nowrap; }
-    .detail-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
-    .ai-box {
-      background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 10px; padding: 14px; margin-top: 14px;
-    }
-    .ai-box h3 { font-size: 12.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; letter-spacing: 0.4px; }
-    .cascade-box {
-      background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.28);
-      border-radius: 10px; padding: 12px 14px; margin-top: 10px;
-    }
-    .cascade-box h3 { font-size: 12px; text-transform: uppercase; color: #f87171; margin-bottom: 4px; }
+    .metric-tile span { display: block; font-size: 11.5px; color: var(--text-secondary); }
+    .metric-tile strong { display: block; font-size: 17px; font-weight: 700; margin-top: 2px; letter-spacing: -0.02em; }
 
-    .two-col { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 14px; margin-top: 14px; }
-    .sub-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
-    .sub-card h4 { font-size: 12.5px; text-transform: uppercase; color: #cbd5e1; margin-bottom: 8px; }
+    .callout {
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+    .callout-blue { background: var(--blue-soft); }
+    .callout-red { background: var(--red-soft); }
+    .callout-title {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      letter-spacing: 0.01em;
+    }
+    .callout-blue .callout-title { color: #005ecb; }
+    .callout-red .callout-title { color: #c92a22; }
+    .callout p { font-size: 14px; color: var(--text); }
 
-    .action-list { list-style: none; display: grid; gap: 8px; margin: 10px 0 14px; }
-    .action-list li {
-      background: rgba(11, 17, 32, 0.65); border-left: 3px solid var(--accent);
-      padding: 8px 10px; border-radius: 6px; font-size: 13px;
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .chip {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 980px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
     }
 
-    .note-item {
-      background: rgba(11, 17, 32, 0.6); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 12.5px;
+    /* 3-Dataset Model Agreement Strip */
+    .model-strip {
+      margin-top: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
     }
-    .note-author { font-size: 11px; color: var(--accent); font-weight: 700; margin-bottom: 2px; }
-    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .tag {
-      background: rgba(148, 163, 184, 0.14); color: #cbd5e1; font-size: 11px;
-      padding: 3px 8px; border-radius: 999px;
+    .model-strip-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+    .model-bars {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .m-bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      margin-bottom: 5px;
+    }
+    .m-bar-track {
+      height: 6px;
+      background: var(--track);
+      border-radius: 980px;
+      overflow: hidden;
+    }
+    .m-bar-fill {
+      height: 100%;
+      border-radius: 980px;
+      background: var(--blue);
     }
 
-    .ticket-log { margin-top: 16px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
 
+    .inner-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+    }
+    .inner-box h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .inner-sub {
+      font-size: 12.5px;
+      color: var(--blue);
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    .step-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .step-list li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+    }
+    .step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .log-bubble {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .log-meta {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    /* Audit Table */
+    .audit-card { margin-top: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); }
+    tr:last-child td { border-bottom: none; }
+
+    /* Apple Sheet Modal */
     .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(3, 7, 18, 0.78);
-      z-index: 50; align-items: center; justify-content: center; padding: 20px;
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.32);
+      backdrop-filter: blur(6px);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
     }
     .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      max-width: 980px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 22px;
+    .modal-sheet {
+      background: #ffffff;
+      border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+      max-width: 980px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px 26px;
     }
-    .metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0 16px; }
-    .metric-pill { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
-    .metric-pill span { display: block; font-size: 11px; color: var(--muted); }
-    .metric-pill strong { font-size: 18px; color: var(--accent); }
+
+    .dataset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+    .dataset-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+    }
+    .dataset-card h5 { font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
+    .dataset-stat { font-size: 22px; font-weight: 700; color: var(--blue); letter-spacing: -0.02em; }
+    .dataset-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
 
     .toast {
-      position: fixed; bottom: 20px; right: 20px; background: #0f172a; border: 1px solid var(--accent);
-      color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 13px; display: none; z-index: 60;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      position: fixed;
+      bottom: 22px;
+      right: 24px;
+      background: rgba(29, 29, 31, 0.92);
+      backdrop-filter: blur(12px);
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 980px;
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+      z-index: 60;
+      box-shadow: var(--shadow-md);
     }
-    @media (max-width: 1080px) {
+
+    @media (max-width: 1100px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .main-grid { grid-template-columns: 1fr; }
-      .two-col { grid-template-columns: 1fr; }
+      .workspace { grid-template-columns: 1fr; }
+      .two-col, .dataset-grid, .model-bars { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-badge">SF</div>
+      <div class="brand-icon">SF</div>
       <div>
-        <h1>SentinelFlow AI</h1>
-        <p>Predictive Multi-Signal Manufacturing Decision Support System</p>
+        <h1>SentinelFlow</h1>
+        <p>Predictive Plant Operations • Trained on Microsoft PdM, UCI AI4I &amp; MFG005</p>
       </div>
     </div>
 
     <div class="controls">
-      <div class="role-tabs" id="roleTabs">
-        <button class="role-btn active" data-role="plant_manager">Plant Manager</button>
-        <button class="role-btn" data-role="shift_supervisor">Shift Supervisor</button>
-        <button class="role-btn" data-role="maintenance_team">Maintenance Team</button>
+      <div class="segmented" id="roleTabs">
+        <button class="seg-btn active" data-role="plant_manager">Plant Manager</button>
+        <button class="seg-btn" data-role="shift_supervisor">Shift Supervisor</button>
+        <button class="seg-btn" data-role="maintenance_team">Maintenance Team</button>
       </div>
 
-      <select class="preset-select" id="presetSelect"></select>
-      <button class="btn btn-danger" id="injectBtn">Inject Live Disruption</button>
-      <button class="btn btn-secondary" id="pipelineBtn">Data Pipeline &amp; ML Accuracy</button>
-      <button class="btn btn-secondary" id="resetBtn">Reset Demo</button>
+      <select class="apple-select" id="presetSelect" aria-label="Disruption Scenario"></select>
+      <button class="pill-btn pill-red" id="injectBtn">Simulate Issue</button>
+      <button class="pill-btn pill-gray" id="pipelineBtn">Models &amp; Datasets</button>
+      <button class="pill-btn pill-gray" id="resetBtn">Reset</button>
     </div>
   </header>
 
   <main class="container">
     <section class="kpi-grid" id="kpiGrid"></section>
 
-    <section class="main-grid">
-      <div class="panel">
-        <div class="panel-header">
-          <span class="panel-title">Impact-Prioritized Risk Queue</span>
-          <span style="font-size:11.5px;color:var(--muted);">Ranked by ₹ Exposure</span>
+    <section class="workspace">
+      <div class="card">
+        <div class="section-head">
+          <span class="section-title">Priority Queue</span>
+          <span class="section-hint">Sorted by money at risk</span>
         </div>
         <div id="lineQueue"></div>
       </div>
 
-      <div class="panel" id="detailPanel"></div>
+      <div class="card" id="detailPanel"></div>
     </section>
 
-    <section class="panel ticket-log">
-      <div class="panel-header">
-        <span class="panel-title">Escalation &amp; Mitigation Audit Log</span>
-        <span style="font-size:12px;color:var(--muted);" id="ticketCountLabel">0 tickets</span>
+    <section class="card audit-card">
+      <div class="section-head">
+        <span class="section-title">Action History</span>
+        <span class="section-hint" id="ticketCountLabel">No actions logged yet</span>
       </div>
       <table>
         <thead>
           <tr>
-            <th>Ticket ID</th>
+            <th>Ticket</th>
             <th>Time</th>
-            <th>Line</th>
+            <th>Production Line</th>
             <th>Role</th>
-            <th>Action Executed</th>
-            <th>Downtime Avoided</th>
-            <th>Cost Saved</th>
+            <th>Action Taken</th>
+            <th>Downtime Saved</th>
+            <th>Money Saved</th>
           </tr>
         </thead>
         <tbody id="ticketTableBody"></tbody>
@@ -260,10 +632,13 @@
   </main>
 
   <div class="modal-backdrop" id="pipelineModal">
-    <div class="modal">
-      <div class="panel-header">
-        <span class="panel-title" style="font-size:16px;">Data Preprocessing Health &amp; Multi-Signal ML Benchmark</span>
-        <button class="btn btn-secondary" id="closeModalBtn">Close</button>
+    <div class="modal-sheet">
+      <div class="section-head" style="margin-bottom: 10px;">
+        <div>
+          <h2 style="font-size: 20px; font-weight: 700; letter-spacing: -0.02em;">Real Datasets, Preprocessing &amp; Model Accuracy</h2>
+          <p style="font-size: 13px; color: var(--text-secondary);">Random Forest models trained and evaluated on 3 public manufacturing datasets</p>
+        </div>
+        <button class="pill-btn pill-gray" id="closeModalBtn">Done</button>
       </div>
       <div id="pipelineModalBody"></div>
     </div>
@@ -279,7 +654,7 @@
     const fmtINR = (val) => {
       const n = Number(val || 0);
       if (n >= 100000) return "₹" + (n / 100000).toFixed(2) + "L";
-      return "₹" + n.toLocaleString("en-IN");
+      return "₹" + Math.round(n).toLocaleString("en-IN");
     };
 
     function showToast(msg) {
@@ -315,29 +690,29 @@
       const m = state.model_metrics;
       document.getElementById("kpiGrid").innerHTML = `
         <div class="kpi-card">
-          <div class="kpi-label">Active High-Risk Lines</div>
-          <div class="kpi-val ${k.active_high_risk_lines > 0 ? 'text-red' : 'text-green'}">${k.active_high_risk_lines} / ${k.total_lines}</div>
-          <div class="kpi-sub">Multi-signal monitored lines</div>
+          <div class="kpi-label">Lines Needing Attention</div>
+          <div class="kpi-value ${k.active_high_risk_lines > 0 ? 'c-red' : 'c-green'}">${k.active_high_risk_lines} of ${k.total_lines}</div>
+          <div class="kpi-sub">Active production lines</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Projected Revenue at Risk</div>
-          <div class="kpi-val text-amber">${fmtINR(k.projected_revenue_at_risk_inr)}</div>
-          <div class="kpi-sub">Probability-weighted SLA &amp; output</div>
+          <div class="kpi-label">Money at Risk</div>
+          <div class="kpi-value c-orange">${fmtINR(k.projected_revenue_at_risk_inr)}</div>
+          <div class="kpi-sub">Weighted by failure chance</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Projected Downtime Avoided</div>
-          <div class="kpi-val text-blue">${k.projected_downtime_avoided_h} hrs</div>
-          <div class="kpi-sub">${k.tickets_logged} mitigation actions logged</div>
+          <div class="kpi-label">Downtime Saved</div>
+          <div class="kpi-value c-blue">${k.projected_downtime_avoided_h} hrs</div>
+          <div class="kpi-sub">${k.tickets_logged} action${k.tickets_logged === 1 ? '' : 's'} taken</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Cost Saved via Mitigations</div>
-          <div class="kpi-val text-green">${fmtINR(k.cost_saved_via_mitigations_inr)}</div>
-          <div class="kpi-sub">Verified operational recovery</div>
+          <div class="kpi-label">Money Saved</div>
+          <div class="kpi-value c-green">${fmtINR(k.cost_saved_via_mitigations_inr)}</div>
+          <div class="kpi-sub">Protected output &amp; SLA</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">RF Multi-Signal Accuracy</div>
-          <div class="kpi-val text-blue">${m.accuracy_pct}%</div>
-          <div class="kpi-sub">+${m.single_sensor_baseline.accuracy_gain_pct}% vs single-sensor baseline</div>
+          <div class="kpi-label">AI Accuracy (Microsoft PdM)</div>
+          <div class="kpi-value c-blue">${m.primary_accuracy_pct}%</div>
+          <div class="kpi-sub">+${m.accuracy_gain_pct}% vs single-sensor rule</div>
         </div>
       `;
     }
@@ -348,30 +723,34 @@
         const imp = item.impact;
         const pred = item.prediction;
         const isSel = item.line_id === selectedLineId;
-        const rankShift = item.ml_risk_rank !== item.impact_priority_rank
-          ? `<span style="color:#fbbf24;">Impact Rank #${item.impact_priority_rank} (ML Risk #${item.ml_risk_rank})</span>`
-          : `<span>Priority Rank #${item.impact_priority_rank}</span>`;
+        const statusLabel = imp.severity === "Elevated" ? "Watch" : (imp.severity === "Nominal" ? "Healthy" : imp.severity);
+        const rankNote = item.ml_risk_rank !== item.impact_priority_rank
+          ? `<span class="impact-tag">#${item.impact_priority_rank} by Money at Risk (AI Risk #${item.ml_risk_rank})</span>`
+          : `<span>Priority #${item.impact_priority_rank}</span>`;
 
         return `
-          <div class="line-card ${isSel ? 'selected' : ''}" onclick="selectLine('${item.line_id}')">
-            <div class="line-top">
-              <div class="line-name">${imp.line_name}</div>
-              <span class="badge badge-${imp.severity}">${imp.severity}</span>
+          <div class="line-item ${isSel ? 'selected' : ''}" onclick="selectLine('${item.line_id}')">
+            <div class="line-row-top">
+              <div class="line-title-wrap">
+                <span class="status-dot dot-${imp.severity}"></span>
+                <span class="line-name">${imp.line_name}</span>
+              </div>
+              <span class="status-pill pill-${imp.severity}">${statusLabel}</span>
             </div>
-            <div style="font-size:12px;color:var(--muted);margin-top:2px;">${pred.predicted_cause} • ${imp.customer_order_id}</div>
-            <div class="line-meta">
-              <div class="meta-box"><span>Risk Prob</span><strong>${pred.disruption_probability_pct}%</strong></div>
-              <div class="meta-box"><span>Time-to-Fail</span><strong>${pred.estimated_ttd_hours}h</strong></div>
-              <div class="meta-box"><span>Weighted Risk</span><strong style="color:#fbbf24;">${fmtINR(imp.priority_score_inr)}</strong></div>
+            <div class="line-summary">${pred.predicted_cause}</div>
+            <div class="mini-stats">
+              <div class="mini-stat"><span>Risk Chance</span><strong>${pred.disruption_probability_pct}%</strong></div>
+              <div class="mini-stat"><span>Time Left</span><strong>~${pred.estimated_ttd_hours}h</strong></div>
+              <div class="mini-stat"><span>Money at Risk</span><strong class="c-orange">${fmtINR(imp.priority_score_inr)}</strong></div>
             </div>
-            <div class="rank-tag">${rankShift}<span>SLA: ${imp.delivery_deadline_hours}h</span></div>
+            <div class="priority-note">${rankNote}<span>Order due in ${imp.delivery_deadline_hours}h</span></div>
           </div>
         `;
       }).join("");
     }
 
     function buildSparklineSVG(series) {
-      const w = 440, h = 120, pad = 16;
+      const w = 440, h = 112, pad = 14;
       const temps = series.map(s => s.temp_c);
       const vibs = series.map(s => s.vibration_mms);
       const norm = (arr) => {
@@ -384,14 +763,14 @@
         }).join(" ");
       };
       return `
-        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:125px;background:#0b1120;border-radius:8px;border:1px solid var(--border);">
-          <polyline fill="none" stroke="#f87171" stroke-width="2.5" points="${norm(temps)}" />
-          <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${norm(vibs)}" />
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:112px;background:#ffffff;border-radius:11px;border:1px solid var(--border);">
+          <polyline fill="none" stroke="#ff3b30" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${norm(temps)}" />
+          <polyline fill="none" stroke="#007aff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${norm(vibs)}" />
         </svg>
-        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px;">
-          <span><span style="color:#f87171;">●</span> Temp (${temps[temps.length-1]}°C)</span>
-          <span><span style="color:#38bdf8;">●</span> Vibration (${vibs[vibs.length-1]} mm/s)</span>
-          <span>Window: ${series.length} intervals</span>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-secondary);margin-top:6px;">
+          <span><span style="color:#ff3b30;">●</span> Process Temp (${temps[temps.length - 1]}°C)</span>
+          <span><span style="color:#007aff;">●</span> Vibration (${vibs[vibs.length - 1]})</span>
+          <span>${series.length} recent readings</span>
         </div>
       `;
     }
@@ -399,84 +778,107 @@
     function renderDetail() {
       const item = state.lines.find(l => l.line_id === selectedLineId) || state.lines[0];
       if (!item) return;
+
       const sig = item.signals;
       const pred = item.prediction;
       const imp = item.impact;
       const reas = item.reasoning;
+      const mb = pred.model_breakdown;
       const roleView = reas.role_views[activeRole];
       const roleMeta = state.role_actions[activeRole];
       const isMitigating = imp.mitigation_status === "Mitigating";
+      const statusLabel = imp.severity === "Elevated" ? "Watch" : (imp.severity === "Nominal" ? "Healthy" : imp.severity);
 
-      const roleFocusMetrics = activeRole === "plant_manager"
+      const roleMetrics = activeRole === "plant_manager"
         ? `
-          <div class="meta-box"><span>Weighted Exposure</span><strong class="text-amber">${fmtINR(imp.priority_score_inr)}</strong></div>
-          <div class="meta-box"><span>SLA Penalty/hr</span><strong>${fmtINR(imp.sla_penalty_per_hour_inr)}</strong></div>
-          <div class="meta-box"><span>Est. Recovery Savings</span><strong class="text-green">${fmtINR(imp.potential_savings_inr)}</strong></div>
+          <div class="metric-tile"><span>Weighted Money at Risk</span><strong class="c-orange">${fmtINR(imp.priority_score_inr)}</strong></div>
+          <div class="metric-tile"><span>Late Delivery Penalty</span><strong>${fmtINR(imp.sla_penalty_per_hour_inr)}/hr</strong></div>
+          <div class="metric-tile"><span>Potential Savings</span><strong class="c-green">${fmtINR(imp.potential_savings_inr)}</strong></div>
         `
         : activeRole === "shift_supervisor"
         ? `
-          <div class="meta-box"><span>Shift Crew</span><strong>${sig.assigned_crew} / ${sig.required_crew}</strong></div>
-          <div class="meta-box"><span>Material Buffer</span><strong class="${sig.raw_buffer_hours < 2.5 ? 'text-red' : ''}">${sig.raw_buffer_hours} hrs</strong></div>
-          <div class="meta-box"><span>Cycle Drift / Fatigue</span><strong>+${sig.cycle_time_drift_pct}% / ${sig.operator_fatigue_idx}</strong></div>
+          <div class="metric-tile"><span>Operators on Line</span><strong>${sig.assigned_crew} of ${sig.required_crew}</strong></div>
+          <div class="metric-tile"><span>Raw Material Left</span><strong class="${sig.raw_buffer_hours < 2.5 ? 'c-red' : ''}">${sig.raw_buffer_hours} hrs</strong></div>
+          <div class="metric-tile"><span>Cycle Slowdown</span><strong>+${sig.cycle_time_drift_pct}%</strong></div>
         `
         : `
-          <div class="meta-box"><span>Temp / Vibration</span><strong class="text-red">${sig.temp_c}°C / ${sig.vibration_mms} mm/s</strong></div>
-          <div class="meta-box"><span>Coolant Pressure</span><strong>${sig.coolant_pressure_bar} bar</strong></div>
-          <div class="meta-box"><span>Spare Stock (${sig.spare_part_name})</span><strong class="${sig.spare_part_stock === 0 ? 'text-red' : ''}">${sig.spare_part_stock} ${sig.spare_part_stock === 1 ? 'unit' : 'units'}</strong></div>
+          <div class="metric-tile"><span>Process Temp / Vibration</span><strong class="c-red">${sig.temp_c}°C / ${sig.vibration_mms}</strong></div>
+          <div class="metric-tile"><span>24h Error Alerts / Serviced</span><strong>${sig.error_total_24h} alerts • ${sig.days_since_maint}d ago</strong></div>
+          <div class="metric-tile"><span>Spare Parts (${sig.spare_part_name})</span><strong class="${sig.spare_part_stock === 0 ? 'c-red' : ''}">${sig.spare_part_stock} ${sig.spare_part_stock === 1 ? 'unit' : 'units'}</strong></div>
         `;
 
+      const bar = (label, pct) => `
+        <div>
+          <div class="m-bar-head"><span style="color:var(--text-secondary);">${label}</span><strong>${pct}%</strong></div>
+          <div class="m-bar-track"><div class="m-bar-fill" style="width:${Math.min(100, pct)}%;background:${pct >= 65 ? 'var(--red)' : (pct >= 35 ? 'var(--orange)' : 'var(--blue)')};"></div></div>
+        </div>
+      `;
+
       document.getElementById("detailPanel").innerHTML = `
-        <div class="detail-header">
-          <div>
-            <div style="display:flex;align-items:center;gap:10px;">
-              <h2 style="font-size:20px;">${imp.line_name}</h2>
-              <span class="badge badge-${imp.severity}">${imp.severity}</span>
+        <div class="detail-top">
+          <div class="detail-top-info">
+            <div class="detail-title">
+              <h2>${imp.line_name}</h2>
+              <span class="status-pill pill-${imp.severity}">${statusLabel}</span>
             </div>
-            <div class="detail-sub">${imp.process_type} • ${imp.customer_order_id} • Impact Formula: ${imp.formula_breakdown}</div>
+            <div class="detail-meta">${imp.process_type} • ${imp.customer_order_id} • ${imp.formula_breakdown}</div>
           </div>
-          <button class="btn btn-primary" onclick="escalateLine('${item.line_id}')" ${isMitigating || imp.severity === 'Nominal' ? 'disabled' : ''}>
-            ${isMitigating ? 'Mitigation Active' : (imp.severity === 'Nominal' ? 'Line Nominal' : roleMeta.button_text)}
+          <button class="pill-btn pill-blue" onclick="escalateLine('${item.line_id}')" ${isMitigating || imp.severity === 'Nominal' ? 'disabled' : ''}>
+            ${isMitigating ? 'Mitigation Active' : (imp.severity === 'Nominal' ? 'Running Smoothly' : roleMeta.button_text)}
           </button>
         </div>
 
-        <div class="line-meta" style="margin-top:12px;">${roleFocusMetrics}</div>
+        <div class="role-strip">${roleMetrics}</div>
 
-        <div class="ai-box">
-          <h3>Hybrid AI Root Cause Synthesis (${reas.source})</h3>
-          <p style="font-size:13.5px;">${reas.root_cause_synthesis}</p>
-          <div class="tags">${reas.evidence_tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+        <div class="callout callout-blue">
+          <div class="callout-title">WHAT IS HAPPENING &amp; WHY</div>
+          <p>${reas.root_cause_synthesis}</p>
+          <div class="tag-row">${reas.evidence_tags.map(t => `<span class="chip">${t}</span>`).join("")}</div>
         </div>
 
-        <div class="cascade-box">
-          <h3>Predicted Cascade If Ignored (~${pred.estimated_ttd_hours}h horizon)</h3>
-          <p style="font-size:13px;">${reas.predicted_cascade}</p>
+        <div class="callout callout-red">
+          <div class="callout-title">WHAT HAPPENS NEXT IF IGNORED (~${pred.estimated_ttd_hours}h window)</div>
+          <p>${reas.predicted_cascade}</p>
+        </div>
+
+        <div class="model-strip">
+          <div class="model-strip-title">Multi-Dataset Risk Agreement (How the 3 trained models + operator notes scored this line)</div>
+          <div class="model-bars">
+            ${bar("Microsoft PdM (24h)", mb.microsoft_pdm_pct)}
+            ${bar("UCI AI4I (Physics)", mb.uci_ai4i_pct)}
+            ${bar("MFG005 (Line OEE)", mb.mfg005_oee_pct)}
+            ${bar("Floor Notes (NLP)", mb.operator_nlp_pct)}
+          </div>
         </div>
 
         <div class="two-col">
-          <div class="sub-card">
-            <h4>${roleMeta.label} — Recommended Response</h4>
-            <p style="font-size:12.5px;color:var(--accent);margin-bottom:8px;">${roleView.headline}</p>
-            <ul class="action-list">
-              ${roleView.recommended_actions.map(a => `<li>${a}</li>`).join("")}
+          <div class="inner-box">
+            <h4>Recommended Steps for ${roleMeta.label}</h4>
+            <div class="inner-sub">${roleView.headline}</div>
+            <ul class="step-list">
+              ${roleView.recommended_actions.map((a, i) => `
+                <li><span class="step-num">${i + 1}</span><span>${a}</span></li>
+              `).join("")}
             </ul>
             ${buildSparklineSVG(sig.telemetry_series)}
           </div>
 
-          <div class="sub-card">
-            <h4>Multi-Signal Floor Evidence &amp; Operator Logs</h4>
+          <div class="inner-box">
+            <h4>Floor Logs &amp; Supply Context</h4>
+            <div class="inner-sub" style="color:var(--text-secondary);">Cleaned signals from shop floor</div>
             ${sig.recent_notes.map(n => `
-              <div class="note-item">
-                <div class="note-author">${n.author_role} • ${n.timestamp}</div>
+              <div class="log-bubble">
+                <div class="log-meta">${n.author_role} • ${n.timestamp}</div>
                 <div>${n.note_text}</div>
               </div>
             `).join("")}
-            <div class="meta-box" style="margin-top:8px;">
-              <span>Standardized Quality Log Status</span>
-              <strong>${sig.downtime_category} (Scrap: ${sig.scrap_rate_pct}%, Dim Var: ${sig.dimensional_variance_mm}mm)</strong>
+            <div class="log-bubble" style="margin-top:10px;">
+              <div class="log-meta">Standardized Quality Status</div>
+              <div><strong>${sig.downtime_category}</strong> • Scrap ${sig.scrap_rate_pct}% • OEE Perf ${Math.round(sig.oee_performance * 100)}%</div>
             </div>
-            <div class="meta-box" style="margin-top:8px;">
-              <span>Supply Chain &amp; Spare Part Context</span>
-              <strong>${sig.spare_part_name}: ${sig.spare_part_stock} left | Supplier Delay: ${sig.supplier_delay_hours}h</strong>
+            <div class="log-bubble">
+              <div class="log-meta">Parts &amp; Material Buffer</div>
+              <div>${sig.spare_part_name}: <strong>${sig.spare_part_stock} left</strong> • Supplier delay: <strong>${sig.supplier_delay_hours}h</strong></div>
             </div>
           </div>
         </div>
@@ -484,10 +886,14 @@
     }
 
     function renderTickets() {
-      document.getElementById("ticketCountLabel").textContent = `${state.escalations.length} ticket(s) logged`;
+      const count = state.escalations.length;
+      document.getElementById("ticketCountLabel").textContent = count === 0
+        ? "No actions logged yet"
+        : `${count} mitigation action${count === 1 ? '' : 's'} logged`;
+
       const tbody = document.getElementById("ticketTableBody");
-      if (state.escalations.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted);text-align:center;padding:16px;">No escalations executed yet. Select a Critical/Elevated line and click the primary role action button.</td></tr>`;
+      if (count === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:var(--text-muted);text-align:center;padding:18px;">Select any line above and click the blue action button to log a mitigation ticket.</td></tr>`;
         return;
       }
       tbody.innerHTML = state.escalations.map(t => `
@@ -497,54 +903,73 @@
           <td>${t.line_name}</td>
           <td>${t.role}</td>
           <td>${t.action_taken}</td>
-          <td class="text-blue">+${t.downtime_avoided_h}h</td>
-          <td class="text-green">${fmtINR(t.cost_saved_inr)}</td>
+          <td class="c-blue"><strong>+${t.downtime_avoided_h}h</strong></td>
+          <td class="c-green"><strong>${fmtINR(t.cost_saved_inr)}</strong></td>
         </tr>
       `).join("");
     }
 
     function renderPipelineModal() {
       const m = state.model_metrics;
+      const ds = state.dataset_stats;
       const a = state.preprocessing_audit;
-      document.getElementById("pipelineModalBody").innerHTML = `
-        <h3 style="font-size:13.5px;color:var(--accent);margin-bottom:6px;">1. Multi-Signal Random Forest Evaluation (Held-Out 20% Test Set, n=${m.test_samples})</h3>
-        <div class="metric-grid">
-          <div class="metric-pill"><span>Accuracy</span><strong>${m.accuracy_pct}%</strong></div>
-          <div class="metric-pill"><span>F1-Score</span><strong>${m.f1_score_pct}%</strong></div>
-          <div class="metric-pill"><span>ROC-AUC</span><strong>${m.roc_auc}</strong></div>
-          <div class="metric-pill"><span>Time-to-Fail MAE</span><strong>${m.ttd_mae_hours}h</strong></div>
-        </div>
-        <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">
-          Cause Classification Accuracy: <strong>${m.cause_accuracy_pct}%</strong> |
-          Single-Sensor Threshold Baseline: <strong>${m.single_sensor_baseline.accuracy_pct}%</strong>
-          (Multi-signal gain: <strong class="text-green">+${m.single_sensor_baseline.accuracy_gain_pct}%</strong>)
-        </p>
+      const pdm = m.pdm_model;
+      const ai = m.ai4i_model;
+      const mfg = m.mfg005_model;
 
-        <h3 style="font-size:13.5px;color:var(--accent);margin-bottom:6px;">2. Explicit Preprocessing Audit (${a.total_raw_records} raw records across 5 tables)</h3>
-        <div class="metric-grid">
-          <div class="metric-pill"><span>Timestamps Normalized</span><strong>${a.timestamps_normalized}</strong></div>
-          <div class="metric-pill"><span>Downtime Codes Mapped</span><strong>${a.downtime_codes_standardized}</strong></div>
-          <div class="metric-pill"><span>Missing Pings Imputed</span><strong>${a.missing_values_imputed}</strong></div>
-          <div class="metric-pill"><span>Sensor Outliers Clipped</span><strong>${a.sensor_outliers_clipped}</strong></div>
+      document.getElementById("pipelineModalBody").innerHTML = `
+        <div class="dataset-grid">
+          <div class="dataset-card">
+            <h5>1. Microsoft Azure PdM</h5>
+            <div class="dataset-stat">${pdm.accuracy_pct}% Acc</div>
+            <div class="dataset-sub">ROC-AUC <strong>${pdm.roc_auc}</strong> • F1 <strong>${pdm.f1_score_pct}%</strong> • Cause Acc <strong>${pdm.cause_accuracy_pct}%</strong></div>
+            <div class="dataset-sub">${ds.pdm.raw_telemetry_rows.toLocaleString()} telemetry hrs + ${ds.pdm.raw_error_logs.toLocaleString()} errors → ${ds.pdm.windowed_samples.toLocaleString()} 24h windows</div>
+          </div>
+          <div class="dataset-card">
+            <h5>2. UCI AI4I 2020</h5>
+            <div class="dataset-stat">${ai.accuracy_pct}% Acc</div>
+            <div class="dataset-sub">ROC-AUC <strong>${ai.roc_auc}</strong> • F1 <strong>${ai.f1_score_pct}%</strong> • Mode Acc <strong>${ai.mode_accuracy_pct}%</strong></div>
+            <div class="dataset-sub">${ds.ai4i.raw_rows.toLocaleString()} physical machine records (Temp, RPM, Torque, Tool Wear)</div>
+          </div>
+          <div class="dataset-card">
+            <h5>3. HuggingFace MFG005</h5>
+            <div class="dataset-stat">${mfg.accuracy_pct}% Acc</div>
+            <div class="dataset-sub">ROC-AUC <strong>${mfg.roc_auc}</strong> • F1 <strong>${mfg.f1_score_pct}%</strong> • Precision <strong>${mfg.precision_pct}%</strong></div>
+            <div class="dataset-sub">${ds.mfg005.shift_records.toLocaleString()} shift-line OEE, bottleneck &amp; workforce records</div>
+          </div>
+        </div>
+
+        <div class="callout callout-blue" style="margin-top:0;margin-bottom:16px;">
+          <div class="callout-title">WHY MULTI-SIGNAL BEATS STANDARD THRESHOLDS</div>
+          <p>A single-sensor vibration rule achieves only <strong>${pdm.single_sensor_baseline_acc_pct}%</strong> accuracy on Microsoft PdM. Combining telemetry + error logs + maintenance age jumps accuracy to <strong>${pdm.accuracy_pct}%</strong> (<strong>+${pdm.accuracy_gain_pct}% gain</strong>).</p>
+        </div>
+
+        <h4 style="font-size:14px;font-weight:600;margin-bottom:8px;">Live Data Cleaning &amp; Preprocessing Audit (${a.total_raw_records} live records)</h4>
+        <div class="role-strip" style="grid-template-columns:repeat(4,1fr);margin-top:0;margin-bottom:16px;">
+          <div class="metric-tile"><span>Timestamps Standardized</span><strong>${a.timestamps_normalized}</strong></div>
+          <div class="metric-tile"><span>Downtime Codes Mapped</span><strong>${a.downtime_codes_standardized}</strong></div>
+          <div class="metric-tile"><span>Missing Pings Imputed</span><strong>${a.missing_values_imputed}</strong></div>
+          <div class="metric-tile"><span>Sensor Spikes Clipped</span><strong>${a.sensor_outliers_clipped}</strong></div>
         </div>
 
         <div class="two-col">
-          <div class="sub-card">
-            <h4>Timestamp &amp; Downtime Normalization Samples</h4>
+          <div class="inner-box">
+            <h4>Before vs After Cleaning Examples</h4>
             <table>
-              <thead><tr><th>Raw Input</th><th>Cleaned Output</th></tr></thead>
+              <thead><tr><th>Raw Messy Value</th><th>Cleaned Standard Value</th></tr></thead>
               <tbody>
-                ${a.timestamp_samples.slice(0,3).map(s => `<tr><td>${s.raw}</td><td class="text-blue">${s.clean}</td></tr>`).join("")}
-                ${a.downtime_samples.slice(0,4).map(d => `<tr><td>${d.raw}</td><td class="text-green">${d.standardized}</td></tr>`).join("")}
+                ${a.timestamp_samples.slice(0, 3).map(s => `<tr><td>${s.raw}</td><td class="c-blue">${s.clean}</td></tr>`).join("")}
+                ${a.downtime_samples.slice(0, 4).map(d => `<tr><td>${d.raw}</td><td class="c-green">${d.standardized}</td></tr>`).join("")}
               </tbody>
             </table>
           </div>
-          <div class="sub-card">
-            <h4>Top Multi-Signal Feature Importances</h4>
+          <div class="inner-box">
+            <h4>Top Predictive Drivers (PdM + AI4I)</h4>
             <table>
-              <thead><tr><th>Signal Feature</th><th>Importance</th></tr></thead>
+              <thead><tr><th>Feature Signal</th><th>Dataset</th><th>Importance</th></tr></thead>
               <tbody>
-                ${m.top_feature_importances.map(f => `<tr><td>${f.feature}</td><td><strong>${f.importance_pct}%</strong></td></tr>`).join("")}
+                ${pdm.top_features.slice(0, 4).map(f => `<tr><td>${f.feature}</td><td>Microsoft PdM</td><td><strong>${f.importance_pct}%</strong></td></tr>`).join("")}
+                ${ai.top_features.slice(0, 3).map(f => `<tr><td>${f.feature}</td><td>UCI AI4I</td><td><strong>${f.importance_pct}%</strong></td></tr>`).join("")}
               </tbody>
             </table>
           </div>
@@ -574,13 +999,13 @@
       const data = await res.json();
       state = data.dashboard;
       renderAll();
-      showToast(`Ticket ${data.ticket.ticket_id} created — ${data.ticket.line_name} moved to Mitigating.`);
+      showToast(`Ticket ${data.ticket.ticket_id} logged — ${data.ticket.line_name} is now Mitigating.`);
     };
 
     document.getElementById("roleTabs").addEventListener("click", (e) => {
-      const btn = e.target.closest(".role-btn");
+      const btn = e.target.closest(".seg-btn");
       if (!btn) return;
-      document.querySelectorAll(".role-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       activeRole = btn.dataset.role;
       renderDetail();
@@ -597,7 +1022,7 @@
       state = data.dashboard;
       if (state.lines.length > 0) selectedLineId = state.lines[0].line_id;
       renderAll();
-      showToast(`Live Disruption Injected: ${data.injected}`);
+      showToast(`Simulated: ${data.injected}`);
     });
 
     document.getElementById("resetBtn").addEventListener("click", async () => {
@@ -606,7 +1031,7 @@
       state = data.dashboard;
       selectedLineId = state.lines[0]?.line_id || null;
       renderAll();
-      showToast("Demo reset to initial multi-signal scenario.");
+      showToast("Reset to initial plant state.");
     });
 
     document.getElementById("pipelineBtn").addEventListener("click", () => {
