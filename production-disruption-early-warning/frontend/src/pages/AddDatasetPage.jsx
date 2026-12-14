@@ -9,20 +9,21 @@ import {
   UploadCloud,
 } from 'lucide-react';
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
   Legend,
-  Line,
-  LineChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
 import { api } from '../api/client';
-import { KpiCard, LoadingState, RiskBadge, SectionCard, formatCurrency } from '../components/ui';
+import { ChartTooltip, KpiCard, LoadingState, RiskBadge, SectionCard, formatCurrency } from '../components/ui';
 
 const RISK_COLORS = {
   LOW: '#10b981',
@@ -304,25 +305,31 @@ export default function AddDatasetPage() {
             >
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={activeAnalysis.chart_series}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="label" stroke="#94a3b8" fontSize={10} />
-                    <YAxis stroke="#94a3b8" fontSize={11} />
-                    <Tooltip
-                      contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', color: '#f1f5f9' }}
-                    />
+                  <AreaChart data={activeAnalysis.chart_series}>
+                    <defs>
+                      <linearGradient id="customRiskGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.4} />
+                        <stop offset="95%" stopColor="#f43f5e" stopOpacity={0.02} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                    <XAxis dataKey="label" stroke="#94a3b8" fontSize={10} tickLine={false} />
+                    <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} />
+                    <Tooltip content={<ChartTooltip />} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
-                    <Line type="monotone" dataKey="risk_score" name="Risk Score" stroke="#f43f5e" strokeWidth={2.5} />
+                    <ReferenceLine y={60} stroke="#f97316" strokeDasharray="3 3" strokeOpacity={0.5} />
+                    <Area type="monotone" dataKey="risk_score" name="Risk Score" stroke="#f43f5e" fill="url(#customRiskGrad)" strokeWidth={2.5} />
                     {(activeAnalysis.chart_numeric_columns || []).map((col, idx) => (
-                      <Line
+                      <Area
                         key={col}
                         type="monotone"
                         dataKey={col}
                         stroke={['#22d3ee', '#a78bfa', '#10b981'][idx % 3]}
-                        dot={false}
+                        fill="none"
+                        strokeWidth={1.8}
                       />
                     ))}
-                  </LineChart>
+                  </AreaChart>
                 </ResponsiveContainer>
               </div>
             </SectionCard>

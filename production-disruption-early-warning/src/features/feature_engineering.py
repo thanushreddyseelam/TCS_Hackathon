@@ -29,7 +29,6 @@ def build_microsoft_failure_features(horizon_hours: int = 24) -> pd.DataFrame:
 
     telem = telem.sort_values(["machineID", "datetime"]).reset_index(drop=True)
 
-    # Causal rolling stats (strictly past/current windows: 6h and 24h)
     sensor_cols = ["volt", "rotate", "pressure", "vibration"]
     grouped = telem.groupby("machineID", sort=False)
     for col in sensor_cols:
@@ -39,7 +38,6 @@ def build_microsoft_failure_features(horizon_hours: int = 24) -> pd.DataFrame:
         telem[f"{col}_std_24h"] = grouped[col].transform(lambda s: s.rolling(24, min_periods=1).std()).fillna(0.0)
         telem[f"{col}_delta_24h"] = telem[col] - telem[f"{col}_mean_24h"]
 
-    # Error counts per hour & causal 24h/48h rolling error counts
     err_hourly = (
         errors.groupby(["machineID", "datetime"])
         .size()
@@ -56,7 +54,6 @@ def build_microsoft_failure_features(horizon_hours: int = 24) -> pd.DataFrame:
         .transform(lambda s: s.rolling(48, min_periods=1).sum())
     )
 
-    # Hours since last maintenance (strictly backward merge_asof)
     maint_dedup = maint[["machineID", "datetime"]].drop_duplicates().sort_values("datetime")
     maint_dedup["last_maint_time"] = maint_dedup["datetime"]
     telem_sorted_dt = telem.sort_values("datetime")
@@ -72,10 +69,8 @@ def build_microsoft_failure_features(horizon_hours: int = 24) -> pd.DataFrame:
     ).fillna(720.0)
     telem_merged = telem_merged.drop(columns=["last_maint_time"])
 
-    # Merge machine age and model
     telem_merged = telem_merged.merge(machines[["machineID", "age", "model_code"]], on="machineID", how="left")
 
-    # Construct future failure label within (t, t + horizon_hours] via forward merge_asof
     fail_dedup = failures[["machineID", "datetime", "failure"]].drop_duplicates().sort_values("datetime")
     fail_dedup["next_failure_time"] = fail_dedup["datetime"]
     telem_labeled = pd.merge_asof(
@@ -107,18 +102,19 @@ def build_ai4i_features(df: pd.DataFrame | None = None) -> pd.DataFrame:
     out["power_w"] = out["torque_nm"] * out["rotational_speed_rpm"] * (2.0 * np.pi / 60.0)
     out["overstrain_index"] = out["torque_nm"] * out["tool_wear_min"]
     out["torque_speed_ratio"] = out["torque_nm"] / out["rotational_speed_rpm"].clip(lower=1.0)
+    out["heat_dissipation_risk"] = out["temp_diff_k"] * (1400.0 / out["rotational_speed_rpm"].clip(lower=1.0))
+    out["wear_power_interaction"] = out["tool_wear_min"] * out["power_w"] / 1000.0
     return out
 
 
 def build_mfg005_operational_features(df: pd.DataFrame | None = None) -> pd.DataFrame:
-    """Build strictly causal lagged line-level features for disruption & quality prediction."""
+    """Build strictly causal lagged & expanding line-level features for disruption & quality prediction."""
     if df is None:
         df = pd.read_csv(PROCESSED_DIR / "mfg005_cleaned.csv")
     out = df.copy()
     out["shift_date"] = pd.to_datetime(out["shift_date"])
     out = out.sort_values(["line_id", "shift_date", "shift_number"]).reset_index(drop=True)
 
-    # Encode categorical context cleanly
     skill_map = {"trainee": 1, "semi_skilled": 2, "skilled": 3, "multi_skilled": 4, "expert": 5}
     auto_map = {"manual": 1, "semi_automated": 2, "cobotic": 3, "highly_automated": 4, "lights_out": 5}
     maint_map = {"emergency": 0, "corrective": 1, "preventive": 2, "predictive": 3}
@@ -127,33 +123,12 @@ def build_mfg005_operational_features(df: pd.DataFrame | None = None) -> pd.Data
     out["automation_level_code"] = out["automation_level"].astype(str).str.lower().map(auto_map).fillna(2).astype(int)
     out["maintenance_type_code"] = out["maintenance_type_last"].astype(str).str.lower().map(maint_map).fillna(2).astype(int)
     out["staffing_ratio"] = out["operator_headcount_actual"] / out["operator_headcount_planned"].clip(lower=1)
+    out["staffing_deficit"] = (out["operator_headcount_planned"] - out["operator_headcount_actual"]).clip(lower=0)
     out["demand_load_ratio"] = out["planned_production_quantity"] / (
         (out["planned_production_time_minutes"] * 60.0 / out["designed_cycle_time_seconds"].clip(lower=1.0)).clip(lower=1.0)
     )
-
-    # Strictly lagged historical performance per production line (shift - 1 and rolling 3 prior shifts)
-    g = out.groupby("line_id", sort=False)
-    lag_source_cols = [
-        "oee_overall",
-        "downtime_unplanned_minutes",
-        "downtime_category_material",
-        "bottleneck_utilisation_pct",
-        "defect_rate_ppm",
-        "cpk_primary_characteristic",
-        "actual_cycle_time_avg_seconds",
-        "energy_per_good_unit_kwh",
-        "equipment_failure_flag",
-    ]
-    for col in lag_source_cols:
-        shifted = g[col].shift(1)
-        line_median = g[col].transform("median")
-        out[f"{col}_lag1"] = shifted.fillna(line_median).fillna(0.0)
-        out[f"{col}_roll3"] = (
-            shifted.groupby(out["line_id"])
-            .transform(lambda s: s.rolling(3, min_periods=1).mean())
-            .fillna(line_median)
-            .fillna(0.0)
-        )
+    out["condition_age_ratio"] = out["equipment_condition_score"] / (out["equipment_age_years"] + 1.0)
+    out["takt_design_slack_sec"] = out["takt_time_seconds"] - out["designed_cycle_time_seconds"]
 
     # Explicit non-leaky operational targets
     out["disruption_target"] = (
@@ -167,5 +142,52 @@ def build_mfg005_operational_features(df: pd.DataFrame | None = None) -> pd.Data
         | (out["control_chart_out_of_control"] == 1)
         | (out["defect_rate_ppm"] > 12000.0)
     ).astype(int)
+
+    # Strictly causal lagged historical performance per production line (shift - 1, roll3, roll5, expanding mean)
+    g = out.groupby("line_id", sort=False)
+    lag_source_cols = [
+        "oee_overall",
+        "oee_availability",
+        "oee_performance",
+        "oee_quality",
+        "downtime_unplanned_minutes",
+        "downtime_category_material",
+        "downtime_category_mechanical",
+        "downtime_category_electrical",
+        "downtime_category_tooling",
+        "bottleneck_utilisation_pct",
+        "defect_rate_ppm",
+        "first_pass_yield_pct",
+        "sigma_level",
+        "cpk_primary_characteristic",
+        "cp_primary_characteristic",
+        "actual_cycle_time_avg_seconds",
+        "energy_per_good_unit_kwh",
+        "mtbf_minutes",
+        "mttr_minutes",
+        "changeover_time_minutes",
+        "wip_queue_avg_units",
+        "equipment_failure_flag",
+        "quality_alert_issued",
+        "control_chart_out_of_control",
+        "disruption_target",
+        "quality_deviation_target",
+    ]
+    lag_frames = {}
+    for col in lag_source_cols:
+        shifted = g[col].shift(1)
+        line_prior_mean = shifted.groupby(out["line_id"]).transform(lambda s: s.expanding(min_periods=1).mean())
+        global_med = float(out[col].median())
+        lag_frames[f"{col}_lag1"] = shifted.fillna(line_prior_mean).fillna(global_med)
+        lag_frames[f"{col}_roll3"] = (
+            shifted.groupby(out["line_id"])
+            .transform(lambda s: s.rolling(3, min_periods=1).mean())
+            .fillna(global_med)
+        )
+        lag_frames[f"{col}_exp_mean"] = line_prior_mean.fillna(global_med)
+
+    out = pd.concat([out, pd.DataFrame(lag_frames, index=out.index)], axis=1)
+    out["changeover_demand_stress"] = out["changeover_time_minutes_lag1"] * out["demand_load_ratio"]
+    out["cycle_degradation_ratio"] = out["actual_cycle_time_avg_seconds_lag1"] / out["designed_cycle_time_seconds"].clip(lower=1.0)
 
     return out.sort_values(["shift_date", "shift_number", "line_id"]).reset_index(drop=True)

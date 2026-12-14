@@ -75,6 +75,8 @@ AI4I_FEATURES = [
     "power_w",
     "overstrain_index",
     "torque_speed_ratio",
+    "heat_dissipation_risk",
+    "wear_power_interaction",
 ]
 
 
@@ -247,11 +249,12 @@ def train_ai4i_failure_models() -> dict[str, Any]:
             n_jobs=-1,
         ),
         "XGBoost": XGBClassifier(
-            n_estimators=220,
-            max_depth=5,
-            learning_rate=0.07,
-            subsample=0.9,
-            colsample_bytree=0.9,
+            n_estimators=320,
+            max_depth=6,
+            learning_rate=0.05,
+            min_child_weight=2,
+            subsample=0.85,
+            colsample_bytree=0.85,
             scale_pos_weight=spw,
             eval_metric="logloss",
             random_state=RANDOM_SEED,

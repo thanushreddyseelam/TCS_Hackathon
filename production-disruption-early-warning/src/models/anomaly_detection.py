@@ -29,6 +29,11 @@ ANOMALY_FEATURES = [
     "rotate_delta_24h",
     "pressure_delta_24h",
     "vibration_delta_24h",
+    "volt_std_6h",
+    "rotate_std_6h",
+    "pressure_std_6h",
+    "vibration_std_6h",
+    "error_count_24h",
 ]
 
 

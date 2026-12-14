@@ -144,6 +144,8 @@ def analyze_uploaded_csv(
             "power_w": torque * rpm * (2.0 * np.pi / 60.0),
             "overstrain_index": torque * wear,
             "torque_speed_ratio": torque / rpm,
+            "heat_dissipation_risk": (proc_k - air_k) * (1400.0 / rpm),
+            "wear_power_interaction": wear * (torque * rpm * (2.0 * np.pi / 60.0)) / 1000.0,
         })
         ml_probs = ds_store.models["machine_failure_ai4i"]["model"].predict_proba(feats_df[art["features"]].to_numpy(dtype=np.float32))[:, 1]
     elif has_pdm and "machine_failure_microsoft" in ds_store.models:

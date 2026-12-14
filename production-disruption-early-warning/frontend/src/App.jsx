@@ -111,7 +111,11 @@ export default function App() {
           </nav>
         </div>
 
-        <div className="border-t border-slate-800 pt-3 px-2 text-[11px] text-slate-400 space-y-1">
+        <div className="border-t border-slate-800 pt-3 px-2 text-[11px] text-slate-400 space-y-1.5">
+          <div className="flex items-center gap-2 text-emerald-400 font-medium">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            Live Inference Ready
+          </div>
           <div className="flex items-center justify-between">
             <span>Auto-refresh (15s)</span>
             <input
@@ -154,7 +158,7 @@ export default function App() {
             </div>
             <button
               onClick={loadOverview}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 transition-colors"
             >
               <RefreshCw className="w-3.5 h-3.5" /> Refresh
             </button>
@@ -168,18 +172,20 @@ export default function App() {
             </div>
           )}
 
-          {activeTab === 'overview' && (
-            <OverviewPage overview={overview} onNavigate={setActiveTab} />
-          )}
-          {activeTab === 'machines' && <MachinesPage />}
-          {activeTab === 'alerts' && <AlertsPage onAlertsUpdated={loadOverview} />}
-          {activeTab === 'root-cause' && <RootCausePage />}
-          {activeTab === 'production' && <ProductionPage />}
-          {activeTab === 'resources' && <MaterialWorkforcePage />}
-          {activeTab === 'recommendations' && <RecommendationsPage />}
-          {activeTab === 'simulation' && <SimulationPage />}
-          {activeTab === 'demo-pipeline' && <DemoDatasetPage />}
-          {activeTab === 'add-dataset' && <AddDatasetPage />}
+          <div key={activeTab} className="animate-fade-slide">
+            {activeTab === 'overview' && (
+              <OverviewPage overview={overview} onNavigate={setActiveTab} />
+            )}
+            {activeTab === 'machines' && <MachinesPage />}
+            {activeTab === 'alerts' && <AlertsPage onAlertsUpdated={loadOverview} />}
+            {activeTab === 'root-cause' && <RootCausePage />}
+            {activeTab === 'production' && <ProductionPage />}
+            {activeTab === 'resources' && <MaterialWorkforcePage />}
+            {activeTab === 'recommendations' && <RecommendationsPage />}
+            {activeTab === 'simulation' && <SimulationPage />}
+            {activeTab === 'demo-pipeline' && <DemoDatasetPage />}
+            {activeTab === 'add-dataset' && <AddDatasetPage />}
+          </div>
         </main>
       </div>
     </div>

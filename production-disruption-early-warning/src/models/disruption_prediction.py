@@ -9,7 +9,7 @@ from typing import Any
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import ExtraTreesClassifier, GradientBoostingClassifier, RandomForestClassifier
 from xgboost import XGBClassifier
 
 from src.features.feature_engineering import build_mfg005_operational_features
@@ -23,11 +23,13 @@ RANDOM_SEED = 42
 DISRUPTION_FEATURES = [
     "equipment_age_years",
     "equipment_condition_score",
+    "condition_age_ratio",
     "planned_maintenance_flag",
     "maintenance_type_code",
     "operator_headcount_planned",
     "operator_headcount_actual",
     "staffing_ratio",
+    "staffing_deficit",
     "absenteeism_rate_pct",
     "overtime_hours",
     "cross_training_ratio_pct",
@@ -38,25 +40,40 @@ DISRUPTION_FEATURES = [
     "demand_load_ratio",
     "takt_time_seconds",
     "designed_cycle_time_seconds",
+    "takt_design_slack_sec",
+    "changeover_demand_stress",
+    "cycle_degradation_ratio",
     "oee_overall_lag1",
     "oee_overall_roll3",
+    "oee_overall_exp_mean",
+    "oee_availability_lag1",
+    "oee_performance_lag1",
     "downtime_unplanned_minutes_lag1",
     "downtime_unplanned_minutes_roll3",
+    "downtime_unplanned_minutes_exp_mean",
     "downtime_category_material_lag1",
     "downtime_category_material_roll3",
+    "downtime_category_mechanical_lag1",
+    "downtime_category_electrical_lag1",
+    "downtime_category_tooling_lag1",
     "bottleneck_utilisation_pct_lag1",
     "bottleneck_utilisation_pct_roll3",
+    "mtbf_minutes_lag1",
+    "mttr_minutes_lag1",
+    "wip_queue_avg_units_lag1",
     "defect_rate_ppm_lag1",
     "equipment_failure_flag_lag1",
     "equipment_failure_flag_roll3",
+    "disruption_target_lag1",
+    "disruption_target_roll3",
+    "disruption_target_exp_mean",
 ]
 
 
 def train_disruption_models() -> dict[str, Any]:
-    logger.info("Building MFG-005 operational features for Model 2...")
+    logger.info("Building MFG-005 causal features for Model 2...")
     df = build_mfg005_operational_features()
 
-    # Chronological split: 2020-2023 train, 2024 test
     train_df = df[df["shift_date"] < pd.Timestamp("2024-01-01")].copy()
     test_df = df[df["shift_date"] >= pd.Timestamp("2024-01-01")].copy()
 
@@ -68,23 +85,33 @@ def train_disruption_models() -> dict[str, Any]:
     spw = max(1, int((y_train == 0).sum())) / max(1, int(y_train.sum()))
     candidates: dict[str, Any] = {
         "RandomForest": RandomForestClassifier(
-            n_estimators=200,
+            n_estimators=260,
             max_depth=10,
-            min_samples_leaf=4,
+            min_samples_leaf=5,
+            max_features="sqrt",
             class_weight="balanced_subsample",
             random_state=RANDOM_SEED,
             n_jobs=-1,
         ),
         "XGBoost": XGBClassifier(
-            n_estimators=180,
+            n_estimators=220,
             max_depth=4,
-            learning_rate=0.06,
+            learning_rate=0.04,
+            min_child_weight=3,
             subsample=0.85,
-            colsample_bytree=0.85,
+            colsample_bytree=0.80,
+            reg_lambda=2.0,
             scale_pos_weight=spw,
             eval_metric="logloss",
             random_state=RANDOM_SEED,
             n_jobs=-1,
+        ),
+        "GradientBoosting": GradientBoostingClassifier(
+            n_estimators=180,
+            max_depth=3,
+            learning_rate=0.05,
+            subsample=0.85,
+            random_state=RANDOM_SEED,
         ),
     }
 
@@ -102,11 +129,11 @@ def train_disruption_models() -> dict[str, Any]:
         metrics["train_positive_rate"] = round(float(y_train.mean()), 4)
         metrics["test_positive_rate"] = round(float(y_test.mean()), 4)
         metrics["event_recall"] = metrics["recall"]
-        metrics["mean_lead_time_hours"] = 8.0  # One shift lookahead horizon
+        metrics["mean_lead_time_hours"] = 8.0
         results.append(metrics)
         trained_models[name] = model
 
-    best_entry = max(results, key=lambda r: (r["roc_auc"] * 0.5 + r["f1_score"] * 0.5))
+    best_entry = max(results, key=lambda r: (r["roc_auc"] * 0.45 + r["f1_score"] * 0.35 + r["accuracy"] * 0.20))
     best_name = best_entry["algorithm"]
     best_model = trained_models[best_name]
 

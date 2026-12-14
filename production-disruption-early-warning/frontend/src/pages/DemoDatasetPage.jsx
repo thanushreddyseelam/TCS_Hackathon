@@ -1,17 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Database, FlaskConical, ShieldAlert } from 'lucide-react';
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
   Legend,
-  Line,
-  LineChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
 import { api } from '../api/client';
-import { KpiCard, LoadingState, RiskBadge, SectionCard, formatCurrency } from '../components/ui';
+import { ChartTooltip, KpiCard, LoadingState, RiskBadge, SectionCard, formatCurrency } from '../components/ui';
 
 export default function DemoDatasetPage() {
   const [data, setData] = useState(null);
@@ -200,18 +201,23 @@ export default function DemoDatasetPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-7 h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={activeScenario.telemetry_timeline}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                  <XAxis dataKey="timestamp" stroke="#94a3b8" fontSize={11} />
-                  <YAxis stroke="#94a3b8" fontSize={11} />
-                  <Tooltip
-                    contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', color: '#f1f5f9' }}
-                  />
+                <AreaChart data={activeScenario.telemetry_timeline}>
+                  <defs>
+                    <linearGradient id="demoVibGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#f43f5e" stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                  <XAxis dataKey="timestamp" stroke="#94a3b8" fontSize={11} tickLine={false} />
+                  <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} />
+                  <Tooltip content={<ChartTooltip />} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Line type="monotone" dataKey="volt" name="Voltage" stroke="#22d3ee" strokeWidth={2} />
-                  <Line type="monotone" dataKey="pressure" name="Pressure" stroke="#a78bfa" strokeWidth={2} />
-                  <Line type="monotone" dataKey="vibration" name="Vibration" stroke="#f43f5e" strokeWidth={2.5} />
-                </LineChart>
+                  <ReferenceLine y={48} stroke="#f43f5e" strokeDasharray="3 3" strokeOpacity={0.5} />
+                  <Area type="monotone" dataKey="volt" name="Voltage" stroke="#22d3ee" fill="none" strokeWidth={2} />
+                  <Area type="monotone" dataKey="pressure" name="Pressure" stroke="#a78bfa" fill="none" strokeWidth={2} />
+                  <Area type="monotone" dataKey="vibration" name="Vibration" stroke="#f43f5e" fill="url(#demoVibGrad)" strokeWidth={2.5} />
+                </AreaChart>
               </ResponsiveContainer>
             </div>
 

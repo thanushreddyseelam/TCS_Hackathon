@@ -83,6 +83,11 @@ def analyze_single_prediction(payload: dict[str, Any]) -> dict[str, Any]:
             "rotate_delta_24h": fmap["rotate"] - baselines["rotate"],
             "pressure_delta_24h": fmap["pressure"] - baselines["pressure"],
             "vibration_delta_24h": fmap["vibration"] - baselines["vibration"],
+            "volt_std_6h": 3.5,
+            "rotate_std_6h": 15.0,
+            "pressure_std_6h": 4.0,
+            "vibration_std_6h": 3.0,
+            "error_count_24h": fmap["error_count_24h"],
         }
         anom = score_telemetry_anomaly(anom_input)
         health = round(max(5.0, min(99.5, 100.0 * (1.0 - 0.65 * prob - 0.35 * anom["anomaly_score_norm"]))), 2)
@@ -146,6 +151,8 @@ def analyze_single_prediction(payload: dict[str, Any]) -> dict[str, Any]:
             "power_w": torque * rpm * (2.0 * np.pi / 60.0),
             "overstrain_index": torque * wear,
             "torque_speed_ratio": torque / max(1.0, rpm),
+            "heat_dissipation_risk": (proc_k - air_k) * (1400.0 / max(1.0, rpm)),
+            "wear_power_interaction": wear * (torque * rpm * (2.0 * np.pi / 60.0)) / 1000.0,
         }
         x_arr = np.array([[fmap[f] for f in feats]], dtype=np.float32)
         prob = float(art["model"].predict_proba(x_arr)[0, 1])
