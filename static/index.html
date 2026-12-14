@@ -926,7 +926,8 @@
 
     let state = null;
     let selectedLineId = null;
-    let activeView = "command";
+    let activeContainer = document.querySelector('[data-barba="container"]');
+    let activeView = (activeContainer && activeContainer.dataset.barbaNamespace) || "command";
     let activeRole = "plant_manager";
     let severityFilter = "ALL";
     let telemetryMode = "temp_vib";
@@ -937,6 +938,16 @@
     let searchQuery = "";
     let whatIfTimer = null;
     const charts = {};
+
+    const $c = (sel) => (activeContainer ? activeContainer.querySelector(sel) : document.querySelector(sel));
+    const destroyAllCharts = () => {
+      Object.keys(charts).forEach((k) => {
+        if (charts[k]) {
+          try { charts[k].destroy(); } catch (_) {}
+          delete charts[k];
+        }
+      });
+    };
 
     const VIEW_META = {
       command: ["Command Center", "Impact-prioritized queue, live semi-circle risk gauge, auto-scoring What-If sliders & core charts"],
@@ -1030,7 +1041,9 @@
         ["Mitigating", `Mitigating (${counts.Mitigating})`],
         ["Nominal", `Healthy (${counts.Nominal})`],
       ];
-      document.getElementById("queueFilterRow").innerHTML = labels.map(([k, txt]) => `
+      const fr = $c("#queueFilterRow");
+      if (!fr) return;
+      fr.innerHTML = labels.map(([k, txt]) => `
         <button class="filter-chip ${severityFilter === k ? 'active' : ''}" onclick="setFilter('${k}')">${txt}</button>
       `).join("");
     }
@@ -1038,7 +1051,8 @@
     function renderQueue() {
       renderFilterChips();
       const filtered = severityFilter === "ALL" ? state.lines : state.lines.filter(l => l.impact.severity === severityFilter);
-      const q = document.getElementById("lineQueue");
+      const q = $c("#lineQueue");
+      if (!q) return;
       if (filtered.length === 0) {
         q.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:12.5px;">No lines in this filter.</div>`;
         return;
@@ -1109,7 +1123,9 @@
         ? `<svg viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`
         : `<svg viewBox="0 0 16 16" fill="none"><path d="M8 2l5 2.2v3.8c0 3.3-2.1 5.6-5 6.5-2.9-.9-5-3.2-5-6.5V4.2L8 2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
 
-      document.getElementById("detailPanel").innerHTML = `
+      const dp = $c("#detailPanel");
+      if (!dp) return;
+      dp.innerHTML = `
         <div class="detail-top">
           <div>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -1219,7 +1235,7 @@
 
     function upsertChart(key, canvasId, config) {
       if (typeof Chart === "undefined") return;
-      const el = document.getElementById(canvasId);
+      const el = $c(`#${canvasId}`);
       if (!el) return;
       if (charts[key]) charts[key].destroy();
       charts[key] = new Chart(el.getContext("2d"), config);
@@ -1291,8 +1307,10 @@
       // 2. Dual-Axis Telemetry Area Chart
       const series = item.signals.telemetry_series;
       const labels = series.map(s => (s.timestamp.indexOf("T") !== -1 ? s.timestamp.slice(s.timestamp.indexOf("T") + 1, s.timestamp.indexOf("T") + 6) : s.timestamp));
-      document.getElementById("cmdTelTitle").textContent = `${item.impact.line_name} — Live Telemetry Trend`;
-      document.getElementById("cmdTelSub").textContent = telemetryMode === "temp_vib"
+      const telTitle = $c("#cmdTelTitle");
+      const telSub = $c("#cmdTelSub");
+      if (telTitle) telTitle.textContent = `${item.impact.line_name} — Live Telemetry Trend`;
+      if (telSub) telSub.textContent = telemetryMode === "temp_vib"
         ? "Process Temp (°C) vs Vibration across timestamps"
         : "Mechanical Torque (Nm) vs Line Pressure across timestamps";
 
@@ -1344,7 +1362,8 @@
       // 4. Polar Area / Radar Toggle Chart
       const mb = item.prediction.model_breakdown;
       const supplyStress = Math.round(Math.max(0, Math.min(100, (3.0 - item.signals.raw_buffer_hours) / 2.5 * 100)));
-      document.getElementById("cmdSignalTitle").textContent = `${item.impact.line_name} — Signal Fingerprint (${signalChartType === 'polarArea' ? 'Polar Area' : 'Radar'})`;
+      const sigTitle = $c("#cmdSignalTitle");
+      if (sigTitle) sigTitle.textContent = `${item.impact.line_name} — Signal Fingerprint (${signalChartType === 'polarArea' ? 'Polar Area' : 'Radar'})`;
       const sigLabels = ["Microsoft PdM", "UCI AI4I Physics", "MFG005 OEE", "Floor Notes NLP", "Supply Stress"];
       const sigVals = [mb.microsoft_pdm_pct, mb.uci_ai4i_pct, mb.mfg005_oee_pct, mb.operator_nlp_pct, supplyStress];
 
@@ -1404,7 +1423,9 @@
         html += `<div class="hm-row-label" onclick="selectLine('${l.line_id}');switchView('command');">${l.impact.line_name}</div>`;
         html += cells.map(([txt, cls]) => `<div class="hm-cell ${cls}" onclick="selectLine('${l.line_id}')">${txt}</div>`).join("");
       });
-      document.getElementById("heatmapGrid").innerHTML = html;
+      const hm = $c("#heatmapGrid");
+      if (!hm) return;
+      hm.innerHTML = html;
 
       if (typeof Chart === "undefined") return;
 
@@ -1460,7 +1481,8 @@
 
       // 4. Plant Exposure Doughnut
       const toLakhs = (v) => Number((v / 100000).toFixed(2));
-      document.getElementById("anaDoughnutTotal").textContent = fmtINR(state.kpis.projected_revenue_at_risk_inr);
+      const dtot = $c("#anaDoughnutTotal");
+      if (dtot) dtot.textContent = fmtINR(state.kpis.projected_revenue_at_risk_inr);
       upsertChart("anaDoughnut", "anaDoughnutChart", {
         type: "doughnut",
         data: {
@@ -1511,7 +1533,7 @@
 
     function renderMatrixAndAudit() {
       ["risk", "ttd", "temp", "vib", "torque", "oee", "buffer", "scrap", "impact"].forEach(k => {
-        const el = document.getElementById(`sort-${k}`);
+        const el = $c(`#sort-${k}`);
         if (el) el.textContent = sortKey === k ? (sortAsc ? "↑" : "↓") : "";
       });
       const q = searchQuery.trim().toLowerCase();
@@ -1531,7 +1553,8 @@
       };
       rows.sort((a, b) => sortAsc ? val(a) - val(b) : val(b) - val(a));
 
-      const tbody = document.getElementById("matrixTableBody");
+      const tbody = $c("#matrixTableBody");
+      if (!tbody) return;
       tbody.innerHTML = rows.length === 0
         ? `<tr><td colspan="12" style="text-align:center;color:var(--text-muted);padding:18px;">No matching lines found.</td></tr>`
         : rows.map(item => {
@@ -1556,8 +1579,10 @@
           }).join("");
 
       const count = state.escalations.length;
-      document.getElementById("ticketCountLabel").textContent = count === 0 ? "No actions logged yet" : `${count} mitigation${count === 1 ? '' : 's'} logged`;
-      document.getElementById("ticketTableBody").innerHTML = count === 0
+      const tcl = $c("#ticketCountLabel");
+      const ttb = $c("#ticketTableBody");
+      if (tcl) tcl.textContent = count === 0 ? "No actions logged yet" : `${count} mitigation${count === 1 ? '' : 's'} logged`;
+      if (ttb) ttb.innerHTML = count === 0
         ? `<tr><td colspan="8" style="color:var(--text-muted);text-align:center;padding:20px;">No tickets yet. Escalate a line in Command Center.</td></tr>`
         : state.escalations.map(t => `
             <tr>
@@ -1577,7 +1602,9 @@
       const m = state.model_metrics, ds = state.dataset_stats, a = state.preprocessing_audit;
       const pdm = m.pdm_model, ai = m.ai4i_model, mfg = m.mfg005_model;
 
-      document.getElementById("modelsPageBody").innerHTML = `
+      const mpb = $c("#modelsPageBody");
+      if (!mpb) return;
+      mpb.innerHTML = `
         <div class="dataset-grid">
           <div class="dataset-card">
             <h5>1. Microsoft Azure PdM</h5>
@@ -1693,27 +1720,31 @@
     window.setFilter = (f) => { severityFilter = f; renderQueue(); };
     window.toggleWhatIf = () => {
       whatIfOpen = !whatIfOpen;
-      const p = document.getElementById("whatIfPanel");
+      const p = $c("#whatIfPanel");
       if (p) p.classList.toggle("open", whatIfOpen);
     };
 
     window.onSliderDrag = (lineId) => {
-      document.getElementById("valTemp").textContent = document.getElementById("slTemp").value + "°C";
-      document.getElementById("valVib").textContent = document.getElementById("slVib").value;
-      document.getElementById("valBuf").textContent = document.getElementById("slBuf").value + "h";
-      document.getElementById("valDelay").textContent = document.getElementById("slDelay").value + "h";
+      const vt = $c("#valTemp"), vv = $c("#valVib"), vb = $c("#valBuf"), vd = $c("#valDelay");
+      const st = $c("#slTemp"), sv = $c("#slVib"), sb = $c("#slBuf"), sd = $c("#slDelay");
+      if (vt && st) vt.textContent = st.value + "°C";
+      if (vv && sv) vv.textContent = sv.value;
+      if (vb && sb) vb.textContent = sb.value + "h";
+      if (vd && sd) vd.textContent = sd.value + "h";
       clearTimeout(whatIfTimer);
-      whatIfTimer = setTimeout(() => runWhatIf(lineId, true), 260);
+      whatIfTimer = setTimeout(() => runWhatIf(lineId, true), 220);
     };
 
     window.runWhatIf = async (lineId, silent = false) => {
+      const st = $c("#slTemp"), sv = $c("#slVib"), sb = $c("#slBuf"), sd = $c("#slDelay"), wn = $c("#whatIfNote");
+      if (!st || !sv || !sb || !sd) return;
       const payload = {
         line_id: lineId,
-        process_temp_c: Number(document.getElementById("slTemp").value),
-        vibration: Number(document.getElementById("slVib").value),
-        raw_buffer_hours: Number(document.getElementById("slBuf").value),
-        supplier_delay_hours: Number(document.getElementById("slDelay").value),
-        operator_note: silent ? "" : (document.getElementById("whatIfNote").value || ""),
+        process_temp_c: Number(st.value),
+        vibration: Number(sv.value),
+        raw_buffer_hours: Number(sb.value),
+        supplier_delay_hours: Number(sd.value),
+        operator_note: silent ? "" : ((wn && wn.value) || ""),
       };
       const res = await fetch("/api/what-if", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const data = await res.json();
@@ -1729,7 +1760,7 @@
     };
 
     window.escalateLine = async (lineId) => {
-      const noteEl = document.getElementById("customEscNote");
+      const noteEl = $c("#customEscNote");
       const customNote = noteEl ? noteEl.value : "";
       const res = await fetch("/api/escalate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ line_id: lineId, role: activeRole, custom_note: customNote }) });
       const data = await res.json();
@@ -1830,7 +1861,7 @@
       severityFilter = "ALL";
       searchQuery = "";
       whatIfOpen = false;
-      const ms = document.getElementById("matrixSearch");
+      const ms = $c("#matrixSearch");
       if (ms) ms.value = "";
       selectedLineId = state.lines[0]?.line_id || null;
       renderAll();
@@ -1846,10 +1877,10 @@
     });
 
     // Initialize Initial Route + Barba.js Page Transitions
-    const initialContainer = document.querySelector('[data-barba="container"]');
-    const initialNs = (initialContainer && initialContainer.dataset.barbaNamespace) || "command";
-    syncActiveViewUI(initialNs, initialContainer);
-    bindContainerListeners(initialContainer);
+    activeContainer = document.querySelector('[data-barba="container"]');
+    const initialNs = (activeContainer && activeContainer.dataset.barbaNamespace) || "command";
+    syncActiveViewUI(initialNs, activeContainer);
+    bindContainerListeners(activeContainer);
 
     if (typeof barba !== "undefined") {
       barba.init({
@@ -1857,22 +1888,24 @@
         prevent: ({ el }) => el && (el.hasAttribute("download") || el.pathname === window.location.pathname),
         transitions: [
           {
-            name: "sentinelflow-slide-blur",
+            name: "sentinelflow-glass-slide",
             leave(data) {
+              destroyAllCharts();
               if (data.current.container.animate) {
                 return data.current.container.animate(
                   [
-                    { opacity: 1, transform: "translateY(0px) scale(1)", filter: "blur(0px)" },
-                    { opacity: 0, transform: "translateY(-10px) scale(0.992)", filter: "blur(4px)" },
+                    { opacity: 1, transform: "translateY(0px) scale(1)" },
+                    { opacity: 0, transform: "translateY(-8px) scale(0.994)" },
                   ],
-                  { duration: 170, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" }
+                  { duration: 115, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" }
                 ).finished;
               }
             },
             beforeEnter(data) {
+              activeContainer = data.next.container;
               const ns = data.next.namespace || "command";
-              syncActiveViewUI(ns, data.next.container);
-              bindContainerListeners(data.next.container);
+              syncActiveViewUI(ns, activeContainer);
+              bindContainerListeners(activeContainer);
               if (state) renderActiveNamespace(ns);
             },
             enter(data) {
@@ -1880,16 +1913,16 @@
               if (data.next.container.animate) {
                 const anim = data.next.container.animate(
                   [
-                    { opacity: 0, transform: "translateY(14px) scale(0.992)", filter: "blur(5px)" },
-                    { opacity: 1, transform: "translateY(0px) scale(1)", filter: "blur(0px)" },
+                    { opacity: 0, transform: "translateY(10px) scale(0.994)" },
+                    { opacity: 1, transform: "translateY(0px) scale(1)" },
                   ],
-                  { duration: 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+                  { duration: 200, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
                 );
                 return anim.finished.then(() => anim.cancel());
               }
             },
             afterEnter() {
-              setTimeout(() => Object.values(charts).forEach(c => c && c.resize && c.resize()), 30);
+              Object.values(charts).forEach(c => c && c.resize && c.resize());
             },
           },
         ],
