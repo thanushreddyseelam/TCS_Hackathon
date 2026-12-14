@@ -133,6 +133,8 @@
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px;
       padding-bottom: 14px; border-bottom: 1px solid var(--border);
     }
+    .detail-header > div { flex: 1 1 320px; min-width: 0; }
+    .detail-header > button { flex-shrink: 0; white-space: nowrap; }
     .detail-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
     .ai-box {
       background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.3);
@@ -420,7 +422,7 @@
         : `
           <div class="meta-box"><span>Temp / Vibration</span><strong class="text-red">${sig.temp_c}°C / ${sig.vibration_mms} mm/s</strong></div>
           <div class="meta-box"><span>Coolant Pressure</span><strong>${sig.coolant_pressure_bar} bar</strong></div>
-          <div class="meta-box"><span>Spare Stock (${sig.spare_part_name})</span><strong class="${sig.spare_part_stock === 0 ? 'text-red' : ''}">${sig.spare_part_stock} units</strong></div>
+          <div class="meta-box"><span>Spare Stock (${sig.spare_part_name})</span><strong class="${sig.spare_part_stock === 0 ? 'text-red' : ''}">${sig.spare_part_stock} ${sig.spare_part_stock === 1 ? 'unit' : 'units'}</strong></div>
         `;
 
       document.getElementById("detailPanel").innerHTML = `
