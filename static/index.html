@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentinelFlow AI | Predictive Operations Command Center</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111a2e;
+      --surface-2: #17233c;
+      --border: #243354;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --critical: #ef4444;
+      --critical-bg: rgba(239, 68, 68, 0.14);
+      --elevated: #f59e0b;
+      --elevated-bg: rgba(245, 158, 11, 0.14);
+      --mitigating: #8b5cf6;
+      --mitigating-bg: rgba(139, 92, 246, 0.16);
+      --nominal: #10b981;
+      --nominal-bg: rgba(16, 185, 129, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 24px;
+      background: #080d19;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 36px; height: 36px; border-radius: 9px;
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      display: grid; place-items: center; font-weight: 800; font-size: 16px; color: #fff;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .role-tabs {
+      display: flex; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 3px;
+    }
+    .role-btn {
+      background: transparent; color: var(--muted); border: none; padding: 7px 12px;
+      border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: 0.15s;
+    }
+    .role-btn.active { background: #0284c7; color: #fff; }
+    select, button {
+      font-family: inherit; font-size: 12.5px; border-radius: 8px;
+    }
+    .preset-select {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 10px; max-width: 260px;
+    }
+    .btn {
+      border: none; padding: 8px 14px; font-weight: 600; cursor: pointer; transition: 0.15s;
+    }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--accent); }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #4f46e5); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .container { max-width: 1440px; margin: 0 auto; padding: 18px 24px 32px; }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(5, minmax(160px, 1fr));
+      gap: 14px; margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .text-red { color: #f87171; }
+    .text-amber { color: #fbbf24; }
+    .text-green { color: #34d399; }
+    .text-blue { color: #38bdf8; }
+
+    .main-grid {
+      display: grid; grid-template-columns: 420px 1fr; gap: 18px; align-items: start;
+    }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .panel-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+    }
+    .panel-title { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #cbd5e1; }
+
+    .line-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 10px; cursor: pointer; transition: 0.15s;
+    }
+    .line-card:hover { border-color: var(--accent); }
+    .line-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .line-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .line-name { font-weight: 700; font-size: 14.5px; }
+    .badge {
+      padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase;
+    }
+    .badge-Critical { background: var(--critical-bg); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
+    .badge-Elevated { background: var(--elevated-bg); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
+    .badge-Mitigating { background: var(--mitigating-bg); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.45); }
+    .badge-Nominal { background: var(--nominal-bg); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+
+    .line-meta {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 9px; font-size: 12px;
+    }
+    .meta-box { background: rgba(11, 17, 32, 0.55); padding: 6px 8px; border-radius: 6px; }
+    .meta-box span { display: block; color: var(--muted); font-size: 10.5px; }
+    .rank-tag {
+      margin-top: 8px; font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between;
+    }
+
+    .detail-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .detail-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .ai-box {
+      background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 10px; padding: 14px; margin-top: 14px;
+    }
+    .ai-box h3 { font-size: 12.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; letter-spacing: 0.4px; }
+    .cascade-box {
+      background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.28);
+      border-radius: 10px; padding: 12px 14px; margin-top: 10px;
+    }
+    .cascade-box h3 { font-size: 12px; text-transform: uppercase; color: #f87171; margin-bottom: 4px; }
+
+    .two-col { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 14px; margin-top: 14px; }
+    .sub-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .sub-card h4 { font-size: 12.5px; text-transform: uppercase; color: #cbd5e1; margin-bottom: 8px; }
+
+    .action-list { list-style: none; display: grid; gap: 8px; margin: 10px 0 14px; }
+    .action-list li {
+      background: rgba(11, 17, 32, 0.65); border-left: 3px solid var(--accent);
+      padding: 8px 10px; border-radius: 6px; font-size: 13px;
+    }
+
+    .note-item {
+      background: rgba(11, 17, 32, 0.6); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 12.5px;
+    }
+    .note-author { font-size: 11px; color: var(--accent); font-weight: 700; margin-bottom: 2px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      background: rgba(148, 163, 184, 0.14); color: #cbd5e1; font-size: 11px;
+      padding: 3px 8px; border-radius: 999px;
+    }
+
+    .ticket-log { margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(3, 7, 18, 0.78);
+      z-index: 50; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      max-width: 980px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 22px;
+    }
+    .metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0 16px; }
+    .metric-pill { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+    .metric-pill span { display: block; font-size: 11px; color: var(--muted); }
+    .metric-pill strong { font-size: 18px; color: var(--accent); }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; border: 1px solid var(--accent);
+      color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 13px; display: none; z-index: 60;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+    @media (max-width: 1080px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .main-grid { grid-template-columns: 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">SF</div>
+      <div>
+        <h1>SentinelFlow AI</h1>
+        <p>Predictive Multi-Signal Manufacturing Decision Support System</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="role-tabs" id="roleTabs">
+        <button class="role-btn active" data-role="plant_manager">Plant Manager</button>
+        <button class="role-btn" data-role="shift_supervisor">Shift Supervisor</button>
+        <button class="role-btn" data-role="maintenance_team">Maintenance Team</button>
+      </div>
+
+      <select class="preset-select" id="presetSelect"></select>
+      <button class="btn btn-danger" id="injectBtn">Inject Live Disruption</button>
+      <button class="btn btn-secondary" id="pipelineBtn">Data Pipeline &amp; ML Accuracy</button>
+      <button class="btn btn-secondary" id="resetBtn">Reset Demo</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <section class="main-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Impact-Prioritized Risk Queue</span>
+          <span style="font-size:11.5px;color:var(--muted);">Ranked by ₹ Exposure</span>
+        </div>
+        <div id="lineQueue"></div>
+      </div>
+
+      <div class="panel" id="detailPanel"></div>
+    </section>
+
+    <section class="panel ticket-log">
+      <div class="panel-header">
+        <span class="panel-title">Escalation &amp; Mitigation Audit Log</span>
+        <span style="font-size:12px;color:var(--muted);" id="ticketCountLabel">0 tickets</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Ticket ID</th>
+            <th>Time</th>
+            <th>Line</th>
+            <th>Role</th>
+            <th>Action Executed</th>
+            <th>Downtime Avoided</th>
+            <th>Cost Saved</th>
+          </tr>
+        </thead>
+        <tbody id="ticketTableBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="pipelineModal">
+    <div class="modal">
+      <div class="panel-header">
+        <span class="panel-title" style="font-size:16px;">Data Preprocessing Health &amp; Multi-Signal ML Benchmark</span>
+        <button class="btn btn-secondary" id="closeModalBtn">Close</button>
+      </div>
+      <div id="pipelineModalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let state = null;
+    let selectedLineId = null;
+    let activeRole = "plant_manager";
+
+    const fmtINR = (val) => {
+      const n = Number(val || 0);
+      if (n >= 100000) return "₹" + (n / 100000).toFixed(2) + "L";
+      return "₹" + n.toLocaleString("en-IN");
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 3400);
+    }
+
+    async function fetchDashboard() {
+      const res = await fetch("/api/dashboard");
+      state = await res.json();
+      if (!selectedLineId && state.lines.length > 0) {
+        selectedLineId = state.lines[0].line_id;
+      }
+      renderPresets();
+      renderAll();
+    }
+
+    function renderPresets() {
+      const sel = document.getElementById("presetSelect");
+      if (sel.options.length > 0) return;
+      state.disruption_presets.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.label;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderKPIs() {
+      const k = state.kpis;
+      const m = state.model_metrics;
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Active High-Risk Lines</div>
+          <div class="kpi-val ${k.active_high_risk_lines > 0 ? 'text-red' : 'text-green'}">${k.active_high_risk_lines} / ${k.total_lines}</div>
+          <div class="kpi-sub">Multi-signal monitored lines</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Projected Revenue at Risk</div>
+          <div class="kpi-val text-amber">${fmtINR(k.projected_revenue_at_risk_inr)}</div>
+          <div class="kpi-sub">Probability-weighted SLA &amp; output</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Projected Downtime Avoided</div>
+          <div class="kpi-val text-blue">${k.projected_downtime_avoided_h} hrs</div>
+          <div class="kpi-sub">${k.tickets_logged} mitigation actions logged</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Cost Saved via Mitigations</div>
+          <div class="kpi-val text-green">${fmtINR(k.cost_saved_via_mitigations_inr)}</div>
+          <div class="kpi-sub">Verified operational recovery</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">RF Multi-Signal Accuracy</div>
+          <div class="kpi-val text-blue">${m.accuracy_pct}%</div>
+          <div class="kpi-sub">+${m.single_sensor_baseline.accuracy_gain_pct}% vs single-sensor baseline</div>
+        </div>
+      `;
+    }
+
+    function renderQueue() {
+      const q = document.getElementById("lineQueue");
+      q.innerHTML = state.lines.map(item => {
+        const imp = item.impact;
+        const pred = item.prediction;
+        const isSel = item.line_id === selectedLineId;
+        const rankShift = item.ml_risk_rank !== item.impact_priority_rank
+          ? `<span style="color:#fbbf24;">Impact Rank #${item.impact_priority_rank} (ML Risk #${item.ml_risk_rank})</span>`
+          : `<span>Priority Rank #${item.impact_priority_rank}</span>`;
+
+        return `
+          <div class="line-card ${isSel ? 'selected' : ''}" onclick="selectLine('${item.line_id}')">
+            <div class="line-top">
+              <div class="line-name">${imp.line_name}</div>
+              <span class="badge badge-${imp.severity}">${imp.severity}</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">${pred.predicted_cause} • ${imp.customer_order_id}</div>
+            <div class="line-meta">
+              <div class="meta-box"><span>Risk Prob</span><strong>${pred.disruption_probability_pct}%</strong></div>
+              <div class="meta-box"><span>Time-to-Fail</span><strong>${pred.estimated_ttd_hours}h</strong></div>
+              <div class="meta-box"><span>Weighted Risk</span><strong style="color:#fbbf24;">${fmtINR(imp.priority_score_inr)}</strong></div>
+            </div>
+            <div class="rank-tag">${rankShift}<span>SLA: ${imp.delivery_deadline_hours}h</span></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function buildSparklineSVG(series) {
+      const w = 440, h = 120, pad = 16;
+      const temps = series.map(s => s.temp_c);
+      const vibs = series.map(s => s.vibration_mms);
+      const norm = (arr) => {
+        const min = Math.min(...arr), max = Math.max(...arr);
+        const span = Math.max(0.01, max - min);
+        return arr.map((v, i) => {
+          const x = pad + (i / Math.max(1, arr.length - 1)) * (w - 2 * pad);
+          const y = h - pad - ((v - min) / span) * (h - 2 * pad);
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(" ");
+      };
+      return `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:125px;background:#0b1120;border-radius:8px;border:1px solid var(--border);">
+          <polyline fill="none" stroke="#f87171" stroke-width="2.5" points="${norm(temps)}" />
+          <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${norm(vibs)}" />
+        </svg>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px;">
+          <span><span style="color:#f87171;">●</span> Temp (${temps[temps.length-1]}°C)</span>
+          <span><span style="color:#38bdf8;">●</span> Vibration (${vibs[vibs.length-1]} mm/s)</span>
+          <span>Window: ${series.length} intervals</span>
+        </div>
+      `;
+    }
+
+    function renderDetail() {
+      const item = state.lines.find(l => l.line_id === selectedLineId) || state.lines[0];
+      if (!item) return;
+      const sig = item.signals;
+      const pred = item.prediction;
+      const imp = item.impact;
+      const reas = item.reasoning;
+      const roleView = reas.role_views[activeRole];
+      const roleMeta = state.role_actions[activeRole];
+      const isMitigating = imp.mitigation_status === "Mitigating";
+
+      const roleFocusMetrics = activeRole === "plant_manager"
+        ? `
+          <div class="meta-box"><span>Weighted Exposure</span><strong class="text-amber">${fmtINR(imp.priority_score_inr)}</strong></div>
+          <div class="meta-box"><span>SLA Penalty/hr</span><strong>${fmtINR(imp.sla_penalty_per_hour_inr)}</strong></div>
+          <div class="meta-box"><span>Est. Recovery Savings</span><strong class="text-green">${fmtINR(imp.potential_savings_inr)}</strong></div>
+        `
+        : activeRole === "shift_supervisor"
+        ? `
+          <div class="meta-box"><span>Shift Crew</span><strong>${sig.assigned_crew} / ${sig.required_crew}</strong></div>
+          <div class="meta-box"><span>Material Buffer</span><strong class="${sig.raw_buffer_hours < 2.5 ? 'text-red' : ''}">${sig.raw_buffer_hours} hrs</strong></div>
+          <div class="meta-box"><span>Cycle Drift / Fatigue</span><strong>+${sig.cycle_time_drift_pct}% / ${sig.operator_fatigue_idx}</strong></div>
+        `
+        : `
+          <div class="meta-box"><span>Temp / Vibration</span><strong class="text-red">${sig.temp_c}°C / ${sig.vibration_mms} mm/s</strong></div>
+          <div class="meta-box"><span>Coolant Pressure</span><strong>${sig.coolant_pressure_bar} bar</strong></div>
+          <div class="meta-box"><span>Spare Stock (${sig.spare_part_name})</span><strong class="${sig.spare_part_stock === 0 ? 'text-red' : ''}">${sig.spare_part_stock} units</strong></div>
+        `;
+
+      document.getElementById("detailPanel").innerHTML = `
+        <div class="detail-header">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <h2 style="font-size:20px;">${imp.line_name}</h2>
+              <span class="badge badge-${imp.severity}">${imp.severity}</span>
+            </div>
+            <div class="detail-sub">${imp.process_type} • ${imp.customer_order_id} • Impact Formula: ${imp.formula_breakdown}</div>
+          </div>
+          <button class="btn btn-primary" onclick="escalateLine('${item.line_id}')" ${isMitigating || imp.severity === 'Nominal' ? 'disabled' : ''}>
+            ${isMitigating ? 'Mitigation Active' : (imp.severity === 'Nominal' ? 'Line Nominal' : roleMeta.button_text)}
+          </button>
+        </div>
+
+        <div class="line-meta" style="margin-top:12px;">${roleFocusMetrics}</div>
+
+        <div class="ai-box">
+          <h3>Hybrid AI Root Cause Synthesis (${reas.source})</h3>
+          <p style="font-size:13.5px;">${reas.root_cause_synthesis}</p>
+          <div class="tags">${reas.evidence_tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+        </div>
+
+        <div class="cascade-box">
+          <h3>Predicted Cascade If Ignored (~${pred.estimated_ttd_hours}h horizon)</h3>
+          <p style="font-size:13px;">${reas.predicted_cascade}</p>
+        </div>
+
+        <div class="two-col">
+          <div class="sub-card">
+            <h4>${roleMeta.label} — Recommended Response</h4>
+            <p style="font-size:12.5px;color:var(--accent);margin-bottom:8px;">${roleView.headline}</p>
+            <ul class="action-list">
+              ${roleView.recommended_actions.map(a => `<li>${a}</li>`).join("")}
+            </ul>
+            ${buildSparklineSVG(sig.telemetry_series)}
+          </div>
+
+          <div class="sub-card">
+            <h4>Multi-Signal Floor Evidence &amp; Operator Logs</h4>
+            ${sig.recent_notes.map(n => `
+              <div class="note-item">
+                <div class="note-author">${n.author_role} • ${n.timestamp}</div>
+                <div>${n.note_text}</div>
+              </div>
+            `).join("")}
+            <div class="meta-box" style="margin-top:8px;">
+              <span>Standardized Quality Log Status</span>
+              <strong>${sig.downtime_category} (Scrap: ${sig.scrap_rate_pct}%, Dim Var: ${sig.dimensional_variance_mm}mm)</strong>
+            </div>
+            <div class="meta-box" style="margin-top:8px;">
+              <span>Supply Chain &amp; Spare Part Context</span>
+              <strong>${sig.spare_part_name}: ${sig.spare_part_stock} left | Supplier Delay: ${sig.supplier_delay_hours}h</strong>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTickets() {
+      document.getElementById("ticketCountLabel").textContent = `${state.escalations.length} ticket(s) logged`;
+      const tbody = document.getElementById("ticketTableBody");
+      if (state.escalations.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted);text-align:center;padding:16px;">No escalations executed yet. Select a Critical/Elevated line and click the primary role action button.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.escalations.map(t => `
+        <tr>
+          <td><strong>${t.ticket_id}</strong></td>
+          <td>${t.timestamp}</td>
+          <td>${t.line_name}</td>
+          <td>${t.role}</td>
+          <td>${t.action_taken}</td>
+          <td class="text-blue">+${t.downtime_avoided_h}h</td>
+          <td class="text-green">${fmtINR(t.cost_saved_inr)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderPipelineModal() {
+      const m = state.model_metrics;
+      const a = state.preprocessing_audit;
+      document.getElementById("pipelineModalBody").innerHTML = `
+        <h3 style="font-size:13.5px;color:var(--accent);margin-bottom:6px;">1. Multi-Signal Random Forest Evaluation (Held-Out 20% Test Set, n=${m.test_samples})</h3>
+        <div class="metric-grid">
+          <div class="metric-pill"><span>Accuracy</span><strong>${m.accuracy_pct}%</strong></div>
+          <div class="metric-pill"><span>F1-Score</span><strong>${m.f1_score_pct}%</strong></div>
+          <div class="metric-pill"><span>ROC-AUC</span><strong>${m.roc_auc}</strong></div>
+          <div class="metric-pill"><span>Time-to-Fail MAE</span><strong>${m.ttd_mae_hours}h</strong></div>
+        </div>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">
+          Cause Classification Accuracy: <strong>${m.cause_accuracy_pct}%</strong> |
+          Single-Sensor Threshold Baseline: <strong>${m.single_sensor_baseline.accuracy_pct}%</strong>
+          (Multi-signal gain: <strong class="text-green">+${m.single_sensor_baseline.accuracy_gain_pct}%</strong>)
+        </p>
+
+        <h3 style="font-size:13.5px;color:var(--accent);margin-bottom:6px;">2. Explicit Preprocessing Audit (${a.total_raw_records} raw records across 5 tables)</h3>
+        <div class="metric-grid">
+          <div class="metric-pill"><span>Timestamps Normalized</span><strong>${a.timestamps_normalized}</strong></div>
+          <div class="metric-pill"><span>Downtime Codes Mapped</span><strong>${a.downtime_codes_standardized}</strong></div>
+          <div class="metric-pill"><span>Missing Pings Imputed</span><strong>${a.missing_values_imputed}</strong></div>
+          <div class="metric-pill"><span>Sensor Outliers Clipped</span><strong>${a.sensor_outliers_clipped}</strong></div>
+        </div>
+
+        <div class="two-col">
+          <div class="sub-card">
+            <h4>Timestamp &amp; Downtime Normalization Samples</h4>
+            <table>
+              <thead><tr><th>Raw Input</th><th>Cleaned Output</th></tr></thead>
+              <tbody>
+                ${a.timestamp_samples.slice(0,3).map(s => `<tr><td>${s.raw}</td><td class="text-blue">${s.clean}</td></tr>`).join("")}
+                ${a.downtime_samples.slice(0,4).map(d => `<tr><td>${d.raw}</td><td class="text-green">${d.standardized}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+          <div class="sub-card">
+            <h4>Top Multi-Signal Feature Importances</h4>
+            <table>
+              <thead><tr><th>Signal Feature</th><th>Importance</th></tr></thead>
+              <tbody>
+                ${m.top_feature_importances.map(f => `<tr><td>${f.feature}</td><td><strong>${f.importance_pct}%</strong></td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderQueue();
+      renderDetail();
+      renderTickets();
+    }
+
+    window.selectLine = (lineId) => {
+      selectedLineId = lineId;
+      renderQueue();
+      renderDetail();
+    };
+
+    window.escalateLine = async (lineId) => {
+      const res = await fetch("/api/escalate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ line_id: lineId, role: activeRole })
+      });
+      const data = await res.json();
+      state = data.dashboard;
+      renderAll();
+      showToast(`Ticket ${data.ticket.ticket_id} created — ${data.ticket.line_name} moved to Mitigating.`);
+    };
+
+    document.getElementById("roleTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".role-btn");
+      if (!btn) return;
+      document.querySelectorAll(".role-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeRole = btn.dataset.role;
+      renderDetail();
+    });
+
+    document.getElementById("injectBtn").addEventListener("click", async () => {
+      const presetId = document.getElementById("presetSelect").value;
+      const res = await fetch("/api/inject-disruption", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ preset_id: presetId })
+      });
+      const data = await res.json();
+      state = data.dashboard;
+      if (state.lines.length > 0) selectedLineId = state.lines[0].line_id;
+      renderAll();
+      showToast(`Live Disruption Injected: ${data.injected}`);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", async () => {
+      const res = await fetch("/api/reset", { method: "POST" });
+      const data = await res.json();
+      state = data.dashboard;
+      selectedLineId = state.lines[0]?.line_id || null;
+      renderAll();
+      showToast("Demo reset to initial multi-signal scenario.");
+    });
+
+    document.getElementById("pipelineBtn").addEventListener("click", () => {
+      renderPipelineModal();
+      document.getElementById("pipelineModal").classList.add("open");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("pipelineModal").classList.remove("open");
+    });
+
+    fetchDashboard();
+  </script>
+</body>
+</html>
